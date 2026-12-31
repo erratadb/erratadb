@@ -1,0 +1,61 @@
+{
+  "badge": "verified",
+  "container_image": "erratadb-sandbox-py:local",
+  "container_image_digest": "sha256:3bbe1ddbbd8d904b24e766fc2a758556a9d2f06f03b5b5051a258c8e1651e1a3",
+  "copy_lint_passed": true,
+  "entry_id": "EDE-2026-0022",
+  "evidence_table": {
+    "caption": "Verified 2 unredacted multi-ID same-patient pairs cited in live GDC annotations (1 same-cancer with r >= 0.98, 1 cross-cancer).",
+    "headers": [
+      "Patient Barcode Pair",
+      "Cohorts",
+      "GDC Annotation",
+      "Transcriptome Similarity",
+      "Active In"
+    ],
+    "rows": [
+      [
+        "TCGA-ZJ-A8QQ / TCGA-EK-A2H0",
+        "TCGA-CESC + TCGA-CESC",
+        "Notification: Duplicate item",
+        "GDC r=0.9953; EB r=0.9915",
+        "5 matrices"
+      ],
+      [
+        "TCGA-FR-A44A / TCGA-EX-A449",
+        "TCGA-SKCM + TCGA-CESC",
+        "Observation: General",
+        "N/A (cross-cancer)",
+        "2 matrices"
+      ]
+    ]
+  },
+  "executed_at": "2026-12-31T06:39:09Z",
+  "execution_mode": "isolated_docker_no_net",
+  "input_digests": {
+    "entry_json_sha256": "2d7b59c72b02d1186bae4efc657c0a2cbf4f038f4c77cdc05d5d9e0fba95b660",
+    "slice_json_sha256": "cb0625f07fdec7f492e5ac0a83634eadda6218a46f6543df5b5ae7e5416d757c",
+    "sources_manifest_sha256": "3f650670811037cf3fe4f465e02036063de9e04a6637a6bc7d5afaeeac9c2df2",
+    "verifier_sha256": "414a03f2bb76e68fe2679bf358678b5cdb38d771a7771bb80a6df2981a945386"
+  },
+  "metrics": {
+    "cross_cancer_verified_pairs": 1,
+    "min_same_cancer_corr_threshold": 0.98,
+    "same_cancer_verified_pairs": 1,
+    "total_pairs": 2
+  },
+  "network_disabled": true,
+  "profile": "unredacted-duplicate-patient-v1",
+  "reproduced": true,
+  "runner_identity": "github-actions:52917079816",
+  "schema_version": "1.0",
+  "integrity": {
+    "report_sha256": "721aa10c09d52e3d1b5a7fdba93f8a8b50000564823a4f83aece81e9f5de71dc",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "1iIfDU2qbH9Spr4bJP2G9io+WJ9cRoNLwgeY07YRmu2ZdDgVXr4Xdq7tobkYN89NZnhMk/baOV6sSH/dckUjAw==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "f18415308a1a49abe8e34c38dfa9f5f73d10525e3d8b255103b69a326feac3d6",
+    "runner_identity": "github-actions:52917079816",
+    "git_commit_sha": "fd671b5960ddaf146321a4cf8b3541ad9b8152ba"
+  }
+}

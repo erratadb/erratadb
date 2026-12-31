@@ -1,0 +1,79 @@
+schema_version: "1.0"
+updates:
+  - id: UPD-2026-0007
+    date: "2026-12-29T00:00:00Z"
+    type: advisory
+    title: "ErrataDB launches with 22 verified software advisories and 19 public dataset errata"
+    summary: "Initial registry spans 22 sandbox-verified software advisories across 7 packages (DESeq2, pydeseq2, sva, limma, edgeR, lmQCM, and apeglm) plus 19 offline-verified public dataset and portal errata (EDE-2026-0001..0003, EDE-2026-0005..0013, and EDE-2026-0019..0025), paired with 20 downloadable patches (18 unified diffs and 2 runtime hotfixes) and 229 verified literature checks."
+    url: "https://erratadb.org/"
+    badge: "launch_milestone"
+
+  - id: UPD-2026-0009
+    date: "2026-12-20T10:15:00Z"
+    type: upstream
+    package: "edgeR"
+    entry_id: EDB-2026-0015
+    title: "Bioconductor 3.24 release edgeR 5.0.1 backports predFC.DGEList() weights fix"
+    summary: "Gordon Smyth (WEHI) backported the predFC.DGEList() weights fix from devel 5.1.2 (commit 0da069f) to Bioconductor 3.24 release edgeR 5.0.1 (commit ddaa820, 18 Dec 2026). Automated upstream_watch verified EDB-2026-0015 as not_reproduced on edgeR 5.0.1 on 20 Dec 2026; only edgeR < 5.0.1 remains affected."
+    url: "https://erratadb.org/entry/EDB-2026-0015/"
+    badge: "patched_in_release"
+
+  - id: UPD-2026-0008
+    date: "2026-12-19T10:15:00Z"
+    type: upstream
+    package: "limma"
+    entry_id: EDB-2026-0010
+    title: "Bioconductor 3.24 release limma 4.0.1 backports three fixes (EDB-2026-0010, 0011, 0012)"
+    summary: "Gordon Smyth (WEHI) backported the limma devel 4.1.1-4.1.3 fixes for removeBatchEffect() EList weights (EDB-2026-0010), fitFDistUnequalDF1() span and pass-2 RightP (EDB-2026-0011), and topTreat() resort.by forwarding (EDB-2026-0012) to Bioconductor 3.24 release limma 4.0.1 (commit f71c462, 17 Dec 2026). Automated upstream_watch verified all three as not_reproduced on limma 4.0.1 on 19 Dec 2026."
+    url: "https://erratadb.org/entry/EDB-2026-0010/"
+    badge: "patched_in_release"
+
+  - id: UPD-2026-0006
+    date: "2026-12-09T12:00:00Z"
+    type: upstream
+    package: "pydeseq2"
+    entry_id: EDB-2026-0002
+    title: "PyDESeq2 main merges #565, #567, and #572; PyPI v0.7.0 remains unpatched"
+    summary: "Fixes for Cook-replaced shrinkage (#565), SE == 0 adaptive prior (#567), and scalar contrast wald_test (#572) landed on GitHub main, while PyPI latest v0.7.0 remains affected. Contrast validation (#573, EDB-2026-0004) and one-sided NaN propagation (#574, EDB-2026-0005) remain open on main."
+    url: "https://github.com/scverse/PyDESeq2/pull/565"
+    badge: "patched_on_main_unreleased"
+
+  - id: UPD-2026-0005
+    date: "2026-12-05T10:00:00Z"
+    type: upstream
+    package: "sva"
+    entry_id: EDB-2026-0006
+    title: "Four standalone sva and ComBat_seq fix PRs staged while upstream mirror stays inactive"
+    summary: "Unified patches for ComBat_seq() INT_MAX tail blow-ups, ComBat() int.eprior() NaN underflow, ComBat_seq(shrink = TRUE) log-sum-exp underflow, and it.sol() abs(g.old) convergence are staged in bennybuoy/sva-bioc-fixes PRs #1-#4 and attached on ErrataDB while jtleek/sva-devel has had zero commits since 2020."
+    url: "https://github.com/bennybuoy/sva-bioc-fixes/pull/4"
+    badge: "unmaintained_upstream"
+
+  - id: UPD-2026-0003
+    date: "2026-12-03T08:00:00Z"
+    type: upstream
+    package: "edgeR"
+    entry_id: EDB-2026-0015
+    title: "edgeR devel 5.1.2 merges predFC.DGEList() weights fix in 31 hours"
+    summary: "Upstream Bioconductor commit 0da069f (authored by Gordon Smyth, WEHI) in edgeR devel 5.1.2 updates predFC.DGEList() to extract y$weights when weights = NULL after estimateGLMRobustDisp(). Subsequently backported to Bioconductor 3.24 release edgeR 5.0.1 (commit ddaa820, 18 Dec 2026; verified fixed 20 Dec 2026)."
+    url: "https://erratadb.org/entry/EDB-2026-0015/"
+    badge: "patched_in_release"
+
+  - id: UPD-2026-0002
+    date: "2026-12-02T12:00:00Z"
+    type: upstream
+    package: "limma"
+    entry_id: EDB-2026-0010
+    title: "limma devel 4.1.1-4.1.3 merges three fixes within 21 hours"
+    summary: "Upstream Bioconductor commits by Gordon Smyth (WEHI) landed in limma devel 4.1.1 (147368d, fitFDistUnequalDF1 span and pass-2 RightP), 4.1.2 (36d1922, removeBatchEffect EList weights), and 4.1.3 (ca85d8d, topTreat resort.by forwarding). Subsequently backported to Bioconductor 3.24 release limma 4.0.1 (commit f71c462, 17 Dec 2026; verified fixed 19 Dec 2026)."
+    url: "https://erratadb.org/entry/EDB-2026-0010/"
+    badge: "patched_in_release"
+
+  - id: UPD-2026-0001
+    date: "2026-12-02T12:00:00Z"
+    type: upstream
+    package: "DESeq2"
+    entry_id: EDB-2026-0001
+    title: "DESeq2 1.54.1 ships opt-in useReplaced = TRUE while keeping default FALSE; issue tracker locked"
+    summary: "Bioconductor release 1.54.1 (commit 0bbdc83) and devel 1.55.3 (commit b91462f) added opt-in useReplaced = TRUE and console sign-flip warnings for lfcShrink(), while leaving default behavior unchanged (useReplaced = FALSE) and locking thelovelab/DESeq2 issues and PRs to collaborators."
+    url: "https://github.com/thelovelab/DESeq2/issues/136"
+    badge: "opt_in_mitigation_only"

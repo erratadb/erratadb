@@ -1,0 +1,20 @@
+id: PATCH-001
+entry_id: EDB-2026-0017
+title: Add opt-in edgeCoverage = TRUE implementing Zhang & Huang (2014) Algorithm
+  1 Line 3 in lmQCM
+kind: unified_diff
+target_versions: <=0.2.4 (CRAN lmQCM 0.2.4)
+tested_baseline_version: 0.2.4
+patch_file: PATCH-001.patch
+apply_command: git apply PATCH-001.patch && R CMD INSTALL .
+author:
+  name: Ben Kamholtz
+  handle: bennybuoy
+  orcid: 0009-0002-7144-2239
+submitted_at: '2026-12-14T10:45:00Z'
+upstream_pr_url: https://github.com/huangzhii/lmQCM/pull/7
+verification_status: patch_attached
+summary: Adds opt-in edgeCoverage = FALSE (default preserving legacy MATLAB vertex
+  coverage) to lmQCM() and localMaximumQCM() so edgeCoverage = TRUE enforces Algorithm
+  1 Line 3 edge coverage.
+notes: Exact unified diff from upstream PR huangzhii/lmQCM#7 against CRAN lmQCM v0.2.4.

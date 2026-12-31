@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "id": "EDE-2026-0023",
+  "domain": "bioinformatics",
+  "title": "Active GTEx v11 RNASEQ matrix retains batch-clustered foreign-organ and opposite-sex carryover",
+  "submitted_at": "2026-12-28T03:38:18Z",
+  "submitted_by": {
+    "name": "Ben Kamholtz",
+    "handle": "@bennybuoy",
+    "orcid": "0009-0002-7144-2239"
+  },
+  "credit": {
+    "discovered_by": [
+      "Nieuwenhuis et al. (2020, Nature Communications) documented GTEx v7/v8 cross-tissue contamination"
+    ],
+    "notes": "This entry verifies persistence inside the latest GTEx v11 RNASEQ freeze (19,788 samples), maps 45 opposite-sex hotspot-batch hits, and quantifies the 2x2 extraction versus sequencing batch stratification."
+  },
+  "target": {
+    "portal": "GTEx",
+    "accession": "GTEX",
+    "component": "GTEx v11 RNASeQC v2.4.3 gene reads matrix (SMAFRZE == RNASEQ, 19,788 samples)",
+    "modality": "bulk_rnaseq",
+    "related_accessions": [
+      "phs000424.v11.p2"
+    ],
+    "species": "Homo sapiens"
+  },
+  "defect_class": "mechanical_file_defect",
+  "profile": "batch-cross-contamination-v1",
+  "summary": "Inside the official GTEx v11 RNASEQ freeze (19,788 samples), 45 samples (17 female, 28 male) show strong single-sample opposite-sex expression tightly clustered into extraction (SMNABTCH) and sequencing (SMGEBTCH) hotspot batches alongside high-abundance foreign-organ transcripts.",
+  "finding": "Hotspot enrichment includes SMNABTCH BP-48852 (9/45 hits vs 49/19,788, OR = 123.1, p = 1.33e-15), SMGEBTCH LCSET-6805 (10/45 vs 86, OR = 73.9, p = 3.95e-15), and LCSET-6445 (8/45 vs 87, OR = 53.8, p = 1.90e-11). Male Nerve - Tibial GTEX-11GS4-2826-SM-5HL56 carries 8.40% pure-12 (3.77M reads) / 14.73% acinar-20 Pancreas reads plus XIST 5.77 log2(CPM+1) with two female Pancreas rows in BP-43730; female Whole Blood GTEX-13QJC-0006-SM-HKZYR carries 3.43% Liver plus Y_core 3.80 log2(CPM+1) with four male Liver rows in LCSET-13734. Across 19,404 non-Pancreas samples, SMGEBTCH co-processing raises median pure-12 acinar log2(CPM+1) from 0.007 to 0.801, and dual exposure increases severe (at least 0.1% reads) bleed 19.6x (0.423% vs 0.0215%; conditional extraction ratio 2.51x).",
+  "limitation": "Bulk gene counts and batch metadata establish strong batch association and same-batch opposite-sex candidate sources, not direct flowcell index-hopping logs or physical pipette trajectories.",
+  "recommended_action": "Include SMGEBTCH and SMNABTCH in GTEx v11 QC checks, exclude or flag the 45 dual-signature outlier samples and top hotspot batches (BP-48852, LCSET-6805, LCSET-6445), and verify organ-specific markers before reporting GTEx-vs-tumour downregulations.",
+  "headline_metric": {
+    "label": "Opposite-sex carryover enrichment in hotspot batch BP-48852",
+    "expected": "OR approx 1.0 (uniform across extraction batches)",
+    "observed": "OR = 123.1 (p = 1.33e-15); 45 active RNASEQ hits",
+    "unit": "odds ratio"
+  },
+  "sources": [
+    {
+      "name": "GTEx_Analysis_2025-08-22_v11_RNASeQCv2.4.3_gene_reads.gct.gz",
+      "url": "https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/GTEx_Analysis_2025-08-22_v11_RNASeQCv2.4.3_gene_reads.gct.gz",
+      "retrieved_utc": "2026-11-22",
+      "sha256": "0ffe5ab435dd6bf28ea48978e2e5643e1f17310e1e4453a26dd86c0099100668",
+      "size_bytes": 1041026288
+    },
+    {
+      "name": "GTEx_Analysis_v11_Annotations_SampleAttributesDS.txt",
+      "url": "https://storage.googleapis.com/adult-gtex/annotations/v11/metadata-files/GTEx_Analysis_v11_Annotations_SampleAttributesDS.txt",
+      "retrieved_utc": "2026-11-22",
+      "sha256": "98c246b3855edf62cb050982a7ca50f3069d010624baea47ef84a9465900ca4b",
+      "size_bytes": 38497961
+    },
+    {
+      "name": "GTEx_Analysis_v11_Annotations_SubjectPhenotypesDS.txt",
+      "url": "https://storage.googleapis.com/adult-gtex/annotations/v11/metadata-files/GTEx_Analysis_v11_Annotations_SubjectPhenotypesDS.txt",
+      "retrieved_utc": "2026-11-22",
+      "sha256": "2313caeaaf3718ac8aead8c6b9eab92b3f613509cfe1a6f7b6286310a7200e73",
+      "size_bytes": 20292
+    }
+  ],
+  "slice_sha256": "de37a5215fbc1925e0e6bcfd13b56cf22521caa89814ef6eb06ce9f5e6502598",
+  "upstream_status": {
+    "status": "active",
+    "last_checked_utc": "2026-12-28",
+    "reporting_status": "unreported",
+    "notes": "Verified against the active GTEx v11 RNASeQC v2.4.3 gene reads matrix and v11 sample/subject annotations; no upstream submission yet."
+  },
+  "severity": "high"
+}

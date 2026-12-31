@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0105",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3390/cancers14071753",
+  "pmcid": "PMC8996906",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA-BRCA",
+  "input_sha256": "9937b11f97413ff22511c8b19ebe79b32e14623c6aff17bac9fc3563cf211c6d",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Zylla JLS, Hoffman MM, Plesselova S, et al. (2022). Reduction of Metastasis via Epigenetic Modulation in a Murine Model of Metastatic Triple Negative Breast Cancer (TNBC). Cancers.",
+    "doi": "10.3390/cancers14071753",
+    "pmcid": "PMC8996906",
+    "data_accession": "TCGA-BRCA",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC8996906_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "9937b11f97413ff22511c8b19ebe79b32e14623c6aff17bac9fc3563cf211c6d",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC8996906.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "35406526",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC8996906/replay_PMC8996906.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition (TCGA-BRCA PanCanAtlas BRCA_Basal primary tumors n=168 vs Basal-matched solid tissue normals n=15, matching paper Fig 2 n=165 vs 18; plus all-normal n=112 sensitivity)",
+    "primary_contrast": "tcga_brca_basal_vs_matched_normal",
+    "n_genes_tested": 39182,
+    "n_replaced": 7707,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 183
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 15666,
+    "n_sig_delta_ge_1": 621,
+    "n_sig_same_sign": 595,
+    "n_sig_flips": 108,
+    "n_hidden_degs_gained": 182,
+    "n_overstated_degs_lost": 298,
+    "max_abs_delta_sig": 11.5459,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.179,
+      "voom_med_err_fixed": 0.904,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "511/621 (82.3%)",
+          "flip_agree": "101/108 (93.5%)",
+          "spearman_bug_vs_fix": "0.6428 -> 0.7958"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "505/621 (81.3%)",
+          "flip_agree": "100/108 (92.6%)",
+          "spearman_bug_vs_fix": "0.6481 -> 0.7811"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "513/621 (82.6%)",
+          "flip_agree": "96/108 (88.9%)",
+          "spearman_bug_vs_fix": "0.5636 -> 0.7019"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "577/621 (92.9%)",
+          "flip_agree": "102/108 (94.4%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000196228.3",
+        "symbol": "SULT1C3",
+        "baseMean": 4.8,
+        "padj": 4.218e-05,
+        "original_lfc": -11.5459,
+        "patched_lfc": -0.0,
+        "delta_lfc": 11.5459,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000121335.12",
+        "symbol": "PRB2",
+        "baseMean": 4.6,
+        "padj": 0.0004079,
+        "original_lfc": 9.1769,
+        "patched_lfc": 0.0,
+        "delta_lfc": -9.1769,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000107187.17",
+        "symbol": "LHX3",
+        "baseMean": 2.5,
+        "padj": 0.0002648,
+        "original_lfc": 8.9061,
+        "patched_lfc": 0.0,
+        "delta_lfc": -8.9061,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000164651.17",
+        "symbol": "SP8",
+        "baseMean": 3.4,
+        "padj": 0.0002754,
+        "original_lfc": 8.905,
+        "patched_lfc": 0.0,
+        "delta_lfc": -8.905,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000237412.7",
+        "symbol": "PRSS56",
+        "baseMean": 5.4,
+        "padj": 0.0001143,
+        "original_lfc": 7.8667,
+        "patched_lfc": 0.0,
+        "delta_lfc": -7.8667,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000234068.7",
+        "symbol": "PAGE2",
+        "baseMean": 14.3,
+        "padj": 0.0006316,
+        "original_lfc": 7.6808,
+        "patched_lfc": 0.0,
+        "delta_lfc": -7.6808,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000126545.14",
+        "symbol": "CSN1S1",
+        "baseMean": 26.8,
+        "padj": 8.504e-06,
+        "original_lfc": -7.2268,
+        "patched_lfc": -0.0,
+        "delta_lfc": 7.2268,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000213401.10",
+        "symbol": "MAGEA12",
+        "baseMean": 86.8,
+        "padj": 0.0002196,
+        "original_lfc": 7.1777,
+        "patched_lfc": 0.0,
+        "delta_lfc": -7.1777,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000046774.10",
+        "symbol": "MAGEC2",
+        "baseMean": 33.6,
+        "padj": 5.088e-44,
+        "original_lfc": 6.5612,
+        "patched_lfc": 0.0,
+        "delta_lfc": -6.5612,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000223941.5",
+        "symbol": "LINC01014",
+        "baseMean": 2.7,
+        "padj": 0.0002176,
+        "original_lfc": 6.2683,
+        "patched_lfc": 0.0,
+        "delta_lfc": -6.2683,
+        "sign_flip": false
+      }
+    ]
+  }
+}

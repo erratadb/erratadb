@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "entry_id": "EDB-2026-0016",
+  "executed_at": "2026-12-27T12:18:12Z",
+  "execution_mode": "docker_isolated",
+  "network_disabled": true,
+  "dependency_prep_network": true,
+  "mre_execution_network": false,
+  "container_image": "erratadb-sandbox-r:bioc-3.20",
+  "container_image_digest": "sha256:8462bee38d0f26dea199d158154b99c59c68266b41d021c3997a9cf419282210",
+  "runner_identity": "erratadb/erratadb/.github/workflows/verify-submission.yml@refs/pull/42/merge",
+  "target_package_verified": true,
+  "observed_target_version": "0.2.4",
+  "sandbox_execution_status": "passed",
+  "scientific_audit_status": "audited_passed",
+  "audited_by": null,
+  "proposed_badge": "workaround_verified",
+  "input_digests": {
+    "entry.yaml#scientific_spec": "47c9c10c5d265e70d5466b6197fa8725929539285c54a1c1ea1a673cb6936432",
+    "repro.R": "dac05a2a7d76bbcd07444e44317e8d2d1367c3ebdc28a0f44f1c469a3e317188",
+    "env.yaml": "f3c6fa8ce60e2e8a3cb54ffc820d08bd98e8fa22acb66a813e819492fd38dd8e",
+    "manifest_files": {
+      "entry.scientific.json": "47c9c10c5d265e70d5466b6197fa8725929539285c54a1c1ea1a673cb6936432",
+      "env.yaml": "f3c6fa8ce60e2e8a3cb54ffc820d08bd98e8fa22acb66a813e819492fd38dd8e",
+      "repro.R": "dac05a2a7d76bbcd07444e44317e8d2d1367c3ebdc28a0f44f1c469a3e317188"
+    },
+    "policy_text_sha256": "acc236d305a3641dbb4aa45cb510cd4ffa2abe9c65d7de0c85c4c8a7a361fe61"
+  },
+  "installed_packages": {
+    "jsonlite": "1.8.9",
+    "lmQCM": "0.2.4"
+  },
+  "runtime_info": "R version 4.4.2 (2024-10-31)",
+  "repro_execution": {
+    "exit_code": 0,
+    "runtime_ms": 4429,
+    "timed_out": false,
+    "reproduced": true,
+    "metric_name": "reproduced_v024_crash_paths",
+    "expected_value": 0,
+    "actual_value": 3,
+    "max_abs_diff": 3,
+    "discrepancy_resolved": true,
+    "workaround_value": 0,
+    "details": {
+      "lmQCM_version": "0.2.4",
+      "norm_crash_message": "subscript out of bounds",
+      "norm_workaround_modules": 1,
+      "clique_crash_message": "'x' must be an array of at least two dimensions",
+      "clique_workaround_ok": true,
+      "empty_merge_crash_message": "subscript out of bounds",
+      "empty_merge_workaround_ok": true,
+      "crashes_after_workaround": 0
+    },
+    "stdout_excerpt": "---ERRATADB_RESULT_JSON_BEGIN---\n{\"schema_version\":\"1.0\",\"reproduced\":true,\"metric_name\":\"reproduced_v024_crash_paths\",\"expected_value\":0,\"actual_value\":3,\"max_abs_diff\":3,\"workaround_tested\":true,\"discrepancy_resolved\":true,\"workaround_value\":0,\"details\":{\"lmQCM_version\":\"0.2.4\",\"norm_crash_message\":\"subscript out of bounds\",\"norm_workaround_modules\":1,\"clique_crash_message\":\"'x' must be an array of at least two dimensions\",\"clique_workaround_ok\":true,\"empty_merge_crash_message\":\"subscript out of bounds\",\"empty_merge_workaround_ok\":true,\"crashes_after_workaround\":0}} \n---ERRATADB_RESULT_JSON_END---\n---ERRATADB_WRAPPER_SENTINEL:d2b31603dbca4eabb788cde32d0e3f93---\n---ERRATADB_RESULT_JSON_BEGIN---\n{\n  \"schema_version\": \"1.0\",\n  \"reproduced\": true,\n  \"metric_name\": \"reproduced_v024_crash_paths\",\n  \"expected_value\": 0,\n  \"actual_value\": 3,\n  \"max_abs_diff\": 3,\n  \"workaround_tested\": true,\n  \"discrepancy_resolved\": true,\n  \"workaround_value\": 0,\n  \"details\": {\n    \"lmQCM_version\": \"0.2.4\",\n    \"norm_crash_message\": \"subscript out of bounds\",\n    \"norm_workaround_modules\": 1,\n    \"clique_crash_message\": \"'x' must be an array of at least two dimensions\",\n    \"clique_workaround_ok\": true,\n    \"empty_merge_crash_message\": \"subscript out of bounds\",\n    \"empty_merge_workaround_ok\": true,\n    \"crashes_after_workaround\": 0\n  }\n}\n\n---ERRATADB_RESULT_JSON_END---\n---ERRATADB_RUNTIME_BEGIN---\nR version 4.4.2 (2024-10-31) \n---ERRATADB_RUNTIME_END---",
+    "stderr_excerpt": "Calculating massive correlation coefficient ...\nNumber of Maximum Edges: 0\n Calculation Finished.\nCalculating massive correlation coefficient ...\nNumber of Maximum Edges: 26\n Calculation Finished.\n 3 Modules before merging.\n 1 Modules remain after merging.\nDone.\nNumber of Maximum Edges: 5\n 2 Modules before merging."
+  },
+  "workaround_execution": {
+    "tested": true,
+    "mode": "inline_paired",
+    "exit_code": null,
+    "runtime_ms": null,
+    "discrepancy_resolved": true,
+    "workaround_value": 0,
+    "stdout_excerpt": "",
+    "stderr_excerpt": ""
+  },
+  "auditor_verdict": {
+    "agent_model": "maintainer:bennybuoy",
+    "auditor_mode": "human_verified_audit",
+    "reviewer": "bennybuoy",
+    "audited_at": "2026-12-27T12:31:49Z",
+    "bound_execution_report_sha256": "c39258e7304bcfa1cb95dbb4cd5c7080b1fbe331ee432e826eef5d0a4ee4a343",
+    "bound_scientific_spec_sha256": "47c9c10c5d265e70d5466b6197fa8725929539285c54a1c1ea1a673cb6936432",
+    "badge": "workaround_verified",
+    "severity_validated": true,
+    "validated_severity": "low",
+    "severity_rationale": "Triple-blind launch audit fixes verified.",
+    "workaround_verified": true,
+    "upstream_vs_misuse": "genuine_upstream_defect",
+    "honesty_check_passed": true,
+    "technical_honest": true,
+    "verdict": "verified",
+    "confidence": 1.0,
+    "policy_safe": true,
+    "policy_flags": [],
+    "auto_publish_eligible": true,
+    "concise_audit_summary": "Triple-blind launch audit fixes verified.",
+    "dossier_sha256": "9f47c3ce0188ac52c6281d2fcc424fc8246b9fe0b0ea050c5ffbdbded6b4f79b"
+  },
+  "badge": "workaround_verified",
+  "integrity": {
+    "report_sha256": "f710594a46474c5053b4bf66bc24e1901392e4816729fd47acf72653847df578",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "qj7vIiLMnd8C2oth+5ipty8DWeXHmMyfIQ8/2cq4iyJXTFF7ysIY5ndcACeaE6vOJptOkRNsBIZWy8EdyvoFCA==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "c3b009fd1f183de7c5151bcae9f5265bb71455e46a469a93734aa5f534afdfbf",
+    "runner_identity": "erratadb/erratadb-platform/.github/workflows/promote-remote-db.yml@refs/heads/main (db-run:52106525103)",
+    "git_commit_sha": "859626e792bd37b5f50ca038d0e760b75808ebb5"
+  }
+}

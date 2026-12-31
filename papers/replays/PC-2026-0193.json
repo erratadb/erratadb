@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0193",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1128/spectrum.02202-21",
+  "pmcid": "PMC9241843",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC9241843)",
+  "input_sha256": "e441e559211b32d9ef02be12808d491c786f4123f9db5392efea55dd7931e549",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Trachsel JM, Bearson BL, Kerr BJ, et al. (2022). Short Chain Fatty Acids and Bacterial Taxa Associated with Reduced Salmonella enterica serovar I 4,[5],12:i:- Shedding in Swine Fed a Diet Supplemented with Resistant Potato Starch. Microbiology Spectrum.",
+    "doi": "10.1128/spectrum.02202-21",
+    "pmcid": "PMC9241843",
+    "data_accession": "Open-data supplement (PMC9241843)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9241843_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "e441e559211b32d9ef02be12808d491c786f4123f9db5392efea55dd7931e549",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9241843.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "35532355",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9241843/replay_PMC9241843.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ treatment per (day,tissue) slice; Control vs RPS/Acid/RCS, n=8-10 pigs/cell",
+    "primary_contrast": "treatment_RPS_vs_Control",
+    "n_genes_tested": 433,
+    "n_replaced": 101,
+    "feature_type": "Microbiome / 16S taxa",
+    "n_samples": 39
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 81,
+    "n_sig_delta_ge_1": 5,
+    "n_sig_same_sign": 5,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 2,
+    "max_abs_delta_sig": 10.4698,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 3.839,
+      "voom_med_err_fixed": 1.841,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "4/5 (80.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.8134 -> 0.8831"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "5/5 (100.0%)",
+          "flip_agree": "0/1 (0.0%)",
+          "spearman_bug_vs_fix": "0.8947 -> 0.8239"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "4/5 (80.0%)",
+          "flip_agree": "0/1 (0.0%)",
+          "spearman_bug_vs_fix": "0.814 -> 0.847"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "5/5 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "Otu00087",
+        "symbol": "Otu00087",
+        "baseMean": 2.7,
+        "padj": 0.02592,
+        "original_lfc": 10.4698,
+        "patched_lfc": 0.0,
+        "delta_lfc": -10.4698,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Otu00046",
+        "symbol": "Otu00046",
+        "baseMean": 19.6,
+        "padj": 0.04093,
+        "original_lfc": 8.0793,
+        "patched_lfc": 0.0,
+        "delta_lfc": -8.0793,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Otu00057",
+        "symbol": "Otu00057",
+        "baseMean": 23.7,
+        "padj": 0.0176,
+        "original_lfc": 7.0609,
+        "patched_lfc": 2.6414,
+        "delta_lfc": -4.4195,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Otu00446",
+        "symbol": "Otu00446",
+        "baseMean": 2.6,
+        "padj": 0.01116,
+        "original_lfc": 0.0,
+        "patched_lfc": 4.1316,
+        "delta_lfc": 4.1316,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Otu00083",
+        "symbol": "Otu00083",
+        "baseMean": 9.7,
+        "padj": 0.0001262,
+        "original_lfc": 7.9583,
+        "patched_lfc": 4.5977,
+        "delta_lfc": -3.3606,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Otu00069",
+        "symbol": "Otu00069",
+        "baseMean": 67.8,
+        "padj": 0.000424,
+        "original_lfc": 3.9231,
+        "patched_lfc": 3.9289,
+        "delta_lfc": 0.0059,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Otu00207",
+        "symbol": "Otu00207",
+        "baseMean": 2.4,
+        "padj": 0.01011,
+        "original_lfc": 0.0,
+        "patched_lfc": -0.0,
+        "delta_lfc": -0.0,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "Otu00204",
+        "symbol": "Otu00204",
+        "baseMean": 2.8,
+        "padj": 0.04127,
+        "original_lfc": 0.0,
+        "patched_lfc": 0.0,
+        "delta_lfc": 0.0,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Otu00311",
+        "symbol": "Otu00311",
+        "baseMean": 3.1,
+        "padj": 0.01116,
+        "original_lfc": -0.0,
+        "patched_lfc": -0.0,
+        "delta_lfc": 0.0,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Otu00159",
+        "symbol": "Otu00159",
+        "baseMean": 17.5,
+        "padj": 0.007861,
+        "original_lfc": -0.0,
+        "patched_lfc": -0.0,
+        "delta_lfc": 0.0,
+        "sign_flip": false
+      }
+    ]
+  }
+}

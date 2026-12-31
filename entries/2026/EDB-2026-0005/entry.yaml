@@ -1,0 +1,108 @@
+id: EDB-2026-0005
+domain: "bioinformatics"
+title: "PyDESeq2 wald_test() converts NaN LFCs into finite stat = 0.0, pvalue = 0.5 under one-sided alt_hypothesis"
+discovered_at: "2026-12-01"
+submitted_at: "2026-12-11T08:20:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Ben Kamholtz (@bennybuoy): diagnosed NaN-to-0.0 clamping in wald_test(), included fix in PR #562, and filed standalone issue #574"
+  notes: "NaN-propagation fix was originally included in PR #562 on 2026-12-01 and re-reported as standalone issue #574 on 2026-12-03."
+target:
+  package: "pydeseq2"
+  ecosystem: "pypi"
+  affected_versions: "All PyPI releases with alt_hypothesis through latest v0.7.0 and live GitHub main after #572 (sandbox-reproduced 0.5.2, 0.5.3, and 0.7.0; 0.5.4 and 0.6.0 were API-incompatible with the 0.7.0 reproducer script rather than patched; present in source since PR #172 commit 868e7fa2)"
+  affected_version_ranges:
+    - ">=0.5.2"
+  default_affected_in_latest: false
+  component: "DeseqStats.summary(alt_hypothesis='greater'|'less'|'lessAbs')"
+  source_locations:
+    - "src/pydeseq2/glm.py :: wald_test (v0.7.0:240-258; main@e1eefefe:241-259; pydeseq2/utils.py in <=0.5.4)"
+  repo_url: "https://github.com/scverse/PyDESeq2"
+defect_kind: "code_defect"
+failure_mode: "statistical_miscalibration"
+summary: |
+  In PyDESeq2 through PyPI v0.7.0 and live GitHub main, directional and equivalence Wald tests using alt_hypothesis in {'greater', 'less', 'lessAbs'} (added in PR #172 / commit 868e7fa2269a) silently convert unfitted all-zero or NaN-LFC genes into finite stat = 0.0 and pvalue = 0.5 instead of NaN, inflating BH padj whenever those rows reach FDR adjustment.
+
+  In src/pydeseq2/glm.py :: wald_test() (v0.7.0:L240-258; main@e1eefefe:L241-259), greater() and less() call np.fmax/np.fmin(..., 0), discarding NaN for 0.0 instead of propagating NaN. Spurious pvalue = 0.5 rows enter BH padj when independent_filter=False, rejections <= 10, or baseMean > 0. Default two-sided tests, 'greaterAbs', and LRTs are immune.
+
+  Sandbox verification reproduced the bug on PyPI 0.5.2, 0.5.3, and latest 0.7.0 (0.5.4 and 0.6.0 were API-incompatible with the 0.7.0 script, not patched). Upstream PR #572 (commit e1eefefe) retained np.fmax/np.fmin on GitHub main, and issue scverse/PyDESeq2#574 remains open.
+severity:
+  level: "moderate"
+  trigger_conditions: "Any count matrix containing all-zero or NaN-LFC genes analyzed with non-default alt_hypothesis in {'greater', 'less', 'lessAbs'}; BH padj inflation additionally requires independent_filter=False, low-discovery runs (<= 10 rejections or baseMean cutoff == 0.0), or baseMean > 0 genes with NaN LFCs."
+  downstream_impact: "Untested all-zero or NaN-LFC genes receive finite stat = 0.0 and pvalue = 0.5 in results_df (distorting p-value diagnostics and rankings), and inflate BH adjusted p-values under independent_filter=False, low-DEG cutoff == 0.0, or baseMean > 0 NaN-LFC genes."
+  estimated_prevalence: "edge_case"
+  evidence_level: "synthetic_mre"
+  empirical_impact: >
+    Zero confirmed affected published studies were identified in literature searches: Europe PMC (236 hits for
+    "pydeseq2" AND "summary") and NCBI PMC (344 hits) both return 0 full-text matches explicitly combining pydeseq2,
+    summary, and alt_hypothesis, while GitHub code search in the audit dossier identifies 143 external code files
+    combining "summary", "pydeseq2", and "alt_hypothesis". In the isolated PyPI v0.7.0 sandbox minimal reproducible
+    example (MRE; 5 vs 5 counts containing an all-zero gene ZERO_GENE with contrast=['condition', 'B', 'A'],
+    alt_hypothesis='greater', lfc_null=0.5), stock PyDESeq2 returned stat = 0.0 and pvalue = 0.5 for ZERO_GENE instead
+    of NaN (max_abs_diff = 0.5); masking rows with NaN log2FoldChange or baseMean <= 0 restored pvalue = NaN. The
+    defect remains live on GitHub main (commit e1eefefe) because upstream PR #572 fixed scalar contrast projection
+    (EDB-2026-0003) while leaving np.fmax / np.fmin unchanged in src/pydeseq2/glm.py :: wald_test (main@e1eefefe:L241-259).
+  unaffected_regimes:
+    - "Default two-sided Wald tests (alt_hypothesis=None)."
+    - "Two-tailed minimum-effect-size tests (alt_hypothesis='greaterAbs', where np.sign(NaN) * 0.0 preserves NaN) and likelihood ratio tests (DeseqStats(..., reduced=...))."
+    - "Count matrices pre-filtered to remove every all-zero and non-fitted gene before calling DeseqStats (provided no remaining baseMean > 0 gene produces a non-convergent NaN LFC)."
+    - "For BH padj specifically (not stat or pvalue in results_df), runs with default independent_filter=True where more than 10 rejections select a strictly positive baseMean cutoff and no baseMean > 0 gene has a NaN LFC."
+breakage_scenarios:
+  - scenario: "All-zero genes receive stat = 0.0, pvalue = 0.5 and inflate BH FDR denominator"
+    workflow: "Running DeseqStats(dds, contrast=['condition', 'B', 'A'], alt_hypothesis='greater', lfc_null=0.5, independent_filter=False) (or with default independent_filter=True on a low-DEG cohort with <= 10 rejections) on an unfiltered count table containing unexpressed all-zero genes."
+    expected_outcome: "All-zero genes retain stat = NaN, pvalue = NaN, and padj = NaN and are excluded from the Benjamini-Hochberg multiple-testing denominator."
+    broken_outcome: "np.fmax((NaN - lfc_null) / wald_se, 0) silently returns stat = 0.0 and pvalue = 0.5, inflating the BH test count m and weakening padj across all expressed genes."
+    real_world_example: "0 published studies confirmed in Europe PMC/NCBI PMC full-text searches (143 GitHub code files combine pydeseq2, summary, and alt_hypothesis); verified in isolated Docker MRE on PyPI v0.7.0 where ZERO_GENE received stat = 0.0 and pvalue = 0.5 instead of NaN, and still live on GitHub main@e1eefefe after PR #572."
+  - scenario: "Equivalence testing (alt_hypothesis='lessAbs') populates results_df with spurious p = 0.5 spikes for unexpressed genes"
+    workflow: "Running DeseqStats(dds, contrast=['condition', 'B', 'A'], alt_hypothesis='lessAbs', lfc_null=0.5) to identify stably expressed genes on a full reference transcriptome count matrix containing all-zero genes."
+    expected_outcome: "Unexpressed all-zero genes remain NaN in stat, pvalue, and padj so p-value histograms and equivalence rankings contain only expressed genes."
+    broken_outcome: "Because less_abs() calls greater(-abs(lfc_null)) and less(abs(lfc_null)), both branches replace NaN with 0.0 via np.fmax/np.fmin, filling unexpressed rows with finite stat = 0.0 and pvalue = 0.5 even when independent_filter=True later masks their padj."
+    real_world_example: "Directly visible in src/pydeseq2/glm.py :: wald_test (v0.7.0:L240-258 and main@e1eefefe:L241-259), where less_abs() delegates to np.fmax/np.fmin without checking for NaN."
+  - scenario: "Expressed (baseMean > 0) gene with a non-convergent NaN LFC bypasses independent filtering and inflates BH padj"
+    workflow: "Running DeseqStats(dds, contrast=..., alt_hypothesis='greater'|'less'|'lessAbs') with default independent_filter=True on a cohort where one or more expressed (baseMean > 0) genes yield NaN LFCs (for example, due to non-convergence or missing design estimation)."
+    expected_outcome: "Genes with NaN LFCs carry pvalue = NaN and are excluded from false_discovery_control(U2, method='bh') inside _independent_filtering()."
+    broken_outcome: "Because baseMean >= cutoff holds for expressed genes, their spurious finite pvalue = 0.5 passes (~self.p_values.isna()) and inflates the BH FDR denominator even under default independent_filter=True with > 10 rejections."
+    real_world_example: "Directly verifiable in src/pydeseq2/ds.py :: DeseqStats._independent_filtering (v0.7.0:L533: use = (self.base_mean >= cutoff) & (~self.p_values.isna())) paired with glm.wald_test() returning finite 0.5 on NaN LFCs."
+reproduction:
+  language: "python"
+  runtime_version: "3.12"
+  script_file: "repro.py"
+  env_file: "env.yaml"
+  expected_behavior: "All-zero gene ZERO_GENE retains stat = NaN and pvalue = NaN under contrast=['condition', 'B', 'A'], alt_hypothesis='greater', lfc_null=0.5."
+  actual_behavior: "PyDESeq2 0.7.0 (and GitHub main@e1eefefe) assigns ZERO_GENE stat = 0.0 and pvalue = 0.5 (max_abs_diff = 0.5) because np.fmax discards NaN."
+workaround:
+  available: true
+  summary: "Mask genes with non-finite log2FoldChange or baseMean <= 0 back to NaN and recompute BH padj cleanly (exact bug-free computation for independent_filter=False, verified in repro.py and shipped in attached PATCH-001.py), or apply the source-level np.maximum/np.minimum fix in EDB-2026-0003 PATCH-001.patch. Switching to alt_hypothesis=None or 'greaterAbs' is only an avoidance workaround that tests a different statistical hypothesis."
+  snippet: |
+    # Mask non-finite LFC / zero-count genes and recompute BH padj cleanly:
+    import numpy as np
+    from statsmodels.stats.multitest import multipletests
+
+    res = ds.results_df.copy()
+    missing = res["log2FoldChange"].isna() | (res["baseMean"] <= 0)
+    res.loc[missing, ["stat", "pvalue", "padj"]] = np.nan
+    valid = res["pvalue"].notna()
+    res.loc[valid, "padj"] = multipletests(res.loc[valid, "pvalue"], method="fdr_bh")[1]
+  suggested_upstream_fix: "Replace np.fmax / np.fmin with NaN-propagating np.maximum / np.minimum in src/pydeseq2/glm.py :: wald_test(), and propagate NaN explicitly inside less_abs()."
+  caveats: "The snippet above (and attached runtime hotfix PATCH-001.py) computes exact NaN-propagated stat, pvalue, and plain Benjamini-Hochberg padj (matching independent_filter=False and restoring ZERO_GENE pvalue = NaN in verification.json). To preserve DESeq2-style independent filtering (independent_filter=True) instead of plain BH, pre-filter all-zero genes before constructing DeseqDataSet or mask ds.p_values[missing] = np.nan and re-run ds._independent_filtering() (also guarding non-finite LFCs via ~np.isfinite(res['log2FoldChange']), as done in PATCH-001.py). Switching to alt_hypothesis=None or 'greaterAbs' is an avoidance workaround that changes the tested hypothesis rather than fixing directional/equivalence testing. On PyPI <=0.7.0, any non-+1 contrast with alt_hypothesis is additionally affected by EDB-2026-0003; the source patch in EDB-2026-0003/patches/PATCH-001.patch fixes both scalar projection and NaN propagation inside glm.wald_test()."
+  verified_by_agent: true
+maintainer_status:
+  status: "reported_no_response"
+  upstream_issue_url: "https://github.com/scverse/PyDESeq2/issues/574"
+  last_checked_at: "2026-12-25T06:30:00Z"
+  notes: "Addressed in PR #562 (2026-12-01) and omitted from upstream PR #572; re-reported as standalone issue scverse/PyDESeq2#574 on 2026-12-03. Open on GitHub main and PyPI latest v0.7.0 as of 2026-12-25."
+references:
+  - label: "Upstream Issue scverse/PyDESeq2#574"
+    url: "https://github.com/scverse/PyDESeq2/issues/574"
+  - label: "PyDESeq2 Audit Report"
+    url: "https://whetstone.com.au/pydeseq2/"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-26T12:45:11Z"
+  report_file: "verification.json"
+  execution_mode: "docker_isolated"

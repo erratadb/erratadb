@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0157",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1177/12034754251355199",
+  "pmcid": "PMC12906604",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE107871",
+  "source_data_accession": "GSE107871, GSE121212, GSE230200, GSE63980",
+  "input_sha256": "136b231b4da42b942656b8e787a292c46eb6882b76341569c96b916cedef3a47",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Turk JN, Kirchhof MG (2025). Differential Expression of Endocannabinoid Receptors in Lesional and Non-Lesional Skin of Psoriasis Patients: Insights Into Pathogenesis and Potential Therapeutic Targets. Journal of Cutaneous Medicine and Surgery.",
+    "doi": "10.1177/12034754251355199",
+    "pmcid": "PMC12906604",
+    "data_accession": "GSE107871, GSE121212, GSE230200, GSE63980",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12906604_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "136b231b4da42b942656b8e787a292c46eb6882b76341569c96b916cedef3a47",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12906604.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "41699832",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC12906604/replay_PMC12906604.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ sex + condition (3-level categorical condition: healthy, non_lesional, lesional; categorical sex inferred from XIST expression; no subject pairing reported; all 6 sex x condition cells >= 12)",
+    "primary_contrast": "condition_lesional_vs_healthy",
+    "n_genes_tested": 30186,
+    "n_replaced": 501,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 242
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 20818,
+    "n_sig_delta_ge_1": 25,
+    "n_sig_same_sign": 18,
+    "n_sig_flips": 17,
+    "n_hidden_degs_gained": 51,
+    "n_overstated_degs_lost": 6,
+    "max_abs_delta_sig": 3.1435,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.317,
+      "voom_med_err_fixed": 0.504,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "18/25 (72.0%)",
+          "flip_agree": "16/17 (94.1%)",
+          "spearman_bug_vs_fix": "0.5674 -> 0.7369"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "19/25 (76.0%)",
+          "flip_agree": "16/17 (94.1%)",
+          "spearman_bug_vs_fix": "0.5461 -> 0.7465"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "21/25 (84.0%)",
+          "flip_agree": "15/17 (88.2%)",
+          "spearman_bug_vs_fix": "0.4741 -> 0.652"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "23/25 (92.0%)",
+          "flip_agree": "16/17 (94.1%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000189410.11",
+        "symbol": "SH2D5",
+        "baseMean": 12.5,
+        "padj": 5.377e-72,
+        "original_lfc": 0.2522,
+        "patched_lfc": 3.3957,
+        "delta_lfc": 3.1435,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000171889.3",
+        "symbol": "MIR31HG",
+        "baseMean": 10.7,
+        "padj": 3.632e-28,
+        "original_lfc": 1.0474,
+        "patched_lfc": 3.3715,
+        "delta_lfc": 2.324,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000149948.13",
+        "symbol": "HMGA2",
+        "baseMean": 7.0,
+        "padj": 2.002e-23,
+        "original_lfc": -0.1219,
+        "patched_lfc": 2.0282,
+        "delta_lfc": 2.1501,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000116996.9",
+        "symbol": "ZP4",
+        "baseMean": 2.6,
+        "padj": 3.302e-18,
+        "original_lfc": 1.8413,
+        "patched_lfc": 3.9074,
+        "delta_lfc": 2.0661,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000275216.1",
+        "symbol": "ENSG00000275216.1",
+        "baseMean": 21.5,
+        "padj": 7.158e-25,
+        "original_lfc": -0.125,
+        "patched_lfc": 1.8724,
+        "delta_lfc": 1.9974,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000144583.4",
+        "symbol": "MARCHF4",
+        "baseMean": 10.1,
+        "padj": 1.993e-27,
+        "original_lfc": -1.0298,
+        "patched_lfc": -2.9929,
+        "delta_lfc": -1.9631,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000109321.10",
+        "symbol": "AREG",
+        "baseMean": 109.4,
+        "padj": 7.036e-66,
+        "original_lfc": -0.1825,
+        "patched_lfc": 1.7272,
+        "delta_lfc": 1.9098,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000241416.1",
+        "symbol": "KRT8P13",
+        "baseMean": 20.3,
+        "padj": 7.142e-14,
+        "original_lfc": -0.4197,
+        "patched_lfc": 1.2741,
+        "delta_lfc": 1.6939,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000117525.13",
+        "symbol": "F3",
+        "baseMean": 1920.0,
+        "padj": 2.386e-68,
+        "original_lfc": -1.221,
+        "patched_lfc": -2.913,
+        "delta_lfc": -1.692,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000241735.1",
+        "symbol": "FABP5P3",
+        "baseMean": 63.4,
+        "padj": 1.145e-49,
+        "original_lfc": 1.6775,
+        "patched_lfc": 3.368,
+        "delta_lfc": 1.6905,
+        "sign_flip": false
+      }
+    ]
+  }
+}

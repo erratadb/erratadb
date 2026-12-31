@@ -1,0 +1,282 @@
+name: Verify Advisory Comments
+
+on:
+  pull_request:
+    paths:
+      - "entries/**/comments.yaml"
+      - "schema/comment.schema.json"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-comments:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout trusted base tooling
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          fetch-depth: 0
+
+      - name: Overlay PR comment files only (fail-closed blob materialization)
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REPO_URL: ${{ github.event.pull_request.head.repo.clone_url }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          if ! git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags origin "pull/${PR_NUMBER}/head" || git fetch --no-tags "${HEAD_REPO_URL}" "${HEAD_SHA}" || git fetch --no-tags origin "${HEAD_SHA}"
+          fi
+          git merge-base "origin/${BASE_REF}" "${HEAD_SHA}" >/dev/null
+          python3 - <<'PY'
+          import os, pathlib, subprocess
+
+          root = pathlib.Path(".").resolve()
+          base_ref = os.environ["BASE_REF"]
+          head_sha = os.environ["HEAD_SHA"]
+
+          def list_comments(ref: str) -> dict[str, tuple[str, str]]:
+              out = subprocess.check_output(["git", "ls-tree", "-r", "-z", ref, "--", "entries/"])
+              entries: dict[str, tuple[str, str]] = {}
+              for rec in out.split(b"\0"):
+                  if not rec:
+                      continue
+                  meta, rel_b = rec.split(b"\t", 1)
+                  rel = rel_b.decode("utf-8")
+                  if not (rel.startswith("entries/") and rel.endswith("/comments.yaml")):
+                      continue
+                  mode, obj_type, _oid = meta.decode("ascii").split(" ", 2)
+                  entries[rel] = (mode, obj_type)
+              return entries
+
+          head_entries = list_comments(head_sha)
+          for rel, (mode, obj_type) in sorted(head_entries.items()):
+              if mode == "120000" or obj_type != "blob":
+                  raise SystemExit(f"Disallowed non-blob or symlink entry in comments overlay: {rel} ({mode} {obj_type})")
+
+          diff_out = subprocess.check_output(
+              ["git", "diff", "-z", "--name-status", f"origin/{base_ref}...{head_sha}", "--", "entries/"]
+          )
+          tokens = [t.decode("utf-8", errors="strict") for t in diff_out.split(b"\0") if t]
+          to_delete, to_write = [], []
+          idx = 0
+          while idx < len(tokens):
+              status = tokens[idx]
+              idx += 1
+              if status.startswith(("R", "C")):
+                  if idx + 1 >= len(tokens):
+                      break
+                  old_rel, new_rel = tokens[idx], tokens[idx + 1]
+                  idx += 2
+                  if status.startswith("R") and old_rel.startswith("entries/") and old_rel.endswith("/comments.yaml"):
+                      to_delete.append(old_rel)
+                  if new_rel.startswith("entries/") and new_rel.endswith("/comments.yaml"):
+                      to_write.append(new_rel)
+              else:
+                  if idx >= len(tokens):
+                      break
+                  rel = tokens[idx]
+                  idx += 1
+                  if not (rel.startswith("entries/") and rel.endswith("/comments.yaml")):
+                      continue
+                  if status == "D":
+                      to_delete.append(rel)
+                  else:
+                      to_write.append(rel)
+
+          for rel in sorted(set(to_delete)):
+              target = (root / rel).resolve()
+              if root not in target.parents:
+                  raise SystemExit(f"Path traversal outside repository root in comments overlay: {rel}")
+              if target.is_symlink() or target.exists():
+                  target.unlink()
+
+          for rel in sorted(set(to_write)):
+              if rel not in head_entries:
+                  raise SystemExit(f"Expected comments blob missing from PR head tree: {rel}")
+              dest = (root / rel).resolve()
+              if root not in dest.parents:
+                  raise SystemExit(f"Path traversal outside repository root in comments overlay: {rel}")
+              blob = subprocess.check_output(["git", "cat-file", "blob", f"{head_sha}:{rel}"])
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              dest.write_bytes(blob)
+          print(f"Materialized {len(set(to_write))} changed comments.yaml blob(s) and pruned {len(set(to_delete))} deletion(s) from {head_sha[:12]}.")
+          PY
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install validation dependencies
+        run: pip install pyyaml "jsonschema[format-nongpl]"
+
+      - name: Validate comment schema, append-only history, and role verification rules
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_BASE_REPO: ${{ github.repository }}
+          PR_AUTHOR_ASSOC: ${{ github.event.pull_request.author_association }}
+          PR_AUTHOR_LOGIN: ${{ github.event.pull_request.user.login }}
+          PR_LABELS_JSON: ${{ toJson(github.event.pull_request.labels.*.name) }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          import jsonschema
+          import yaml
+
+          root = Path(".").resolve()
+          sys.path.insert(0, str(root))
+          from agents.path_safety import assert_no_symlinks_between
+
+          schema = json.loads((root / "schema/comment.schema.json").read_text(encoding="utf-8"))
+          validator = jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())
+
+          base_sha = os.environ["BASE_SHA"]
+          head_sha = os.environ["HEAD_SHA"]
+          head_ref = os.environ.get("PR_HEAD_REF", "")
+          head_repo = os.environ.get("PR_HEAD_REPO", "").strip()
+          base_repo = os.environ.get("PR_BASE_REPO", "").strip()
+          author_assoc = os.environ.get("PR_AUTHOR_ASSOC", "")
+          author_login = os.environ.get("PR_AUTHOR_LOGIN", "")
+          labels = set(json.loads(os.environ.get("PR_LABELS_JSON", "[]") or "[]"))
+          is_same_repo_writer = bool(
+              head_repo
+              and base_repo
+              and head_repo == base_repo
+              and not head_ref.startswith("web-submit/")
+              and "web-submission" not in labels
+              and not author_login.endswith("[bot]")
+          )
+          is_external_or_web = (
+              head_ref.startswith("web-submit/")
+              or "web-submission" in labels
+              or (author_assoc not in {"OWNER", "MEMBER", "COLLABORATOR"} and not is_same_repo_writer)
+          )
+
+          raw_diff = subprocess.check_output(
+              ["git", "diff", "-z", "--name-status", f"{base_sha}...{head_sha}", "--", "entries"]
+          )
+          diff_tokens = [t.decode("utf-8") for t in raw_diff.split(b"\0") if t]
+          diff_paths: set[str] = set()
+          idx = 0
+          while idx < len(diff_tokens):
+              status = diff_tokens[idx]
+              idx += 1
+              if status.startswith(("R", "C")):
+                  if idx + 1 < len(diff_tokens):
+                      diff_paths.add(diff_tokens[idx])
+                      diff_paths.add(diff_tokens[idx + 1])
+                  idx += 2
+              else:
+                  if idx < len(diff_tokens):
+                      diff_paths.add(diff_tokens[idx])
+                  idx += 1
+          changed = sorted(p for p in diff_paths if p.endswith("/comments.yaml"))
+          if not changed:
+              print("No comments.yaml files changed.")
+              sys.exit(0)
+
+          errors = []
+          for rel in changed:
+              # Check existence directly against HEAD_SHA (archive overlay preserves deleted base files!)
+              head_exists = subprocess.run(
+                  ["git", "cat-file", "-e", f"{head_sha}:{rel}"],
+                  capture_output=True,
+              ).returncode == 0
+              if not head_exists:
+                  errors.append(f"{rel}: comments.yaml cannot be deleted in a PR.")
+                  continue
+
+              path = root / rel
+              if not path.exists():
+                  errors.append(f"{rel}: comments.yaml missing after archive overlay.")
+                  continue
+              try:
+                  assert_no_symlinks_between(root, path)
+              except Exception as exc:
+                  errors.append(f"{rel}: {exc}")
+                  continue
+
+              entry_rel = f"{Path(rel).parent.as_posix()}/entry.yaml"
+              base_entry_show = subprocess.run(
+                  ["git", "show", f"{base_sha}:{entry_rel}"],
+                  capture_output=True,
+                  text=True,
+              )
+              if base_entry_show.returncode != 0 or not base_entry_show.stdout.strip():
+                  errors.append(f"{rel}: trusted base {entry_rel} does not exist.")
+                  continue
+
+              entry_doc = yaml.safe_load(base_entry_show.stdout) or {}
+              reporter_handle = ((entry_doc.get("submitted_by") or {}).get("handle") or "").strip().lower()
+
+              head_comment_show = subprocess.run(
+                  ["git", "show", f"{head_sha}:{rel}"],
+                  capture_output=True,
+                  text=True,
+              )
+              data = yaml.safe_load(head_comment_show.stdout)
+              for err in sorted(validator.iter_errors(data), key=lambda e: list(e.path)):
+                  loc = ".".join(str(x) for x in err.path) or "<root>"
+                  errors.append(f"{rel}:{loc}: {err.message}")
+
+              comments = (data or {}).get("comments", []) if isinstance(data, dict) else []
+              seen_ids = set()
+              for c in comments:
+                  if not isinstance(c, dict):
+                      continue
+                  cid = str(c.get("id") or "").strip()
+                  reply_to = str(c.get("in_reply_to") or "").strip()
+                  if reply_to and reply_to not in seen_ids:
+                      errors.append(f"{rel}:{cid}: in_reply_to {reply_to!r} must reference an earlier comment")
+                  if cid in seen_ids:
+                      errors.append(f"{rel}: duplicate comment id {cid!r}")
+                  if cid:
+                      seen_ids.add(cid)
+
+              # Enforce strict prefix append-only against base revision and prevent forged elevated badges
+              base_show = subprocess.run(
+                  ["git", "show", f"{base_sha}:{rel}"],
+                  capture_output=True,
+                  text=True,
+              )
+              base_comments = []
+              if base_show.returncode == 0 and base_show.stdout.strip():
+                  base_doc = yaml.safe_load(base_show.stdout) or {}
+                  base_comments = list(base_doc.get("comments", []) or [])
+
+              if is_external_or_web:
+                  if len(comments) < len(base_comments) or comments[:len(base_comments)] != base_comments:
+                      errors.append(f"{rel}: existing comment history must remain an unchanged prefix (strictly append-only).")
+
+                  for c in comments[len(base_comments):]:
+                      if not isinstance(c, dict):
+                          continue
+                      cid = str(c.get("id") or "")
+                      vstat = c.get("verification_status")
+                      handle = ((c.get("author") or {}).get("handle") or "").strip().lower()
+                      if vstat in ("verified_upstream", "verified_curator", "automated_ci"):
+                          errors.append(f"{rel}:{cid}: external/web PRs cannot self-assign verification_status='{vstat}'.")
+                      elif vstat == "verified_reporter":
+                          if head_ref.startswith("web-submit/") or "web-submission" in labels:
+                              errors.append(f"{rel}:{cid}: web submissions must use verification_status='community_posted'.")
+                          elif not reporter_handle or author_login.lower() != reporter_handle or handle != reporter_handle:
+                              errors.append(f"{rel}:{cid}: verified_reporter requires matching authenticated GitHub login and author handle.")
+
+          if errors:
+              print("COMMENT VERIFICATION FAILED:", file=sys.stderr)
+              for e in errors:
+                  print(f"  - {e}", file=sys.stderr)
+              sys.exit(1)
+          print(f"Verified {len(changed)} comment file(s) cleanly.")
+          PY

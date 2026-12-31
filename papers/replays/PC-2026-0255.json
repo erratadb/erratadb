@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0255",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.jcmgh.2026.101813",
+  "pmcid": "PMC13356667",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE328885",
+  "source_data_accession": "GSE328885",
+  "input_sha256": "bd35983dbd251cc42ba50b3b13f5c0963ca2fcffe8f7a93b0cd5887957dda67f",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Seaman S, Ruiz P, Nirello VD, et al. (2026). Intestinal Sirtuin 1 Controls Liver Regeneration via Regulating the Intestinal Farnesoid X Receptor/Fibroblast Growth Factor 15 Axis in Mice. Cellular and Molecular Gastroenterology and Hepatology.",
+    "doi": "10.1016/j.jcmgh.2026.101813",
+    "pmcid": "PMC13356667",
+    "data_accession": "GSE328885",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13356667_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "bd35983dbd251cc42ba50b3b13f5c0963ca2fcffe8f7a93b0cd5887957dda67f",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13356667.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42173317",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13356667/replay_PMC13356667.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "UNAFFECTED_WORKFLOW_CONTROL",
+    "design_formula": "Full 6-group interaction design ~ genotype + timepoint + genotype:timepoint (equivalently ~ group with levels KO_0h, KO_6h, KO_24h, WT_0h, WT_6h, WT_24h) on 34 GEO-annotated liver samples (extra column 1695 in Salmon matrix confirmed excluded by baseMean matching: Syt12 baseMean 901.31 vs pub 901.12 [diff 0.195] without 1695 vs 892.84 [diff 8.27] with 1695).",
+    "primary_contrast": "group_KO_24h_vs_KO_0h",
+    "n_genes_tested": 21127,
+    "n_replaced": 11,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 34
+  },
+  "replay_finding": {
+    "published_status": "safe",
+    "mechanism": "Methods describe DESeq2 shrinkage, but direct comparison against published tables confirmed unshrunk DESeq2::results() MLEs were exported."
+  }
+}

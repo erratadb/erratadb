@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0006",
+  "entry_id": "EDB-2026-0006",
+  "doi": "10.1371/journal.pbio.3003212",
+  "pmcid": "PMC13460745",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE283495",
+  "source_data_accession": "GSE283495",
+  "input_sha256": "c672ddc91f56566486b5f7903c7440857178c1c2f0c622ce5cd2125e6d58b203",
+  "s2_data_sha256": "451703d69bbebdc9494ccba88cea89184c216e1ae157fc8df509034cd4050696",
+  "s3_data_sha256": "5665551223cf89c98ae25e2e72408cfd19de475d776b3eec2cc2c30da9bd6827",
+  "replay_script_reference": "https://whetstone.com.au/combat-seq/sva_combat_silent_bugs_audit_zenodo.zip",
+  "study": {
+    "citation": "Schöneich J, Dupont A, Schlößer S, et al. (2026). Developmental factors drive the compartmentalized and discontinuous maturation of the small intestinal epithelium during the early postnatal period. PLOS Biology 24(8):e3003212.",
+    "doi": "10.1371/journal.pbio.3003212",
+    "pmcid": "PMC13460745",
+    "pmid": "42546040",
+    "geo_accession": "GSE283495",
+    "published_supplements_sha256": {
+      "pbio.3003212.s008.xlsx": "c672ddc91f56566486b5f7903c7440857178c1c2f0c622ce5cd2125e6d58b203",
+      "pbio.3003212.s009.xlsx": "451703d69bbebdc9494ccba88cea89184c216e1ae157fc8df509034cd4050696",
+      "pbio.3003212.s010.xlsx": "5665551223cf89c98ae25e2e72408cfd19de475d776b3eec2cc2c30da9bd6827"
+    },
+    "audit_hub_url": "https://whetstone.com.au/combat-seq/"
+  },
+  "design_and_units": {
+    "provenance_tier": "EXACT_PUBLISHED_REPLAY",
+    "audited_files": "S1 Data (pbio.3003212.s008.xlsx), S2 Data (pbio.3003212.s009.xlsx), S3 Data (pbio.3003212.s010.xlsx), and GSE283495 live ComBat_seq replay"
+  },
+  "paired_results": {
+    "s1_data_de_sheets": {
+      "DE_global_d01_d05": {
+        "total_degs": 980,
+        "blown_up_genes_present": []
+      },
+      "DE_global_d05_d10": {
+        "total_degs": 178,
+        "top_hits": [
+          "Cyp3a16 (#1 by |log2FC|: +16.50, padj 2.28e-81; raw count 32 inflated to 693,745)",
+          "Defa-ps17 (#2 by |log2FC|: +11.48)"
+        ]
+      },
+      "DE_global_d10_d25": {
+        "total_degs": 3253,
+        "top_hits": [
+          "Gm20706 (#1 by |log2FC|: +15.29, sole gene with padj = 0.0; raw padj = 0.238)"
+        ]
+      },
+      "DE_global_pre_post_weaning": {
+        "total_degs": 4222,
+        "top_hits": [
+          "Gm20706 (#1 by |log2FC|: +15.47, sole gene with padj = 0.0; raw padj = 0.238)"
+        ]
+      }
+    },
+    "pca_driver_genes_global_top3": [
+      "Defa-ps17 (#1)",
+      "Cyp3a16 (#2)",
+      "Gm20706 (#3)"
+    ],
+    "methods_context": "Published volcano plots were capped at the 0.01 and 99.9 percent quantiles while S1 Data published the uncapped ComBat_seq-adjusted tables."
+  }
+}

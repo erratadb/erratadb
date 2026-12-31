@@ -1,0 +1,147 @@
+schema_version: '1.0'
+entry_id: EDB-2026-0008
+effective_affected_ranges:
+- '*'
+open_ended_until_fixed: true
+first_affected_version: 3.48.0
+latest_upstream_version: 3.62.1
+latest_devel_version: 3.63.1
+last_upstream_check_at: '2026-12-27T12:28:25Z'
+tested_versions:
+- version: 3.48.0
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:27:59Z'
+  method: backtest_bisect
+  bioc_release: '3.17'
+  released_at: '2023-04-26'
+  expected_value: 0
+  actual_value: 1
+  metric_name: fraction_genes_silently_unshrunk_at_n150
+  max_abs_diff: 1.0
+  workaround_value: 0
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 3.50.0
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:27:59Z'
+  method: backtest_bisect
+  bioc_release: '3.18'
+  released_at: '2023-10-25'
+  expected_value: 0
+  actual_value: 1
+  metric_name: fraction_genes_silently_unshrunk_at_n150
+  max_abs_diff: 1.0
+  workaround_value: 0
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 3.52.0
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:27:59Z'
+  method: backtest_bisect
+  bioc_release: '3.19'
+  released_at: '2024-05-01'
+  expected_value: 0
+  actual_value: 1
+  metric_name: fraction_genes_silently_unshrunk_at_n150
+  max_abs_diff: 1.0
+  workaround_value: 0
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 3.54.0
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:27:32Z'
+  method: sandbox_docker
+  bioc_release: '3.20'
+  released_at: '2024-10-30'
+  expected_value: 0
+  actual_value: 1
+  metric_name: fraction_genes_silently_unshrunk_at_n150
+  max_abs_diff: 1.0
+  workaround_value: 0
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 3.56.0
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:27:59Z'
+  method: backtest_bisect
+  bioc_release: '3.21'
+  released_at: '2025-04-16'
+  expected_value: 0
+  actual_value: 1
+  metric_name: fraction_genes_silently_unshrunk_at_n150
+  max_abs_diff: 1.0
+  workaround_value: 0
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 3.58.0
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:27:59Z'
+  method: backtest_bisect
+  bioc_release: '3.22'
+  released_at: '2025-10-30'
+  expected_value: 0
+  actual_value: 1
+  metric_name: fraction_genes_silently_unshrunk_at_n150
+  max_abs_diff: 1.0
+  workaround_value: 0
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 3.60.0
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:27:59Z'
+  method: backtest_bisect
+  bioc_release: '3.23'
+  released_at: '2026-04-29'
+  expected_value: 0
+  actual_value: 1
+  metric_name: fraction_genes_silently_unshrunk_at_n150
+  max_abs_diff: 1.0
+  workaround_value: 0
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 3.62.1
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:27:59Z'
+  method: backtest_bisect
+  bioc_release: '3.24'
+  released_at: '2026-11-26'
+  expected_value: 0
+  actual_value: 1
+  metric_name: fraction_genes_silently_unshrunk_at_n150
+  max_abs_diff: 1.0
+  workaround_value: 0
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 3.63.1
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:28:25Z'
+  method: upstream_watch
+  channel: devel
+  bioc_release: '3.25'
+  expected_value: 0
+  actual_value: 1
+  metric_name: fraction_genes_silently_unshrunk_at_n150
+  max_abs_diff: 1.0
+  workaround_value: 0
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+git_origin:
+  repo_url: https://github.com/jtleek/sva-devel
+  source_locations:
+  - R/helper_seq.R
+  earliest_commit_sha: 8cfff1f24359ce40d19d99214d2c6e93627c7e08
+  earliest_commit_date: '2019-12-20T11:46:33-08:00'
+  earliest_commit_subject: add combat-seq to sva
+  checked_at: '2026-12-27T12:27:39Z'
+  evidence_kind: git_history_hint
+  origin_release_date: '2020-04-28'
+  origin_bioc_release: '3.11'

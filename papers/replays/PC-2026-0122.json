@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0122",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3390/genes17101177",
+  "pmcid": "PMC13704336",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "GTEx, TCGA-COAD, TCGA-READ",
+  "input_sha256": "e4511de2e0ad9ddbbfd77117643a6bbf052e264c1617bc96a87e01adf7e3e533",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Tovar-Jácome CJ, Jave-Suárez LF, García-Gómez J, et al. (2026). Two Transcriptomic Analyses Converge on a Five-Gene Core for Colorectal Cancer Discrimination: External Validation in Independent Tissue Cohorts. Genes.",
+    "doi": "10.3390/genes17101177",
+    "pmcid": "PMC13704336",
+    "data_accession": "GTEx, TCGA-COAD, TCGA-READ",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13704336_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "e4511de2e0ad9ddbbfd77117643a6bbf052e264c1617bc96a87e01adf7e3e533",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13704336.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42938293",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13704336/replay_PMC13704336.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ Origin + Condition (Origin: GTEx, TCGA_COAD, TCGA_READ; Condition: NonTumor [ref] vs Tumor)",
+    "primary_contrast": "Condition_Tumor_vs_NonTumor",
+    "n_genes_tested": 39035,
+    "n_replaced": 3276,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 1542
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 28499,
+    "n_sig_delta_ge_1": 313,
+    "n_sig_same_sign": 267,
+    "n_sig_flips": 57,
+    "n_hidden_degs_gained": 99,
+    "n_overstated_degs_lost": 98,
+    "max_abs_delta_sig": 10.9551,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 3.67,
+      "voom_med_err_fixed": 2.328,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "264/313 (84.3%)",
+          "flip_agree": "43/57 (75.4%)",
+          "spearman_bug_vs_fix": "0.7062 -> 0.7824"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "262/313 (83.7%)",
+          "flip_agree": "41/57 (71.9%)",
+          "spearman_bug_vs_fix": "0.7658 -> 0.8376"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "267/313 (85.3%)",
+          "flip_agree": "34/57 (59.6%)",
+          "spearman_bug_vs_fix": "0.3779 -> 0.4235"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "177/313 (56.5%)",
+          "flip_agree": "37/57 (64.9%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000200314.1",
+        "symbol": "ENSG00000200314.1",
+        "baseMean": 3.0,
+        "padj": 0.02008,
+        "original_lfc": 11.4876,
+        "patched_lfc": 0.5325,
+        "delta_lfc": -10.9551,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000118137.9",
+        "symbol": "APOA1",
+        "baseMean": 24.6,
+        "padj": 0.04992,
+        "original_lfc": -7.3722,
+        "patched_lfc": 0.5465,
+        "delta_lfc": 7.9188,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000235910.1",
+        "symbol": "APOA1-AS",
+        "baseMean": 9.8,
+        "padj": 0.008416,
+        "original_lfc": -6.6227,
+        "patched_lfc": 0.7198,
+        "delta_lfc": 7.3425,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000170231.15",
+        "symbol": "FABP6",
+        "baseMean": 144.7,
+        "padj": 1.089e-75,
+        "original_lfc": -1.7028,
+        "patched_lfc": 5.1146,
+        "delta_lfc": 6.8174,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000278505.4",
+        "symbol": "C17orf78",
+        "baseMean": 19.1,
+        "padj": 1.285e-34,
+        "original_lfc": -1.5088,
+        "patched_lfc": 4.9444,
+        "delta_lfc": 6.4532,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000163581.13",
+        "symbol": "SLC2A2",
+        "baseMean": 2.0,
+        "padj": 0.01175,
+        "original_lfc": -4.8789,
+        "patched_lfc": 1.1479,
+        "delta_lfc": 6.0267,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000084674.14",
+        "symbol": "APOB",
+        "baseMean": 67.9,
+        "padj": 0.01114,
+        "original_lfc": -6.6949,
+        "patched_lfc": -0.8113,
+        "delta_lfc": 5.8836,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000144410.4",
+        "symbol": "CPO",
+        "baseMean": 19.7,
+        "padj": 0.0004334,
+        "original_lfc": -6.3558,
+        "patched_lfc": -0.742,
+        "delta_lfc": 5.6138,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000114771.13",
+        "symbol": "AADAC",
+        "baseMean": 14.5,
+        "padj": 5.559e-18,
+        "original_lfc": -2.5978,
+        "patched_lfc": 2.9222,
+        "delta_lfc": 5.52,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000021488.12",
+        "symbol": "SLC7A9",
+        "baseMean": 32.9,
+        "padj": 4.436e-08,
+        "original_lfc": -3.8283,
+        "patched_lfc": 1.4311,
+        "delta_lfc": 5.2594,
+        "sign_flip": true
+      }
+    ]
+  }
+}

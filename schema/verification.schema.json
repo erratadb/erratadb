@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://erratadb.org/api/v1/schemas/verification.schema.json",
+  "title": "ErrataDBVerificationReport",
+  "description": "Execution receipt, scientific honesty audit verdict, and cryptographic attestation for an ErrataDB entry.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "entry_id",
+    "executed_at",
+    "execution_mode",
+    "network_disabled",
+    "input_digests",
+    "repro_execution",
+    "badge"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "entry_id": { "type": "string" },
+    "executed_at": { "type": "string", "format": "date-time" },
+    "execution_mode": {
+      "type": "string",
+      "enum": ["docker_isolated", "cloudrun_isolated", "local_verified"]
+    },
+    "network_disabled": { "type": "boolean" },
+    "dependency_prep_network": { "type": "boolean" },
+    "mre_execution_network": { "type": "boolean" },
+    "container_image": { "type": "string" },
+    "container_image_digest": { "type": "string" },
+    "runner_identity": { "type": "string" },
+    "target_package_verified": { "type": "boolean" },
+    "observed_target_version": { "type": ["string", "null"] },
+    "sandbox_execution_status": {
+      "type": "string",
+      "enum": ["passed", "failed", "timed_out"]
+    },
+    "scientific_audit_status": {
+      "type": "string",
+      "enum": ["pending", "execution_only", "audited_passed", "llm_audited", "human_audited", "disputed"]
+    },
+    "audited_by": { "type": ["string", "null"] },
+    "proposed_badge": {
+      "type": ["string", "null"],
+      "enum": ["verified", "workaround_verified", "unreproducible", null]
+    },
+    "input_digests": {
+      "type": "object",
+      "properties": {
+        "manifest_files": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      },
+      "additionalProperties": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+    },
+    "installed_packages": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "runtime_info": { "type": "string" },
+    "repro_execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exit_code", "runtime_ms", "reproduced"],
+      "properties": {
+        "exit_code": { "type": "integer" },
+        "runtime_ms": { "type": "integer", "minimum": 0 },
+        "timed_out": { "type": "boolean", "default": false },
+        "reproduced": { "type": "boolean" },
+        "metric_name": { "type": "string" },
+        "expected_value": {},
+        "actual_value": {},
+        "max_abs_diff": { "type": ["number", "null"] },
+        "discrepancy_resolved": { "type": ["boolean", "null"] },
+        "workaround_value": {},
+        "details": {
+          "type": "object",
+          "description": "Optional structured execution details. Any MRE may emit details.examples[] (2..12 items) with reported_value/expected_value (or reported_lfc/expected_lfc) plus optional metrics[] to render a deterministic multi-case proof figure and comparison table.",
+          "properties": {
+            "figure_title": { "type": "string", "maxLength": 200 },
+            "figure_subtitle": { "type": "string", "maxLength": 200 },
+            "figure_note": { "type": "string", "maxLength": 1000 },
+            "significance_note": { "type": "string", "maxLength": 1000 },
+            "examples": {
+              "type": "array",
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string", "maxLength": 80 },
+                  "label": { "type": "string", "maxLength": 160 },
+                  "subject": { "type": "string", "maxLength": 80 },
+                  "gene": { "type": "string", "maxLength": 80 },
+                  "tag": { "type": "string", "maxLength": 80 },
+                  "scenario": { "type": "string", "maxLength": 400 },
+                  "reported_value": { "type": ["number", "null"] },
+                  "expected_value": { "type": ["number", "null"] },
+                  "workaround_value": { "type": ["number", "null"] },
+                  "reported_lfc": { "type": ["number", "null"] },
+                  "expected_lfc": { "type": ["number", "null"] },
+                  "metrics": {
+                    "type": "array",
+                    "maxItems": 8,
+                    "items": {
+                      "type": "object",
+                      "required": ["label"],
+                      "properties": {
+                        "label": { "type": "string", "maxLength": 80 },
+                        "sublabel": { "type": "string", "maxLength": 80 },
+                        "value": { "type": ["string", "number", "boolean", "null"] },
+                        "reported": { "type": ["string", "number", "boolean", "null"] },
+                        "expected": { "type": ["string", "number", "boolean", "null"] },
+                        "note": { "type": "string", "maxLength": 160 }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "stdout_excerpt": { "type": "string" },
+        "stderr_excerpt": { "type": "string" }
+      }
+    },
+    "workaround_execution": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "tested": { "type": "boolean" },
+        "mode": {
+          "type": "string",
+          "enum": ["inline_paired", "standalone_patch", "separate_process"]
+        },
+        "exit_code": { "type": ["integer", "null"] },
+        "runtime_ms": { "type": ["integer", "null"], "minimum": 0 },
+        "discrepancy_resolved": { "type": "boolean" },
+        "workaround_value": {},
+        "stdout_excerpt": { "type": "string" },
+        "stderr_excerpt": { "type": "string" }
+      }
+    },
+    "auditor_verdict": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "agent_model": { "type": "string" },
+        "auditor_mode": {
+          "type": "string",
+          "enum": ["llm_gemini", "deterministic_fallback", "deterministic_hard_gate", "human_review", "human_verified_audit"]
+        },
+        "reviewer": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "audited_at": { "type": "string", "format": "date-time" },
+        "bound_execution_report_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "bound_scientific_spec_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "badge": {
+          "type": "string",
+          "enum": ["pending", "execution_only", "verified", "workaround_verified", "unreproducible", "needs_clarification", "disputed"]
+        },
+        "severity_validated": { "type": "boolean" },
+        "validated_severity": {
+          "type": ["string", "null"],
+          "enum": ["critical", "high", "moderate", "low", null]
+        },
+        "severity_rationale": { "type": "string" },
+        "workaround_verified": { "type": "boolean" },
+        "upstream_vs_misuse": {
+          "type": "string",
+          "enum": ["genuine_upstream_defect", "design_choice_with_scientific_risk", "user_misuse", "unclear"]
+        },
+        "honesty_check_passed": { "type": ["boolean", "null"] },
+        "technical_honest": { "type": ["boolean", "null"] },
+        "verdict": {
+          "type": ["string", "null"],
+          "enum": ["verified", "disputed", "rejected", null]
+        },
+        "confidence": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "policy_safe": { "type": ["boolean", "null"] },
+        "policy_flags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "auto_publish_eligible": { "type": "boolean" },
+        "concise_audit_summary": { "type": "string" },
+        "dossier_sha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+        "adversarial_gate": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "agent_model": { "type": "string" },
+            "audited_at": { "type": "string", "format": "date-time" },
+            "verdict": { "type": "string", "enum": ["pass", "hold_needs_clarification", "skipped"] },
+            "checks": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "bug_vs_design_choice": { "type": "string", "enum": ["pass", "fail"] },
+                "caller_reachability_and_trigger_context": { "type": "string", "enum": ["pass", "fail"] },
+                "workaround_honesty": { "type": "string", "enum": ["pass", "fail"] },
+                "severity_prevalence_consistency": { "type": "string", "enum": ["pass", "fail"] },
+                "cold_reader_clarity_and_source_anchors": { "type": "string", "enum": ["pass", "fail"] }
+              }
+            },
+            "blocking_issues": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["check_id", "severity", "summary", "evidence", "required_fix"],
+                "properties": {
+                  "check_id": { "type": "string" },
+                  "severity": { "type": "string", "enum": ["blocker"] },
+                  "summary": { "type": "string" },
+                  "evidence": { "type": "string" },
+                  "required_fix": { "type": "string" }
+                }
+              }
+            },
+            "advisory_notes": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "badge": {
+      "type": "string",
+      "enum": ["pending", "execution_only", "verified", "workaround_verified", "unreproducible", "needs_clarification", "disputed"]
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["report_sha256", "signature_status"],
+      "properties": {
+        "report_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "signature_status": {
+          "type": "string",
+          "enum": ["signed_ed25519", "unsigned_local", "ci_attested"]
+        },
+        "signature_b64": { "type": "string", "minLength": 16 },
+        "public_key_id": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "signed_payload_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "runner_identity": { "type": "string" },
+        "git_commit_sha": { "type": "string", "pattern": "^[a-f0-9]{7,40}$" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "signature_status": { "const": "signed_ed25519" } },
+            "required": ["signature_status"]
+          },
+          "then": {
+            "required": ["signature_b64", "public_key_id", "signed_payload_sha256"]
+          }
+        }
+      ]
+    }
+  }
+}

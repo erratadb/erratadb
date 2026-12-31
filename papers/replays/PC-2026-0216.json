@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0216",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3389/fimmu.2026.1927894",
+  "pmcid": "PMC13640461",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE248688",
+  "source_data_accession": "GSE248688",
+  "input_sha256": "965cc603002ca790aef64fcc631296ee64f2a49c581a4fb016d4e12a6f22a89f",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Huang D, Bao Z, Zhong H, et al. (2026). Blood eosinophils as predictors of asthma exacerbations in adults: converging evidence from mendelian randomization, single-cell transcriptomics, and a two-center longitudinal cohort. Frontiers in Immunology.",
+    "doi": "10.3389/fimmu.2026.1927894",
+    "pmcid": "PMC13640461",
+    "data_accession": "GSE248688",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13640461_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "965cc603002ca790aef64fcc631296ee64f2a49c581a4fb016d4e12a6f22a89f",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13640461.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42840999",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13640461/replay_PMC13640461.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Published DESeq2 cohort design (see audit dossier)",
+    "primary_contrast": "Asthma PBMC pseudo-donors (caveated)",
+    "n_genes_tested": 13623,
+    "n_replaced": 25,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 16
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 3148,
+    "n_sig_delta_ge_1": 2,
+    "n_sig_same_sign": 1,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 3.4759,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 3.723,
+      "voom_med_err_fixed": 2.362,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/2 (50.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.6912 -> 0.7824"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/2 (50.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.6941 -> 0.7735"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1/2 (50.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.5607 -> 0.5151"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "2/2 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "HBB",
+        "symbol": "HBB",
+        "baseMean": 5.1,
+        "padj": 3.796e-06,
+        "original_lfc": 10.5656,
+        "patched_lfc": 7.0897,
+        "delta_lfc": -3.4759,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "IGHG1",
+        "symbol": "IGHG1",
+        "baseMean": 33.2,
+        "padj": 0.00437,
+        "original_lfc": -0.0062,
+        "patched_lfc": 3.3998,
+        "delta_lfc": 3.406,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "IGHG3",
+        "symbol": "IGHG3",
+        "baseMean": 43.9,
+        "padj": 0.01947,
+        "original_lfc": -0.1114,
+        "patched_lfc": -0.1571,
+        "delta_lfc": -0.0457,
+        "sign_flip": false
+      }
+    ]
+  }
+}

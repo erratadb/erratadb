@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0002",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41467-022-31951-8",
+  "pmcid": "PMC9305039",
+  "source_repo_url": "https://github.com/yyoshiaki/MG_thymoma_Manuscript_2021",
+  "source_data_accession": "TCGA-THYM",
+  "input_sha256": "86083de1114bd50f17a4127d33db457aa302d0fc31ead0118cf75aa629fb6768",
+  "replay_script_reference": "https://doi.org/10.5281/zenodo.24976063",
+  "study": {
+    "citation": "Yasumizu Y, Ohkura N, Murata H, et al. (2022). Myasthenia gravis-specific aberrant neuromuscular gene expression by medullary thymic epithelial cells in thymoma. Nature Communications 13:4230.",
+    "doi": "10.1038/s41467-022-31951-8",
+    "pmcid": "PMC9305039",
+    "pmid": "35869073",
+    "data_accession": "TCGA-THYM",
+    "source_repository": "https://github.com/yyoshiaki/MG_thymoma_Manuscript_2021",
+    "source_count_archive": "THYM_clean.rds",
+    "source_count_archive_sha256": "86083de1114bd50f17a4127d33db457aa302d0fc31ead0118cf75aa629fb6768",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9305039.html"
+  },
+  "design_and_units": {
+    "provenance_tier": "EXACT_PUBLISHED_REPLAY",
+    "classification": "UNAFFECTED_WORKFLOW_CONTROL",
+    "design_formula": "~ primary_pathology_history_myasthenia_gravis",
+    "n_samples": 117,
+    "group_counts": "34 MG YES vs 83 MG NO (TCGA-THYM primary tumors, rowMeans(counts) >= 5)",
+    "n_genes_tested": 25501,
+    "n_replaced": 2219
+  },
+  "replay_finding": {
+    "published_status": "safe",
+    "mechanism": "Author script 200703_TCGA_RNAseq.R (line 195) computes res1 <- lfcShrink(ddsSE, contrast=..., res=res, type='normal') but never exports res1; DESeq2.res.csv (line 81) and EnhancedVolcano plots (lines 197, 214, 234) use unshrunk results(ddsSE)."
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "badge": "verified",
+  "container_image": "erratadb-sandbox-py:local",
+  "container_image_digest": "sha256:3bbe1ddbbd8d904b24e766fc2a758556a9d2f06f03b5b5051a258c8e1651e1a3",
+  "copy_lint_passed": true,
+  "entry_id": "EDE-2026-0020",
+  "evidence_table": {
+    "caption": "Symmetric tumour/normal marker inversion for TCGA-CW-5591 (TCGA-KIRC) across ebpp, gdc_cpm. Every tumour marker exceeds 20x in -11/-01 and every normal marker exceeds 20x in -01/-11.",
+    "headers": [
+      "Matrix",
+      "Marker",
+      "Expected Direction",
+      "-01A (Labelled Tumour)",
+      "-11A (Labelled Normal)",
+      "Inversion Ratio"
+    ],
+    "rows": [
+      [
+        "ebpp",
+        "CA9",
+        "Tumour (-11/-01)",
+        "5.25",
+        "5,493.43",
+        "1,046.13x"
+      ],
+      [
+        "ebpp",
+        "NDUFA4L2",
+        "Tumour (-11/-01)",
+        "141.55",
+        "32,562.40",
+        "230.04x"
+      ],
+      [
+        "ebpp",
+        "UMOD",
+        "Normal (-01/-11)",
+        "6,587.09",
+        "18.01",
+        "365.72x"
+      ],
+      [
+        "ebpp",
+        "NPHS2",
+        "Normal (-01/-11)",
+        "2,026.81",
+        "0.00",
+        "inf (0 in -11A)"
+      ],
+      [
+        "ebpp",
+        "SLC12A1",
+        "Normal (-01/-11)",
+        "1,509.72",
+        "28.30",
+        "53.34x"
+      ],
+      [
+        "ebpp",
+        "SLC34A1",
+        "Normal (-01/-11)",
+        "1,215.62",
+        "0.37",
+        "3,306.91x"
+      ],
+      [
+        "gdc_cpm",
+        "CA9",
+        "Tumour (-11/-01)",
+        "0.30",
+        "193.89",
+        "652.83x"
+      ],
+      [
+        "gdc_cpm",
+        "NDUFA4L2",
+        "Tumour (-11/-01)",
+        "8.71",
+        "1,813.41",
+        "208.13x"
+      ],
+      [
+        "gdc_cpm",
+        "UMOD",
+        "Normal (-01/-11)",
+        "366.27",
+        "1.03",
+        "356.99x"
+      ],
+      [
+        "gdc_cpm",
+        "NPHS2",
+        "Normal (-01/-11)",
+        "55.47",
+        "0.02",
+        "3,467.00x"
+      ],
+      [
+        "gdc_cpm",
+        "SLC12A1",
+        "Normal (-01/-11)",
+        "83.91",
+        "2.10",
+        "39.94x"
+      ],
+      [
+        "gdc_cpm",
+        "SLC34A1",
+        "Normal (-01/-11)",
+        "76.20",
+        "0.13",
+        "586.18x"
+      ]
+    ]
+  },
+  "executed_at": "2026-12-31T06:39:05Z",
+  "execution_mode": "isolated_docker_no_net",
+  "input_digests": {
+    "entry_json_sha256": "c9708800de44e811775d392e3ddd23683862dcc3576ab8dc9b4e2574941796ca",
+    "slice_json_sha256": "97e6d2783df6f17597720e3e68569d2285c552d5ad450958b22e8751bf8893a8",
+    "sources_manifest_sha256": "494a4b07a9463e5d9af6913f2aaa24cf5fca69ad2797d3aaf800e0dc08d1df24",
+    "verifier_sha256": "414a03f2bb76e68fe2679bf358678b5cdb38d771a7771bb80a6df2981a945386"
+  },
+  "metrics": {
+    "cancer": "TCGA-KIRC",
+    "dna_context": {
+      "absolute_purity": 0.58,
+      "vhl_mutation_types": "Nonsense_Mutation",
+      "vhl_status": "mutated"
+    },
+    "gdc_46_annotation_count": 0,
+    "markers": {
+      "ebpp": {
+        "CA9": {
+          "01A": 5.2512,
+          "11A": 5493.43,
+          "fc_11A_over_01A": 1046.13
+        },
+        "NDUFA4L2": {
+          "01A": 141.548,
+          "11A": 32562.4,
+          "fc_11A_over_01A": 230.04
+        },
+        "NPHS2": {
+          "01A": 2026.81,
+          "11A": 0.0,
+          "fc_01A_over_11A": null
+        },
+        "SLC12A1": {
+          "01A": 1509.72,
+          "11A": 28.3036,
+          "fc_01A_over_11A": 53.34
+        },
+        "SLC34A1": {
+          "01A": 1215.62,
+          "11A": 0.3676,
+          "fc_01A_over_11A": 3306.91
+        },
+        "UMOD": {
+          "01A": 6587.09,
+          "11A": 18.0114,
+          "fc_01A_over_11A": 365.72
+        }
+      },
+      "gdc_cpm": {
+        "CA9": {
+          "01A": 0.297,
+          "11A": 193.891,
+          "fc_11A_over_01A": 652.83
+        },
+        "NDUFA4L2": {
+          "01A": 8.713,
+          "11A": 1813.415,
+          "fc_11A_over_01A": 208.13
+        },
+        "NPHS2": {
+          "01A": 55.472,
+          "11A": 0.016,
+          "fc_01A_over_11A": 3467.0
+        },
+        "SLC12A1": {
+          "01A": 83.914,
+          "11A": 2.101,
+          "fc_01A_over_11A": 39.94
+        },
+        "SLC34A1": {
+          "01A": 76.204,
+          "11A": 0.13,
+          "fc_01A_over_11A": 586.18
+        },
+        "UMOD": {
+          "01A": 366.27,
+          "11A": 1.026,
+          "fc_01A_over_11A": 356.99
+        }
+      }
+    },
+    "matrices_verified": [
+      "ebpp",
+      "gdc_cpm"
+    ],
+    "min_fold_change_threshold": 20.0,
+    "min_normal_marker_fc_01_over_11": 39.94,
+    "min_tumour_marker_fc_11_over_01": 208.13,
+    "normal_markers": [
+      "UMOD",
+      "NPHS2",
+      "SLC12A1",
+      "SLC34A1"
+    ],
+    "patient_id": "TCGA-CW-5591",
+    "reported_fold_changes_checked": 6,
+    "tumour_markers": [
+      "CA9",
+      "NDUFA4L2"
+    ]
+  },
+  "network_disabled": true,
+  "profile": "paired-tumour-normal-inversion-v1",
+  "reproduced": true,
+  "runner_identity": "github-actions:52917079816",
+  "schema_version": "1.0",
+  "integrity": {
+    "report_sha256": "d80a1e8399d8d76d8be8b25b43637a473d3ed55fcc7725b91786438f751accbf",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "jmO1DBLYb3xeZDoFjviVByK3lVCf6VuHOp4f3bAr7Ijapah94b9rzKZJNIxT37trgsuxpZUVygaRdB5s085yCA==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "fabbe2a62e0f7f2d42ee06b15a49954e01b25168017b216d19e6811c7244c0b9",
+    "runner_identity": "github-actions:52917079816",
+    "git_commit_sha": "fd671b5960ddaf146321a4cf8b3541ad9b8152ba"
+  }
+}

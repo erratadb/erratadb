@@ -1,0 +1,89 @@
+{
+  "credit": {
+    "discovered_by": [
+      "Ben Kamholtz (@bennybuoy)"
+    ],
+    "notes": "Detected during automated primary-matrix screening across 674 bulk RNA-seq studies and independently verified on both NCBI GEO FTP files and the byte-identical journal supplementary archive."
+  },
+  "defect_class": "sex_label_mismatch",
+  "discovered_at": "2026-12-19",
+  "domain": "bioinformatics",
+  "finding": "Offline verification under profile sex-label-mismatch-v1 normalised all 47 libraries (fractional RSEM/expected counts, library sizes 2.08M to 10.38M) to log2(CPM + 1) across XIST and the 5-gene Y-core (RPS4Y1, DDX3Y, KDM5D, UTY, EIF1AY) using thresholds xist_high=5.2, xist_low=5.1 (just above borderline XY sample E_5047_OL_RNA_S43 at XIST 5.009, Y-core 4.40), y_high=3.2, y_low=1.8, and min_axis_margin=2.0.\n\nAll 47 samples separate with 0 ambiguous calls and a 4.425 log2(CPM + 1) gap on (XIST minus Y-core median) between 26 XX (XIST 5.29 to 10.34, Y-core 0.00 to 1.63, diff 5.29 to 10.09) and 21 XY samples (XIST 2.31 to 5.01, Y-core 3.34 to 5.75, diff -2.12 to 0.86). All 8/8 Healthy controls match (4 F as XX, e.g. C_4870_OL_RNA_S68 XIST 10.12, Y-core 0.48; 4 M as XY, e.g. C_4942_OL_RNA_S90 XIST 4.00, Y-core 5.21).\n\nAmong 39 Alzheimer's samples, only L_5065_OL_RNA_S37 (M: XIST 3.78, Y-core 4.15) is concordant; 38/39 are discordant (16 F as XY, e.g. E_5000_OL_RNA_S58 XIST 4.10, Y-core 4.34; 22 M as XX, e.g. E_4920_OL_RNA_S1 XIST 10.18, Y-core 0.57). Three linked studies (PMC9559068, PMC10086260, PMC13653902) load this deposit.",
+  "headline_metric": {
+    "expected": "39 / 39 concordant",
+    "label": "Alzheimer's samples concordant with deposited SEX",
+    "observed": "1 / 39 concordant (38 inverted; 8/8 controls match)",
+    "unit": "samples"
+  },
+  "id": "EDE-2026-0002",
+  "limitation": "This check compares the deposited SEX column in GSE203206_Subramaniam.ADRC_brain.metadata.tsv.gz against fractional RSEM/expected counts (not raw integer counts) for XIST and the 5-gene Y-core in GSE203206_Subramaniam.ADRC_brain.counts.tsv.gz only. Note that xist_low_lcpm = 5.1 sits just above borderline XY sample E_5047_OL_RNA_S43 (XIST = 5.009, Y-core median = 4.40), which is resolved by the two-axis Y-core margin rather than XIST alone.\n\nIt cannot determine whether the disease-arm inversion occurred during clinical table coding, factor recoding, or file export, nor does it establish donor identity or audit non-sex clinical covariates such as age or onset group. While all 8 Healthy controls match and L_5065_OL_RNA_S37 is the lone concordant Alzheimer's sample (1/39), under an arm-wide F-to-M / M-to-F label swap (38/39 inverted), that single non-inverted sample may itself be a pre-inversion outlier and should be verified independently rather than assumed error-free.\n\nDifferential expression analyses that omit SEX from the design matrix are unaffected by the SEX column itself, provided clinical diagnosis labels were not altered alongside sex.",
+  "linked_papers": [
+    {
+      "citation": "Caldwell et al. (2022), Molecular Brain",
+      "note": "Primary study depositing GSE203206 and modelling sex in differential expression.",
+      "pmcid": "PMC9559068",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9559068/",
+      "year": 2022
+    },
+    {
+      "citation": "Frontiers in Neurology (2023)",
+      "note": "Secondary reanalysis using GSE203206 with sex included in the design.",
+      "pmcid": "PMC10086260",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10086260/",
+      "year": 2023
+    },
+    {
+      "citation": "Molecular Neurobiology (2026)",
+      "note": "Independent reanalysis loading the deposited GSE203206 dataset.",
+      "pmcid": "PMC13653902",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13653902/",
+      "year": 2026
+    }
+  ],
+  "profile": "sex-label-mismatch-v1",
+  "recommended_action": "Infer chromosomal sex directly from XIST and the 5-gene Y-core (RPS4Y1, DDX3Y, KDM5D, UTY, EIF1AY) on log2(CPM + 1) from the deposited fractional RSEM/expected-count matrix before fitting any sex-adjusted or sex-stratified model on GSE203206. Use a two-axis rule rather than a single-gene XIST threshold, because XY brain libraries reach XIST 5.009 log2(CPM + 1) (E_5047_OL_RNA_S43) alongside Y-core medians of 3.34 to 5.75.\n\nReplace the 38 discordant Alzheimer's labels (16 F to XY, 22 M to XX) before running sex-adjusted disease contrasts, verify the lone concordant Alzheimer's sample L_5065_OL_RNA_S37 independently rather than assuming it is error-free under a 38/39 arm-wide swap, and confirm that non-sex metadata fields remain aligned before interpreting sex-by-diagnosis interactions.",
+  "references": [
+    {
+      "label": "NCBI GEO Series GSE203206",
+      "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE203206"
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "critical",
+  "slice_sha256": "5713846d50c0b1eb9012dcefa2f7d7b178ff3c513720c6296526985d11e83675",
+  "sources": [
+    {
+      "name": "GSE203206_Subramaniam.ADRC_brain.counts.tsv.gz",
+      "retrieved_utc": "2026-12-19",
+      "sha256": "e130592a192fae30fc49a4ee736ae3297c6adb400dfc168cd7618914ece5f727",
+      "size_bytes": 9327140,
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE203nnn/GSE203206/suppl/GSE203206_Subramaniam.ADRC_brain.counts.tsv.gz"
+    },
+    {
+      "name": "GSE203206_Subramaniam.ADRC_brain.metadata.tsv.gz",
+      "retrieved_utc": "2026-12-19",
+      "sha256": "2b5256d5475725e1bf78940f31e4ded5626cda050a2d6f3ce13cb5e3bb17a4bd",
+      "size_bytes": 1890,
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE203nnn/GSE203206/suppl/GSE203206_Subramaniam.ADRC_brain.metadata.tsv.gz"
+    }
+  ],
+  "submitted_at": "2026-12-22T04:00:00Z",
+  "submitted_by": {
+    "handle": "@bennybuoy",
+    "name": "Ben Kamholtz"
+  },
+  "summary": "In NCBI GEO bulk RNA-seq series GSE203206 (n=47 human postmortem brain samples: 8 Healthy controls and 39 Alzheimer's disease samples), the deposited SEX metadata column in GSE203206_Subramaniam.ADRC_brain.metadata.tsv.gz agrees with chromosomal sex markers in all 8 of 8 Healthy controls, but is inverted relative to XIST and five Y-chromosome markers (RPS4Y1, DDX3Y, KDM5D, UTY, EIF1AY) in 38 of 39 Alzheimer's samples (97.4% of disease samples; 80.85% overall).\n\nAll 16 Alzheimer's samples annotated Female show XY expression, and 22 of 23 annotated Male show XX expression.\n\nBecause controls are correctly labelled while nearly the entire disease arm is inverted, sex-adjusted disease-versus-control differential expression models (~ group + SEX) and sex-by-diagnosis interaction tests inherit opposite sex slopes across arms, inducing spurious sex-chromosome hits such as RPS4Y1 and distorting covariate-adjusted autosomal estimates across published reanalyses.",
+  "target": {
+    "accession": "GSE203206",
+    "component": "GSE203206_Subramaniam.ADRC_brain.metadata.tsv.gz & counts.tsv.gz",
+    "modality": "bulk_rnaseq",
+    "portal": "GEO",
+    "species": "Homo sapiens"
+  },
+  "title": "GEO GSE203206 deposited SEX metadata is inverted relative to XIST/Y-chromosome markers in 38 of 39 Alzheimer's samples (8/8 controls match)",
+  "upstream_status": {
+    "last_checked_utc": "2026-12-22",
+    "notes": "Verified live HTTP 200 byte-length matches on NCBI GEO FTP for both GSE203206_Subramaniam.ADRC_brain.counts.tsv.gz (9,327,140 bytes) and GSE203206_Subramaniam.ADRC_brain.metadata.tsv.gz (1,890 bytes) on 2026-12-22 UTC; the deposited files remain active and unchanged. NCBI GEO does not host a public errata tracker for series metadata, and upstream notification to the submitting group has not yet been logged.",
+    "status": "active"
+  }
+}

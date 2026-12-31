@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0240",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1093/nar/gkag190",
+  "pmcid": "PMC12961426",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE184790",
+  "source_data_accession": "GSE184790, GSE46562",
+  "input_sha256": "0285858070e5a4390fe10ddc7265e00bf53cb6cea64c3394f0bb874366bc698b",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Gázquez-Gutiérrez A, Chin P, Peris G, et al. (2026). Control of retrotransposon-driven activation of the interferon response by the double-stranded RNA binding protein DGCR8. Nucleic Acids Research.",
+    "doi": "10.1093/nar/gkag190",
+    "pmcid": "PMC12961426",
+    "data_accession": "GSE184790, GSE46562",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12961426_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "0285858070e5a4390fe10ddc7265e00bf53cb6cea64c3394f0bb874366bc698b",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12961426.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "41784265",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC12961426/replay_PMC12961426.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Purely categorical 2-group DESeq2 (~ condition: patient vs control) + lfcShrink(type='apeglm') applied to two reprocessed public 22q11.2DS cohorts (Methods: 'RNA-sequencing preprocessing and expression analysis' & '22qDS datasets analysis'): GSE184790 T cells (13 patients vs 6 controls) and GSE46562 iPSC-derived neurons (8 patients vs 7 controls unique do...",
+    "primary_contrast": "condition_patient_vs_control",
+    "n_genes_tested": 25057,
+    "n_replaced": 631,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 15
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 39,
+    "n_sig_delta_ge_1": 1,
+    "n_sig_same_sign": 1,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 4.1794,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.955,
+      "voom_med_err_fixed": 2.225,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "0/1 (0.0%)",
+          "spearman_bug_vs_fix": "0.3488 -> 0.4137"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "0/1 (0.0%)",
+          "spearman_bug_vs_fix": "0.702 -> 0.2985"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "0/1 (0.0%)",
+          "spearman_bug_vs_fix": "0.1859 -> 0.4208"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "10083",
+        "symbol": "USH1C",
+        "baseMean": 675.4,
+        "padj": 0.001095,
+        "original_lfc": 0.0,
+        "patched_lfc": 4.1794,
+        "delta_lfc": 4.1794,
+        "sign_flip": false
+      }
+    ]
+  }
+}

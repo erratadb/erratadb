@@ -1,0 +1,85 @@
+{
+  "badge": "verified",
+  "container_image": "erratadb-sandbox-py:local",
+  "container_image_digest": "sha256:3bbe1ddbbd8d904b24e766fc2a758556a9d2f06f03b5b5051a258c8e1651e1a3",
+  "copy_lint_passed": true,
+  "entry_id": "EDE-2026-0008",
+  "evidence_table": {
+    "caption": "All 102 recount2 sample IDs and run accessions also occur in recount3. The eyeIntegration chart shows labels only.",
+    "headers": [
+      "Source",
+      "Selection",
+      "Observation"
+    ],
+    "rows": [
+      [
+        "GTEx v10",
+        "Bone Marrow",
+        "217 K-562 sample IDs marked EXCLUDE"
+      ],
+      [
+        "recount2",
+        "SRP012682",
+        "102 K-562 sample IDs with blank SMAFRZE"
+      ],
+      [
+        "recount3",
+        "BONE_MARROW",
+        "204 K-562 sample IDs marked EXCLUDE"
+      ],
+      [
+        "TCGAbiolinks",
+        "TCGAquery_recount2",
+        "gtex / bone_marrow selects the SRP012682 file"
+      ],
+      [
+        "eyeIntegration",
+        "2022 sample chart",
+        "Leukemia cell line (CML) under Bone Marrow"
+      ],
+      [
+        "Borzoi and NTv3",
+        "K-562-SM-5KM2I.1",
+        "RNA:bone_marrow and tissue, bone_marrow"
+      ],
+      [
+        "Borzoi and NTv3",
+        "K-562-SM-7LG4B.1",
+        "RNA:bone_marrow and tissue, bone_marrow"
+      ]
+    ]
+  },
+  "executed_at": "2026-12-31T06:38:54Z",
+  "execution_mode": "isolated_docker_no_net",
+  "input_digests": {
+    "entry_json_sha256": "3e546bce89537dcd1684b2f409a6a3de402aeb3e6a4edcd5a3e78cf9a0aee8bb",
+    "slice_json_sha256": "6c568c75273bdde72886f04aabbf0bcbfa2e6326013ed7f0b277ee88fdebe3e0",
+    "sources_manifest_sha256": "15fdae1bea316d9cc174ffc9529beb7cb16a262a7b307d0a5c839d1bd7e7436d",
+    "verifier_sha256": "414a03f2bb76e68fe2679bf358678b5cdb38d771a7771bb80a6df2981a945386"
+  },
+  "metrics": {
+    "gtex_v10_excluded_ids": 217,
+    "recount2_runs": 102,
+    "recount3_run_accessions": 102,
+    "recount3_sample_ids": 204,
+    "shared_run_sample_pairs": 102,
+    "shared_track_ids": [
+      "K-562-SM-5KM2I.1",
+      "K-562-SM-7LG4B.1"
+    ]
+  },
+  "network_disabled": true,
+  "profile": "gtex-marrow-recount-v1",
+  "reproduced": true,
+  "runner_identity": "github-actions:52917079816",
+  "schema_version": "1.0",
+  "integrity": {
+    "report_sha256": "1f14c29a828b1f62fb3e684c53feb62f6ac9fe3a0dd27bd2ebd7594afd819b2f",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "LpIgZ2S6eMsFo+vXLqc8DC2YuUdElqF5gPG2eQeXwtk9WwvezXB2hNgP9xTQqlXIU4d0LY+c2xIUzeTbG1zeDQ==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "fafc452e91b36c24eaf27936a70f9d4f73a7f5de93e9c2a236648af07cbb151d",
+    "runner_identity": "github-actions:52917079816",
+    "git_commit_sha": "fd671b5960ddaf146321a4cf8b3541ad9b8152ba"
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0168",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3390/biomedicines10102440",
+  "pmcid": "PMC9599154",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE113957",
+  "source_data_accession": "GSE113957",
+  "input_sha256": "c72a436b3df3b08a02541a1f97522e78a82bd876c09a6bb84b80f61bba17e4f5",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Caliskan A, Crouch SAW, Giddins S, et al. (2022). Progeria and Aging - Omics Based Comparative Analysis. Biomedicines.",
+    "doi": "10.3390/biomedicines10102440",
+    "pmcid": "PMC9599154",
+    "data_accession": "GSE113957",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9599154_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "c72a436b3df3b08a02541a1f97522e78a82bd876c09a6bb84b80f61bba17e4f5",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9599154.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "36289702",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9599154/replay_PMC9599154.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group (7 Nonagenarians vs 6 Healthy children, rowSums>=10)",
+    "primary_contrast": "pairwise_Nonag_vs_Child_rowSums10",
+    "n_genes_tested": 20768,
+    "n_replaced": 77,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 13
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 8133,
+    "n_sig_delta_ge_1": 16,
+    "n_sig_same_sign": 9,
+    "n_sig_flips": 7,
+    "n_hidden_degs_gained": 13,
+    "n_overstated_degs_lost": 1,
+    "max_abs_delta_sig": 6.8946,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.898,
+      "voom_med_err_fixed": 0.705,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "13/16 (81.2%)",
+          "flip_agree": "7/7 (100.0%)",
+          "spearman_bug_vs_fix": "0.8374 -> 0.9332"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "13/16 (81.2%)",
+          "flip_agree": "7/7 (100.0%)",
+          "spearman_bug_vs_fix": "0.8639 -> 0.9321"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "15/16 (93.8%)",
+          "flip_agree": "7/7 (100.0%)",
+          "spearman_bug_vs_fix": "0.7608 -> 0.8772"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "16/16 (100.0%)",
+          "flip_agree": "7/7 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "100462977",
+        "symbol": "100462977",
+        "baseMean": 2.9,
+        "padj": 0.04387,
+        "original_lfc": 7.4335,
+        "patched_lfc": 0.5388,
+        "delta_lfc": -6.8946,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "590",
+        "symbol": "BCHE",
+        "baseMean": 1.6,
+        "padj": 0.01353,
+        "original_lfc": 0.2566,
+        "patched_lfc": -4.549,
+        "delta_lfc": -4.8056,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "6975",
+        "symbol": "TECTB",
+        "baseMean": 1.3,
+        "padj": 0.02017,
+        "original_lfc": 0.2881,
+        "patched_lfc": -4.1691,
+        "delta_lfc": -4.4573,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "440173",
+        "symbol": "LINC02893",
+        "baseMean": 2.0,
+        "padj": 0.02658,
+        "original_lfc": 4.6198,
+        "patched_lfc": 1.6734,
+        "delta_lfc": -2.9464,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "6323",
+        "symbol": "SCN1A",
+        "baseMean": 14.2,
+        "padj": 1.686e-07,
+        "original_lfc": 9.6031,
+        "patched_lfc": 6.8439,
+        "delta_lfc": -2.7591,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "6943",
+        "symbol": "TCF21",
+        "baseMean": 68.9,
+        "padj": 0.004952,
+        "original_lfc": -0.3498,
+        "patched_lfc": -3.0723,
+        "delta_lfc": -2.7225,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "3218",
+        "symbol": "HOXB8",
+        "baseMean": 35.9,
+        "padj": 0.00133,
+        "original_lfc": -0.7221,
+        "patched_lfc": -3.0057,
+        "delta_lfc": -2.2837,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "23090",
+        "symbol": "ZNF423",
+        "baseMean": 6.4,
+        "padj": 0.001556,
+        "original_lfc": -0.1084,
+        "patched_lfc": -2.2379,
+        "delta_lfc": -2.1295,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "5649",
+        "symbol": "RELN",
+        "baseMean": 13.7,
+        "padj": 0.005553,
+        "original_lfc": -0.0094,
+        "patched_lfc": -2.055,
+        "delta_lfc": -2.0456,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "27202",
+        "symbol": "C5AR2",
+        "baseMean": 19.4,
+        "padj": 0.003683,
+        "original_lfc": -0.0995,
+        "patched_lfc": -2.1445,
+        "delta_lfc": -2.045,
+        "sign_flip": false
+      }
+    ]
+  }
+}

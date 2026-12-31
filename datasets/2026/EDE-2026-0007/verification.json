@@ -1,0 +1,151 @@
+{
+  "badge": "verified",
+  "container_image": "erratadb-sandbox-py:local",
+  "container_image_digest": "sha256:3bbe1ddbbd8d904b24e766fc2a758556a9d2f06f03b5b5051a258c8e1651e1a3",
+  "copy_lint_passed": true,
+  "entry_id": "EDE-2026-0007",
+  "evidence_table": {
+    "caption": "Cohorts: Control: 15/16 (1 disc.); Ruptured IA: 17/21 (4 disc.); Unknown IA: 1/2 (1 disc.); Unruptured IA: 21/21 (0 disc.) (log2(CPM+1)).",
+    "headers": [
+      "Sample ID",
+      "Cohort",
+      "Deposited SEX",
+      "Marker Profile",
+      "XIST log2CPM",
+      "Y-core med."
+    ],
+    "rows": [
+      [
+        "CO1 (GSM3487837)",
+        "Control",
+        "F",
+        "Concordant XX",
+        "8.86",
+        "0.22"
+      ],
+      [
+        "CO2 (GSM3487838)",
+        "Control",
+        "M",
+        "Concordant XY",
+        "1.66",
+        "6.76"
+      ],
+      [
+        "CO3 (GSM3487839)",
+        "Control",
+        "M",
+        "Concordant XY",
+        "1.33",
+        "6.75"
+      ],
+      [
+        "CO6 (GSM3487842)",
+        "Control",
+        "M",
+        "Discordant XX (high XIST / low Y)",
+        "8.34",
+        "0.25"
+      ],
+      [
+        "IA6 (GSM3487858)",
+        "Unknown IA",
+        "M",
+        "Discordant XX (high XIST / low Y)",
+        "8.11",
+        "0.00"
+      ],
+      [
+        "IA14 (GSM3487866)",
+        "Ruptured IA",
+        "M",
+        "Discordant XX (high XIST / low Y)",
+        "8.84",
+        "0.00"
+      ],
+      [
+        "IA22 (GSM3487874)",
+        "Ruptured IA",
+        "F",
+        "Discordant XY (Y+ / low XIST)",
+        "1.01",
+        "5.72"
+      ],
+      [
+        "IA26 (GSM3487878)",
+        "Ruptured IA",
+        "F",
+        "Discordant XY (Y+ / low XIST)",
+        "0.28",
+        "6.91"
+      ],
+      [
+        "IA36 (GSM3487888)",
+        "Ruptured IA",
+        "F",
+        "Discordant XY (Y+ / low XIST)",
+        "1.30",
+        "6.60"
+      ]
+    ]
+  },
+  "executed_at": "2026-12-31T06:38:52Z",
+  "execution_mode": "isolated_docker_no_net",
+  "input_digests": {
+    "entry_json_sha256": "a5a4c044beac5e44c3242aa491741e67de446ac5db38c6574eb29f18a71b0243",
+    "slice_json_sha256": "62b41248ce4637065327a130e6039019a43577f5a836b3a54945a4773040477c",
+    "sources_manifest_sha256": "5d907536c799384e0be9076d1522b0f24df9d93d1b7bca38cb8255c35c23ed02",
+    "verifier_sha256": "414a03f2bb76e68fe2679bf358678b5cdb38d771a7771bb80a6df2981a945386"
+  },
+  "metrics": {
+    "ambiguous_samples": 0,
+    "by_group": {
+      "Control": {
+        "ambiguous": 0,
+        "concordant": 15,
+        "discordant": 1,
+        "total": 16
+      },
+      "Ruptured IA": {
+        "ambiguous": 0,
+        "concordant": 17,
+        "discordant": 4,
+        "total": 21
+      },
+      "Unknown IA": {
+        "ambiguous": 0,
+        "concordant": 1,
+        "discordant": 1,
+        "total": 2
+      },
+      "Unruptured IA": {
+        "ambiguous": 0,
+        "concordant": 21,
+        "discordant": 0,
+        "total": 21
+      }
+    },
+    "concordant_samples": 54,
+    "discordance_rate": 0.1,
+    "discordant_f_to_xy": 3,
+    "discordant_m_to_xx": 3,
+    "discordant_samples": 6,
+    "evaluable_samples": 60,
+    "total_samples": 60,
+    "xx_xy_axis_gap_lcpm": 11.037
+  },
+  "network_disabled": true,
+  "profile": "sex-label-mismatch-v1",
+  "reproduced": true,
+  "runner_identity": "github-actions:52917079816",
+  "schema_version": "1.0",
+  "integrity": {
+    "report_sha256": "c01393fa5eaf83d7be6a4078b75236ad8fd8f296688b0aea864d4d7f69a6a03a",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "cPPk+rE2M3ak4rvhs2xkuirRks39v0qj/f4E81tpw0PWZqlixrDXMcqwrAL2DarZ24cxQqttyaR8WvtjvCeCAw==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "e3aca29482a60a09af44fcced144a8819877b3b802b65b13035ad9d0be5f57f3",
+    "runner_identity": "github-actions:52917079816",
+    "git_commit_sha": "fd671b5960ddaf146321a4cf8b3541ad9b8152ba"
+  }
+}

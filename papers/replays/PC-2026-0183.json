@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0183",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1084/jem.20211938",
+  "pmcid": "PMC9683900",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE128682",
+  "source_data_accession": "GSE128682",
+  "input_sha256": "facdb72de02923080aa1e4c1a908d6f74a6d1500dbca13862c0d270a80477384",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Matute JD, Duan J, Flak MB, et al. (2022). Intelectin-1 binds and alters the localization of the mucus barrier–modifying bacterium Akkermansia muciniphila. The Journal of Experimental Medicine.",
+    "doi": "10.1084/jem.20211938",
+    "pmcid": "PMC9683900",
+    "data_accession": "GSE128682",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9683900_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "facdb72de02923080aa1e4c1a908d6f74a6d1500dbca13862c0d270a80477384",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9683900.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "36413219",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9683900/replay_PMC9683900.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition across all 44 GSE128682 human colonic mucosal biopsies (Healthy n=16, Active_UC n=14, Remission n=14), primary contrast Active_UC vs Healthy (and secondary Remission vs Healthy)",
+    "primary_contrast": "condition_Active_UC_vs_Healthy",
+    "n_genes_tested": 20936,
+    "n_replaced": 42,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 44
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 7754,
+    "n_sig_delta_ge_1": 7,
+    "n_sig_same_sign": 6,
+    "n_sig_flips": 2,
+    "n_hidden_degs_gained": 4,
+    "n_overstated_degs_lost": 1,
+    "max_abs_delta_sig": 3.8769,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.024,
+      "voom_med_err_fixed": 0.64,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "5/7 (71.4%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.5239 -> 0.8478"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "6/7 (85.7%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.5893 -> 0.8509"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "5/7 (71.4%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.1705 -> 0.5378"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "5/7 (71.4%)",
+          "flip_agree": "2/2 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "LDHC",
+        "symbol": "LDHC",
+        "baseMean": 1.8,
+        "padj": 0.001082,
+        "original_lfc": 0.1055,
+        "patched_lfc": 3.9824,
+        "delta_lfc": 3.8769,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "SIM2",
+        "symbol": "SIM2",
+        "baseMean": 2.4,
+        "padj": 0.01475,
+        "original_lfc": 3.6155,
+        "patched_lfc": 1.1841,
+        "delta_lfc": -2.4315,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LINC00514",
+        "symbol": "LINC00514",
+        "baseMean": 0.8,
+        "padj": 0.01334,
+        "original_lfc": -0.1244,
+        "patched_lfc": 1.6071,
+        "delta_lfc": 1.7314,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "GRIN2D",
+        "symbol": "GRIN2D",
+        "baseMean": 16.8,
+        "padj": 0.000698,
+        "original_lfc": 2.4396,
+        "patched_lfc": 0.9966,
+        "delta_lfc": -1.443,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "HSD3B2",
+        "symbol": "HSD3B2",
+        "baseMean": 21.0,
+        "padj": 0.007858,
+        "original_lfc": -2.8371,
+        "patched_lfc": -1.4215,
+        "delta_lfc": 1.4156,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "TM4SF20",
+        "symbol": "TM4SF20",
+        "baseMean": 117.8,
+        "padj": 5.955e-07,
+        "original_lfc": -0.3347,
+        "patched_lfc": -1.6501,
+        "delta_lfc": -1.3154,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "CYP3A4",
+        "symbol": "CYP3A4",
+        "baseMean": 130.7,
+        "padj": 0.009084,
+        "original_lfc": -0.0244,
+        "patched_lfc": -1.2449,
+        "delta_lfc": -1.2205,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "BBOX1-AS1",
+        "symbol": "BBOX1-AS1",
+        "baseMean": 2.7,
+        "padj": 0.04273,
+        "original_lfc": 0.1629,
+        "patched_lfc": -0.6593,
+        "delta_lfc": -0.8222,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "LINC00508",
+        "symbol": "LINC00508",
+        "baseMean": 1.9,
+        "padj": 0.02679,
+        "original_lfc": -0.0917,
+        "patched_lfc": -0.1096,
+        "delta_lfc": -0.0179,
+        "sign_flip": false
+      }
+    ]
+  }
+}

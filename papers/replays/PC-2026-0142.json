@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0142",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3390/cells10030647",
+  "pmcid": "PMC8000255",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE89408",
+  "source_data_accession": "GSE89408",
+  "input_sha256": "0f2334c5ac3daa6be450c49111ca7944ed8ab83791958abbb011229c1ecab126",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Floudas A, Canavan M, McGarry T, et al. (2021). ACPA Status Correlates with Differential Immune Profile in Patients with Rheumatoid Arthritis. Cells.",
+    "doi": "10.3390/cells10030647",
+    "pmcid": "PMC8000255",
+    "data_accession": "GSE89408",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC8000255_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "0f2334c5ac3daa6be450c49111ca7944ed8ab83791958abbb011229c1ecab126",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC8000255.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "33799480",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC8000255/replay_PMC8000255.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ acpa_fac (ACPA+ vs ACPA- RA synovial tissue biopsies from GSE89408)",
+    "primary_contrast": "GSE89408_All_RA_n139: acpa_fac_Positive_vs_Negative",
+    "n_genes_tested": 20662,
+    "n_replaced": 2078,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 139
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 416,
+    "n_sig_delta_ge_1": 57,
+    "n_sig_same_sign": 55,
+    "n_sig_flips": 5,
+    "n_hidden_degs_gained": 45,
+    "n_overstated_degs_lost": 10,
+    "max_abs_delta_sig": 7.0354,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.134,
+      "voom_med_err_fixed": 0.516,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "44/57 (77.2%)",
+          "flip_agree": "5/5 (100.0%)",
+          "spearman_bug_vs_fix": "0.2603 -> 0.7052"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "42/57 (73.7%)",
+          "flip_agree": "5/5 (100.0%)",
+          "spearman_bug_vs_fix": "0.4313 -> 0.7291"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "45/57 (78.9%)",
+          "flip_agree": "4/5 (80.0%)",
+          "spearman_bug_vs_fix": "0.2265 -> 0.5718"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "56/57 (98.2%)",
+          "flip_agree": "5/5 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "MYLPF",
+        "symbol": "MYLPF",
+        "baseMean": 3.3,
+        "padj": 0.03845,
+        "original_lfc": -7.0585,
+        "patched_lfc": -0.0231,
+        "delta_lfc": 7.0354,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "TCAP",
+        "symbol": "TCAP",
+        "baseMean": 7.0,
+        "padj": 0.02849,
+        "original_lfc": -6.5709,
+        "patched_lfc": -0.055,
+        "delta_lfc": 6.5159,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "MB",
+        "symbol": "MB",
+        "baseMean": 11.0,
+        "padj": 0.002887,
+        "original_lfc": -6.452,
+        "patched_lfc": -0.0369,
+        "delta_lfc": 6.4151,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "MYL2",
+        "symbol": "MYL2",
+        "baseMean": 4.6,
+        "padj": 0.003948,
+        "original_lfc": -5.7451,
+        "patched_lfc": -0.0182,
+        "delta_lfc": 5.7269,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "TNNC1",
+        "symbol": "TNNC1",
+        "baseMean": 11.4,
+        "padj": 0.007837,
+        "original_lfc": -6.4939,
+        "patched_lfc": -1.1025,
+        "delta_lfc": 5.3914,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ACTN2",
+        "symbol": "ACTN2",
+        "baseMean": 18.3,
+        "padj": 3.486e-05,
+        "original_lfc": -6.3545,
+        "patched_lfc": -1.4202,
+        "delta_lfc": 4.9342,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ACTA1",
+        "symbol": "ACTA1",
+        "baseMean": 20.7,
+        "padj": 0.01719,
+        "original_lfc": -6.2149,
+        "patched_lfc": -1.5645,
+        "delta_lfc": 4.6505,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "NRAP",
+        "symbol": "NRAP",
+        "baseMean": 13.7,
+        "padj": 0.001899,
+        "original_lfc": -5.6077,
+        "patched_lfc": -1.4319,
+        "delta_lfc": 4.1759,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "XIRP2",
+        "symbol": "XIRP2",
+        "baseMean": 23.8,
+        "padj": 0.002808,
+        "original_lfc": -5.5099,
+        "patched_lfc": -2.0255,
+        "delta_lfc": 3.4844,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "XIRP1",
+        "symbol": "XIRP1",
+        "baseMean": 9.2,
+        "padj": 9.639e-06,
+        "original_lfc": -5.2859,
+        "patched_lfc": -2.3181,
+        "delta_lfc": 2.9679,
+        "sign_flip": false
+      }
+    ]
+  }
+}

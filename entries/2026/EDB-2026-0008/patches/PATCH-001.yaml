@@ -1,0 +1,19 @@
+id: PATCH-001
+entry_id: EDB-2026-0008
+title: Use log-sum-exp in ComBat_seq() monte_carlo_int_NB() to prevent shrinkage underflow
+kind: unified_diff
+target_versions: <=3.63.1 (all current Bioconductor release and devel versions)
+patch_file: PATCH-001.patch
+apply_command: git apply PATCH-001.patch && R CMD INSTALL .
+author:
+  name: Ben Kamholtz
+  handle: bennybuoy
+  orcid: 0009-0002-7144-2239
+submitted_at: '2026-12-11T10:08:00Z'
+verification_status: patch_attached
+summary: Computes summed log negative-binomial densities via dnbinom(..., log = TRUE)
+  and log-sum-exp weights in R/helper_seq.R so ComBat_seq(shrink = TRUE) does not
+  silently underflow at n >= 54.
+notes: 'Includes unit test tests/testthat/test_monte_carlo_int_NB_logsumexp.R; staged
+  in bennybuoy/sva-bioc-fixes PR #2.'
+staging_pr_url: https://github.com/bennybuoy/sva-bioc-fixes/pull/2

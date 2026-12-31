@@ -1,0 +1,288 @@
+name: Verify Dataset Errata
+
+on:
+  pull_request:
+    types: [opened, synchronize, labeled, unlabeled, reopened]
+    paths:
+      - "datasets/**"
+      - "runner/verify_dataset.py"
+      - "agents/dataset_copy_lint.py"
+      - "schema/dataset-*.schema.json"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-datasets:
+    name: Verify EDE Dataset Slices (--network=none Docker)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout trusted base branch tooling
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.base_ref }}
+          fetch-depth: 0
+      - name: Overlay untrusted PR datasets/ blobs only (3-dot diff, fail-closed)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REPO_URL: ${{ github.event.pull_request.head.repo.clone_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          AUTHOR_ASSOC: ${{ github.event.pull_request.author_association }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          HEAD_REF: ${{ github.head_ref }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          TRUSTED_TOOLING_SHA=$(git rev-parse HEAD)
+          echo "TRUSTED_TOOLING_SHA=${TRUSTED_TOOLING_SHA}" >> "$GITHUB_ENV"
+          if ! git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags origin "pull/${PR_NUMBER}/head" || git fetch --no-tags "${HEAD_REPO_URL}" "${HEAD_SHA}" || git fetch --no-tags origin "${HEAD_SHA}"
+          fi
+          git merge-base "origin/${BASE_REF}" "${HEAD_SHA}" >/dev/null
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+
+          root = pathlib.Path(".").resolve()
+          base_ref = os.environ["BASE_REF"]
+          head_sha = os.environ["HEAD_SHA"]
+
+          def list_tree(ref: str) -> dict[str, tuple[str, str]]:
+              out = subprocess.check_output(["git", "ls-tree", "-r", "-z", ref, "--", "datasets/"])
+              entries: dict[str, tuple[str, str]] = {}
+              for rec in out.split(b"\0"):
+                  if not rec:
+                      continue
+                  meta, rel_b = rec.split(b"\t", 1)
+                  mode, obj_type, _oid = meta.decode("ascii").split(" ", 2)
+                  entries[rel_b.decode("utf-8")] = (mode, obj_type)
+              return entries
+
+          head_entries = list_tree(head_sha)
+          for rel, (mode, obj_type) in sorted(head_entries.items()):
+              if mode == "120000" or obj_type != "blob":
+                  raise SystemExit(f"Disallowed symlink or non-blob in PR datasets overlay: {rel}")
+
+          diff_out = subprocess.check_output(
+              ["git", "diff", "-z", "--name-status", f"origin/{base_ref}...{head_sha}", "--", "datasets/"]
+          )
+          tokens = [t.decode("utf-8", errors="strict") for t in diff_out.split(b"\0") if t]
+          to_delete, to_write = [], []
+          idx = 0
+          while idx < len(tokens):
+              status = tokens[idx]
+              idx += 1
+              if status.startswith(("R", "C")):
+                  if idx + 1 >= len(tokens):
+                      break
+                  old_rel, new_rel = tokens[idx], tokens[idx + 1]
+                  idx += 2
+                  if status.startswith("R"):
+                      to_delete.append(old_rel)
+                  to_write.append(new_rel)
+              else:
+                  if idx >= len(tokens):
+                      break
+                  rel = tokens[idx]
+                  idx += 1
+                  if status == "D":
+                      to_delete.append(rel)
+                  else:
+                      to_write.append(rel)
+
+          for rel in sorted(set(to_delete)):
+              target = (root / rel).resolve()
+              if root not in target.parents:
+                  raise SystemExit(f"Path traversal outside repo root: {rel}")
+              if target.is_symlink() or target.exists():
+                  target.unlink()
+          changed_dirs = set()
+          for rel in sorted(set(to_write)):
+              if rel not in head_entries:
+                  raise SystemExit(f"Expected blob missing from PR head tree: {rel}")
+              dest = (root / rel).resolve()
+              if root not in dest.parents:
+                  raise SystemExit(f"Path traversal outside repo root: {rel}")
+              blob = subprocess.check_output(["git", "cat-file", "blob", f"{head_sha}:{rel}"])
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              dest.write_bytes(blob)
+              parts = pathlib.PurePosixPath(rel).parts
+              if len(parts) >= 3 and parts[0] == "datasets":
+                  changed_dirs.add("/".join(parts[:3]))
+          MAX_ENTRIES_PER_PR = 5
+          author_assoc = os.environ.get("AUTHOR_ASSOC", "").strip()
+          pr_author = os.environ.get("PR_AUTHOR", "").strip()
+          head_repo = os.environ.get("HEAD_REPO", "").strip()
+          base_repo = os.environ.get("BASE_REPO", "").strip()
+          head_ref = os.environ.get("HEAD_REF", "").strip()
+          pr_labels = json.loads(os.environ.get("PR_LABELS", "[]") or "[]")
+          is_web_sub = ("web-submission" in pr_labels) or head_ref.startswith("web-submit/")
+          is_bot_pr = pr_author.endswith("[bot]")
+          is_same_repo_writer = bool(head_repo and base_repo and head_repo == base_repo and not is_web_sub and not is_bot_pr)
+          is_trusted_direct = (author_assoc in ("OWNER", "MEMBER", "COLLABORATOR") or is_same_repo_writer) and not is_web_sub and not is_bot_pr
+          if not is_trusted_direct and len(changed_dirs) > MAX_ENTRIES_PER_PR:
+              raise SystemExit("External PRs may modify at most 5 entries per PR; please split into smaller PRs.")
+          pathlib.Path("_changed_dataset_dirs.json").write_text(json.dumps(sorted(changed_dirs)), encoding="utf-8")
+          print(f"Materialized {len(set(to_write))} changed dataset blob(s) across {sorted(changed_dirs)}.")
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install validation dependencies
+        run: python -m pip install --upgrade pip && pip install pyyaml "jsonschema[format-nongpl]" packaging
+      - name: Run prompt-injection firewall and dataset copy lint
+        run: |
+          python agents/static_scan.py --repo-records
+          if compgen -G "datasets/*/*" > /dev/null; then
+            python agents/dataset_copy_lint.py datasets/*/*
+          fi
+      - name: Check autonomous vs manual sandbox execution authorization
+        id: auth
+        env:
+          AUTHOR_ASSOC: ${{ github.event.pull_request.author_association }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          HEAD_REF: ${{ github.head_ref }}
+          EVENT_ACTION: ${{ github.event.action }}
+          EVENT_LABEL: ${{ github.event.label.name }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          REQUIRE_MANUAL_SANDBOX_LABEL: ${{ vars.ERRATADB_REQUIRE_MANUAL_SANDBOX_LABEL || 'true' }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          assoc = os.environ.get("AUTHOR_ASSOC", "")
+          author = os.environ.get("PR_AUTHOR", "")
+          head_repo = os.environ.get("HEAD_REPO", "").strip()
+          base_repo = os.environ.get("BASE_REPO", "").strip()
+          head_ref = os.environ.get("HEAD_REF", "")
+          action = os.environ.get("EVENT_ACTION", "")
+          ev_label = os.environ.get("EVENT_LABEL", "")
+          labels = json.loads(os.environ.get("PR_LABELS", "[]"))
+          require_manual = os.environ.get("REQUIRE_MANUAL_SANDBOX_LABEL", "true").strip().lower() == "true"
+
+          is_web_submission = ("web-submission" in labels) or head_ref.startswith("web-submit/")
+          is_bot = author.endswith("[bot]")
+          is_same_repo_writer = bool(
+              head_repo
+              and base_repo
+              and head_repo == base_repo
+              and not is_web_submission
+              and not is_bot
+          )
+          is_trusted_direct = (
+              (assoc in ("OWNER", "MEMBER", "COLLABORATOR") or is_same_repo_writer)
+              and not is_web_submission
+              and not is_bot
+          )
+          is_maintainer_approved_label = (action == "labeled" and ev_label == "run-sandbox")
+
+          if action in ("labeled", "unlabeled") and not is_maintainer_approved_label:
+              authorized = False
+          elif require_manual:
+              authorized = is_trusted_direct or is_maintainer_approved_label
+          else:
+              authorized = True
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"authorized={'true' if authorized else 'false'}\n")
+          print(f"Dataset sandbox authorized={authorized} (require_manual={require_manual}, trusted={is_trusted_direct}, action={action}, label={ev_label})")
+          PY
+      - name: Build hardened Python sandbox image
+        if: steps.auth.outputs.authorized == 'true'
+        run: docker build -f runner/Dockerfile.py -t erratadb-sandbox-py:local runner
+      - name: Run offline Docker verification on changed datasets and collect unsigned receipts
+        if: steps.auth.outputs.authorized == 'true'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.base_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, shutil, subprocess, sys
+          sys.path.insert(0, ".")
+          from scripts.sign_receipt import verify_verification_report
+
+          changed_dirs = json.loads(pathlib.Path("_changed_dataset_dirs.json").read_text(encoding="utf-8"))
+          if not changed_dirs:
+              changed_dirs = [p.as_posix() for p in sorted(pathlib.Path("datasets").glob("*/*")) if p.is_dir()]
+          if not changed_dirs:
+              print("No dataset errata directories to verify.")
+              raise SystemExit(0)
+
+          # Skip any dataset directory that already carries a valid Ed25519-signed
+          # verification.json bound to the exact current entry.json + slice.json + verifier_sha256 digests
+          # (prevents synchronize re-trigger loops after promote-remote-db pushes a signed receipt).
+          current_verifier_sha = hashlib.sha256(pathlib.Path("runner/verify_dataset.py").read_bytes()).hexdigest()
+          to_verify = []
+          for d_str in changed_dirs:
+              d = pathlib.Path(d_str)
+              if not d.is_dir():
+                  continue
+              vpath = d / "verification.json"
+              epath = d / "entry.json"
+              spath = d / "slice.json"
+              if vpath.is_file() and epath.is_file() and spath.is_file():
+                  try:
+                      rep = json.loads(vpath.read_text(encoding="utf-8"))
+                      ok_sig, _ = verify_verification_report(rep)
+                      dig = rep.get("input_digests") or {}
+                      if (
+                          ok_sig
+                          and rep.get("reproduced") is True
+                          and dig.get("entry_json_sha256") == hashlib.sha256(epath.read_bytes()).hexdigest()
+                          and dig.get("slice_json_sha256") == hashlib.sha256(spath.read_bytes()).hexdigest()
+                          and dig.get("verifier_sha256") == current_verifier_sha
+                      ):
+                          print(f"Skipping {d}: already carries valid Ed25519-signed verification.json matching PR head.")
+                          continue
+                  except Exception:
+                      pass
+              to_verify.append(d_str)
+
+          if not to_verify:
+              print("All changed dataset directories already carry valid Ed25519-signed receipts matching PR head.")
+              raise SystemExit(0)
+
+          out_root = pathlib.Path("dataset_receipts_out")
+          out_root.mkdir(parents=True, exist_ok=True)
+          for d_str in to_verify:
+              d = pathlib.Path(d_str)
+              print(f"Verifying {d} inside --network=none Docker...")
+              subprocess.run(
+                  [
+                      sys.executable,
+                      "runner/verify_dataset.py",
+                      "--docker",
+                      "--write",
+                      "--runner-identity",
+                      f"github-actions:{os.environ.get('GITHUB_RUN_ID', 'local')}",
+                      "--git-commit-sha",
+                      os.environ["HEAD_SHA"],
+                      str(d),
+                  ],
+                  check=True,
+              )
+              dst = out_root / d / "verification.json"
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(d / "verification.json", dst)
+
+          manifest = {
+              "kind": "dataset_errata",
+              "head_sha": os.environ["HEAD_SHA"],
+              "base_ref": os.environ["BASE_REF"],
+              "pr_number": os.environ["PR_NUMBER"],
+              "trusted_tooling_sha": os.environ["TRUSTED_TOOLING_SHA"],
+              "changed_dirs": to_verify,
+          }
+          (out_root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          print(f"Verified {len(to_verify)} dataset erratum(a) cleanly.")
+          PY
+      - name: Upload unsigned dataset verification receipts for private signing
+        if: hashFiles('dataset_receipts_out/manifest.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: dataset-verification-receipts
+          path: dataset_receipts_out/
+          retention-days: 14

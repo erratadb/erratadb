@@ -1,0 +1,17 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Software Bug Advisory (EDB) - Open a Pull Request or Web Submission
+    url: https://erratadb.org/submit/
+    about: Submit new software bug findings via Pull Request (or https://erratadb.org/submit/) for automated --network=none Docker verification. Follow .github/PULL_REQUEST_TEMPLATE.md.
+  - name: Public Dataset / Portal Erratum (EDE) - Open a Pull Request
+    url: https://github.com/erratadb/erratadb/blob/main/.github/PULL_REQUEST_TEMPLATE.md
+    about: Submit entry.json + bounded SHA-256-pinned slice.json (<= 64 KiB) via Pull Request under datasets/<YYYY>/EDE-<YYYY>-<NNNN>/ (or see https://erratadb.org/submit/#dataset-submit-guide).
+  - name: Community Patch (patches/) - Open a Pull Request
+    url: https://github.com/erratadb/erratadb/blob/main/.github/PULL_REQUEST_TEMPLATE.md
+    about: Submit minimal audited fixes via Pull Request under entries/<YYYY>/<ID>/patches/ (auto-checked by verify-patch.yml).
+  - name: Paper Check (PC) - Submit via Web Studio or Pull Request
+    url: https://erratadb.org/papers/#lookup
+    about: Submit engine-verifiable Paper Checks (with a public commit-pinned script URL, replay artifact, or corrigendum) via https://erratadb.org/papers/#lookup or a Pull Request to papers/submissions/.
+  - name: AI Coding Agents & CLI (erratadb, MCP, HTTPS API)
+    url: https://github.com/erratadb/erratadb/blob/main/agent-skill/SKILL.md
+    about: Use agent-skill/SKILL.md, erratadb-mcp, or the erratadb CLI to scaffold, validate, verify, and submit PRs.

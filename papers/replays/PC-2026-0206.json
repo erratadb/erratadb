@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0206",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1186/s12936-021-03979-6",
+  "pmcid": "PMC8614022",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC8614022)",
+  "input_sha256": "8b76d9d34a558f6d741958a34d35b9787c0ba328dfa6b66aa15a5fd80fc4f733",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Little TS, Cunningham DA, Vandomme A, et al. (2021). Analysis of pir gene expression across the Plasmodium life cycle. Malaria Journal.",
+    "doi": "10.1186/s12936-021-03979-6",
+    "pmcid": "PMC8614022",
+    "data_accession": "Open-data supplement (PMC8614022)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC8614022_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "8b76d9d34a558f6d741958a34d35b9787c0ba328dfa6b66aa15a5fd80fc4f733",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC8614022.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "34823519",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC8614022/replay_PMC8614022.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ stage",
+    "primary_contrast": "stage_Liv.post48h_vs_Asex.Mixed",
+    "n_genes_tested": 5213,
+    "n_replaced": 29,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 127
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 2857,
+    "n_sig_delta_ge_1": 3,
+    "n_sig_same_sign": 2,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 3.4465,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.878,
+      "voom_med_err_fixed": 0.875,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "3/3 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.2797 -> 0.8271"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "3/3 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.4767 -> 0.9173"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "2/3 (66.7%)",
+          "flip_agree": "0/1 (0.0%)",
+          "spearman_bug_vs_fix": "0.4724 -> -0.1465"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/3 (33.3%)",
+          "flip_agree": "0/1 (0.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "PBANKA_MIT03700",
+        "symbol": "PBANKA_MIT03700",
+        "baseMean": 2344.9,
+        "padj": 0.00266,
+        "original_lfc": 0.7653,
+        "patched_lfc": -2.6813,
+        "delta_lfc": -3.4465,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "PBANKA_1309750",
+        "symbol": "PBANKA_1309750",
+        "baseMean": 104.8,
+        "padj": 3.375e-05,
+        "original_lfc": 4.4844,
+        "patched_lfc": 3.0591,
+        "delta_lfc": -1.4253,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "PBANKA_1403250",
+        "symbol": "PBANKA_1403250",
+        "baseMean": 105.9,
+        "padj": 0.007809,
+        "original_lfc": 2.7963,
+        "patched_lfc": 1.4672,
+        "delta_lfc": -1.3291,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "PBANKA_MIT00200",
+        "symbol": "PBANKA_MIT00200",
+        "baseMean": 6.8,
+        "padj": 2.664e-17,
+        "original_lfc": -0.0487,
+        "patched_lfc": -0.4377,
+        "delta_lfc": -0.389,
+        "sign_flip": false
+      }
+    ]
+  }
+}

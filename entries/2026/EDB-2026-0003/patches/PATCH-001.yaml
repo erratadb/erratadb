@@ -1,0 +1,23 @@
+id: PATCH-001
+entry_id: EDB-2026-0003
+title: Apply alt_hypothesis and lfc_null to scalar contrast @ lfc in wald_test() and
+  propagate NaNs
+kind: unified_diff
+target_versions: 0.7.0
+tested_baseline_version: 0.7.0
+patch_file: PATCH-001.patch
+apply_command: git apply PATCH-001.patch && pip install -e .
+author:
+  name: Ben Kamholtz
+  handle: bennybuoy
+  orcid: 0009-0002-7144-2239
+submitted_at: '2026-12-11T10:03:00Z'
+upstream_pr_url: https://github.com/scverse/PyDESeq2/pull/562
+verification_status: patch_attached
+summary: Single unified diff against PyDESeq2 v0.7.0 projecting scalar contrast @
+  lfc before applying lfc_null and alt_hypothesis thresholds in wald_test(), preserving
+  NaN propagation, and adding regression tests.
+notes: 'Upstream merged scalar contrast projection in PR #572 on GitHub main (unreleased
+  on PyPI) without the NaN-propagation fix (tracked separately in EDB-2026-0005 /
+  #574).'
+tested_baseline_commit: 8137f7f

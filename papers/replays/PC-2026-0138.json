@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0138",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1186/s40104-025-01334-2",
+  "pmcid": "PMC12879437",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC12879437)",
+  "input_sha256": "543dc28bbf359cedcc3c9e9515c38ecb3e3791900b99d772fa06e6c5abd8f976",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Akhatayeva Z, Shi Y, Dossybayev K, et al. (2026). Genomic analysis reveals convergent signatures of selection for milk traits in sheep and goats. Journal of Animal Science and Biotechnology.",
+    "doi": "10.1186/s40104-025-01334-2",
+    "pmcid": "PMC12879437",
+    "data_accession": "Open-data supplement (PMC12879437)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12879437_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "543dc28bbf359cedcc3c9e9515c38ecb3e3791900b99d772fa06e6c5abd8f976",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12879437.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "41645336",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC12879437/replay_PMC12879437.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Goat mammary (n=42, Table S13): ~ phase across 4 lactation phases (peak_lactation=12, dry_period=12, early_lactation=10, late_lactation=8), 3 published apeglm contrasts (Tables S15, S16, S17); Sheep mammary (n=48, Table S18): ~ type (dairy=36 vs non-dairy=12), 1 published apeglm contrast (Table S20). Exact published pre-filter: annotated protein-coding ge...",
+    "primary_contrast": "sheep_dairy_vs_nondairy_S20",
+    "n_genes_tested": 14356,
+    "n_replaced": 293,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 48
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 8139,
+    "n_sig_delta_ge_1": 80,
+    "n_sig_same_sign": 54,
+    "n_sig_flips": 32,
+    "n_hidden_degs_gained": 40,
+    "n_overstated_degs_lost": 14,
+    "max_abs_delta_sig": 7.6276,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.385,
+      "voom_med_err_fixed": 0.807,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "74/80 (92.5%)",
+          "flip_agree": "30/32 (93.8%)",
+          "spearman_bug_vs_fix": "0.6732 -> 0.84"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "72/80 (90.0%)",
+          "flip_agree": "29/32 (90.6%)",
+          "spearman_bug_vs_fix": "0.7007 -> 0.8314"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "54/80 (67.5%)",
+          "flip_agree": "21/32 (65.6%)",
+          "spearman_bug_vs_fix": "0.6032 -> 0.8231"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "78/80 (97.5%)",
+          "flip_agree": "32/32 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ANKRD1",
+        "symbol": "ANKRD1",
+        "baseMean": 131.2,
+        "padj": 0.002654,
+        "original_lfc": -6.138,
+        "patched_lfc": 1.4896,
+        "delta_lfc": 7.6276,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "TNC",
+        "symbol": "TNC",
+        "baseMean": 146.5,
+        "padj": 4.361e-16,
+        "original_lfc": -11.7093,
+        "patched_lfc": -4.1446,
+        "delta_lfc": 7.5647,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "SERPINE1",
+        "symbol": "SERPINE1",
+        "baseMean": 2104.4,
+        "padj": 2.153e-06,
+        "original_lfc": -4.8573,
+        "patched_lfc": 2.2,
+        "delta_lfc": 7.0572,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "LOC101105044",
+        "symbol": "LOC101105044",
+        "baseMean": 290.3,
+        "padj": 0.0006319,
+        "original_lfc": -4.8419,
+        "patched_lfc": 2.1434,
+        "delta_lfc": 6.9853,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ACTG2",
+        "symbol": "ACTG2",
+        "baseMean": 147.6,
+        "padj": 1.991e-21,
+        "original_lfc": -11.2253,
+        "patched_lfc": -4.5144,
+        "delta_lfc": 6.7109,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "CEMIP",
+        "symbol": "CEMIP",
+        "baseMean": 50.7,
+        "padj": 0.008834,
+        "original_lfc": -5.2226,
+        "patched_lfc": 1.048,
+        "delta_lfc": 6.2706,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "GLDN",
+        "symbol": "GLDN",
+        "baseMean": 494.0,
+        "padj": 6.532e-05,
+        "original_lfc": -3.9077,
+        "patched_lfc": 1.8644,
+        "delta_lfc": 5.7722,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "LOX",
+        "symbol": "LOX",
+        "baseMean": 139.3,
+        "padj": 1.759e-12,
+        "original_lfc": -9.4679,
+        "patched_lfc": -3.9041,
+        "delta_lfc": 5.5638,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "NEXN",
+        "symbol": "NEXN",
+        "baseMean": 74.4,
+        "padj": 2.805e-07,
+        "original_lfc": -8.1551,
+        "patched_lfc": -2.6473,
+        "delta_lfc": 5.5078,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LOC101105297",
+        "symbol": "LOC101105297",
+        "baseMean": 129.5,
+        "padj": 0.0002324,
+        "original_lfc": -2.9715,
+        "patched_lfc": 2.4892,
+        "delta_lfc": 5.4607,
+        "sign_flip": true
+      }
+    ]
+  }
+}

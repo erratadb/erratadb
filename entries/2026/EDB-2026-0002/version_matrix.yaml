@@ -1,0 +1,80 @@
+schema_version: '1.0'
+entry_id: EDB-2026-0002
+effective_affected_ranges:
+- '>=0.4.0'
+open_ended_until_fixed: true
+first_affected_version: 0.5.2
+latest_upstream_version: 0.7.0
+last_upstream_check_at: '2026-12-27T12:14:03Z'
+tested_versions:
+- version: 0.4.7
+  ecosystem: pypi
+  status: api_incompatible
+  checked_at: '2026-12-27T12:14:03Z'
+  method: backtest_bisect
+  container_image: erratadb-sandbox-py:local
+  notes: 'API incompatible (exit=1): [runner] Missing result JSON block'
+- version: 0.5.0
+  ecosystem: pypi
+  status: api_incompatible
+  checked_at: '2026-12-27T12:14:03Z'
+  method: backtest_bisect
+  container_image: erratadb-sandbox-py:local
+  notes: 'API incompatible (exit=1): [runner] Missing result JSON block'
+- version: 0.5.1
+  ecosystem: pypi
+  status: api_incompatible
+  checked_at: '2026-12-27T12:14:03Z'
+  method: backtest_bisect
+  container_image: erratadb-sandbox-py:local
+  notes: 'API incompatible (exit=1): [runner] Missing result JSON block'
+- version: 0.5.2
+  ecosystem: pypi
+  status: reproduced
+  checked_at: '2026-12-27T12:14:03Z'
+  method: backtest_bisect
+  expected_value: 1.696812
+  actual_value: -3.61279
+  metric_name: refitted_gene_shrunk_lfc
+  max_abs_diff: 5.309601
+  workaround_value: 1.696812
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-py:local
+- version: 0.5.3
+  ecosystem: pypi
+  status: reproduced
+  checked_at: '2026-12-27T12:14:03Z'
+  method: backtest_bisect
+  expected_value: 1.696812
+  actual_value: -3.61279
+  metric_name: refitted_gene_shrunk_lfc
+  max_abs_diff: 5.309601
+  workaround_value: 1.696812
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-py:local
+- version: 0.5.4
+  ecosystem: pypi
+  status: api_incompatible
+  checked_at: '2026-12-27T12:14:03Z'
+  method: backtest_bisect
+  container_image: erratadb-sandbox-py:local
+  notes: 'API incompatible (exit=1): ModuleNotFoundError: No module named ''formulaic_contrasts'''
+- version: 0.6.0
+  ecosystem: pypi
+  status: api_incompatible
+  checked_at: '2026-12-27T12:14:03Z'
+  method: backtest_bisect
+  container_image: erratadb-sandbox-py:local
+  notes: 'API incompatible (exit=1): ModuleNotFoundError: No module named ''formulaic_contrasts'''
+- version: 0.7.0
+  ecosystem: pypi
+  status: reproduced
+  checked_at: '2026-12-27T12:12:20Z'
+  method: sandbox_docker
+  expected_value: 1.696991
+  actual_value: -3.612767
+  metric_name: refitted_gene_shrunk_lfc
+  max_abs_diff: 5.309758
+  workaround_value: 1.696991
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-py:local

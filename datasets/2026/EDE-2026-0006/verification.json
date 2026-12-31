@@ -1,0 +1,171 @@
+{
+  "badge": "verified",
+  "container_image": "erratadb-sandbox-py:local",
+  "container_image_digest": "sha256:3bbe1ddbbd8d904b24e766fc2a758556a9d2f06f03b5b5051a258c8e1651e1a3",
+  "copy_lint_passed": true,
+  "entry_id": "EDE-2026-0006",
+  "evidence_table": {
+    "caption": "Cohorts: Preterm: 51/75 (24 disc.); Term: 74/74 (0 disc.) (log2(CPM+1)).",
+    "headers": [
+      "Sample ID",
+      "Cohort",
+      "Deposited SEX",
+      "Marker Profile",
+      "XIST log2CPM",
+      "Y-core med."
+    ],
+    "rows": [
+      [
+        "Term_1:A1",
+        "Term",
+        "F",
+        "Concordant XX",
+        "8.77",
+        "0.00"
+      ],
+      [
+        "Term_2:A2",
+        "Term",
+        "F",
+        "Concordant XX",
+        "8.52",
+        "0.00"
+      ],
+      [
+        "Term_3:A3",
+        "Term",
+        "M",
+        "Concordant XY",
+        "0.99",
+        "5.65"
+      ],
+      [
+        "Preterm_41:A41",
+        "Preterm",
+        "F",
+        "Discordant XY (Y+ / low XIST)",
+        "0.42",
+        "5.47"
+      ],
+      [
+        "Preterm_42:A42",
+        "Preterm",
+        "M",
+        "Discordant XX (high XIST / low Y)",
+        "9.20",
+        "0.00"
+      ],
+      [
+        "Preterm_44:A44",
+        "Preterm",
+        "F",
+        "Discordant XY (Y+ / low XIST)",
+        "1.43",
+        "5.83"
+      ],
+      [
+        "Preterm_46:A46",
+        "Preterm",
+        "M",
+        "Discordant XX (high XIST / low Y)",
+        "9.27",
+        "0.17"
+      ],
+      [
+        "Preterm_49:A49",
+        "Preterm",
+        "F",
+        "Discordant XY (Y+ / low XIST)",
+        "0.26",
+        "5.16"
+      ],
+      [
+        "Preterm_51:A51",
+        "Preterm",
+        "M",
+        "Discordant XX (high XIST / low Y)",
+        "8.92",
+        "0.00"
+      ],
+      [
+        "Preterm_52:A52",
+        "Preterm",
+        "F",
+        "Discordant XY (Y+ / low XIST)",
+        "1.14",
+        "5.52"
+      ],
+      [
+        "Preterm_53:A53",
+        "Preterm",
+        "M",
+        "Discordant XX (high XIST / low Y)",
+        "8.92",
+        "0.00"
+      ],
+      [
+        "Preterm_41:B41",
+        "Preterm",
+        "F",
+        "Discordant XY (Y+ / low XIST)",
+        "0.89",
+        "5.99"
+      ],
+      [
+        "Preterm_42:B42",
+        "Preterm",
+        "M",
+        "Discordant XX (high XIST / low Y)",
+        "8.80",
+        "0.14"
+      ]
+    ]
+  },
+  "executed_at": "2026-12-31T06:38:51Z",
+  "execution_mode": "isolated_docker_no_net",
+  "input_digests": {
+    "entry_json_sha256": "259d1bbf23413b7f6465dea316809012f0cc7e9ef7fa1d2c0745db5df3623ec4",
+    "slice_json_sha256": "12f89a6ab24a469e23d7c22d8e04143f20824d9a1dbe541591ed8eef357d2e0f",
+    "sources_manifest_sha256": "940f3850f9bdeb662eb53c23ee0ab5fe280b8f5d1fa0ee6f21e751557228366a",
+    "verifier_sha256": "414a03f2bb76e68fe2679bf358678b5cdb38d771a7771bb80a6df2981a945386"
+  },
+  "metrics": {
+    "ambiguous_samples": 0,
+    "by_group": {
+      "Preterm": {
+        "ambiguous": 0,
+        "concordant": 51,
+        "discordant": 24,
+        "total": 75
+      },
+      "Term": {
+        "ambiguous": 0,
+        "concordant": 74,
+        "discordant": 0,
+        "total": 74
+      }
+    },
+    "concordant_samples": 125,
+    "discordance_rate": 0.1611,
+    "discordant_f_to_xy": 12,
+    "discordant_m_to_xx": 12,
+    "discordant_samples": 24,
+    "evaluable_samples": 149,
+    "total_samples": 149,
+    "xx_xy_axis_gap_lcpm": 12.026
+  },
+  "network_disabled": true,
+  "profile": "sex-label-mismatch-v1",
+  "reproduced": true,
+  "runner_identity": "github-actions:52917079816",
+  "schema_version": "1.0",
+  "integrity": {
+    "report_sha256": "00e559452f63960cadd3fc8937803f906f6c474e13879b85f9f1112c70fd082f",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "Yy+XAum8glX7f6vB969hFRc0hZRC1R3mHNL0jH+Tapfk4Cmavv+LaNnbPN3x5oxhrSP374P3GS6nRhgV0T3xCA==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "1f2313d20a17c776afe1557b30ee6ea4b62e0184d25a9d18fb9e3d4e61113382",
+    "runner_identity": "github-actions:52917079816",
+    "git_commit_sha": "fd671b5960ddaf146321a4cf8b3541ad9b8152ba"
+  }
+}

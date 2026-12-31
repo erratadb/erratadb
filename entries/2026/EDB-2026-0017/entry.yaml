@@ -1,0 +1,152 @@
+id: EDB-2026-0017
+domain: "bioinformatics"
+title: "lmQCM::localMaximumQCM() enforces vertex coverage instead of Zhang & Huang (2014) Algorithm 1 Line 3 edge coverage"
+discovered_at: "2023-10-07"
+submitted_at: "2026-12-11T09:20:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Youngblood et al. (Nature Communications 2023, PMC10560290, Methods 'Modifications to lmQCM implementation'): first documented and locally patched localMaximumQCM() edge-discarding against Zhang & Huang (2014) step 3 (describing two-node cross-module exclusion)"
+    - "Ben Kamholtz (@bennybuoy): showed that !(u %in% S) & !(v %in% S) actually rejects single-endpoint overlaps (96-100% of skipped seeds), traced 2014 MATLAB lineage, ran 4-cohort 12-run paired diff, and submitted opt-in edgeCoverage PR #7"
+  prior_literature:
+    - "Zhang & Huang (Cancer Informatics 2014, PMC4962959): Algorithm 1 Line 3 specifies edge coverage"
+    - "Xiang, Zhang & Huang (BMC Bioinformatics 2012, PMC3305748): eQCM switched QCM from vertex to edge coverage"
+target:
+  package: "lmQCM"
+  ecosystem: "cran"
+  affected_versions: ">=0.1.0 (reproduced across 0.1.0-0.2.4; unfixed, open-ended)"
+  affected_version_ranges:
+    - ">=0.1.0"
+  default_affected_in_latest: true
+  component: "localMaximumQCM()"
+  source_locations:
+    - "R/localMaximumQCM.R :: localMaximumQCM (lmQCM 0.2.4:55)"
+  repo_url: "https://github.com/huangzhii/lmQCM"
+  downstream_exposure:
+    - name: "huangzhii/TSUNAMI"
+      ecosystem: "github"
+      note: "Inherits the vertex-coverage seed check in server.R (ported from the 2014 MATLAB implementation)."
+    - name: "huangzhii/biolearns"
+      ecosystem: "pypi"
+      note: "Inherits the vertex-coverage seed check in biolearns/coexpression/_lmQCM.py."
+defect_kind: "paper_code_discrepancy"
+failure_mode: "data_drop_or_misalignment"
+summary: |
+  Across all CRAN releases of lmQCM (v0.1.0 through latest v0.2.4) and downstream ports huangzhii/TSUNAMI (server.R) and huangzhii/biolearns (_lmQCM.py), default co-expression module detection silently drops overlapping modules seeded at shared hub genes (96-100% of skipped seeds in real cancer cohorts) by enforcing vertex coverage instead of edge coverage.
+
+  Zhang & Huang (2014, PMC4962959) Algorithm 1 Line 3 (from eQCM, PMC3305748) skips seed edge (u, v) only when both endpoints co-occur in one prior module. Instead, R/localMaximumQCM.R :: localMaximumQCM (0.2.4:55; called from R/lmQCM.R:48) discards (u, v) if either node appeared in any prior module, ported verbatim from the 2014 MATLAB script (CRAN commit 108e377f).
+
+  Because every default lmQCM() call invokes localMaximumQCM() unconditionally, all standard pipelines inherit the discrepancy. Reported in huangzhii/lmQCM#6 with opt-in PR #7 (default edgeCoverage = FALSE to preserve legacy parity); still open with CRAN latest remaining v0.2.4.
+severity:
+  level: "high"
+  trigger_conditions: "Default lmQCM() (which calls localMaximumQCM() unconditionally) or direct localMaximumQCM() on any co-expression network containing overlapping modules that share hub genes or cross-module bridging seed edges."
+  downstream_impact: "Silently drops 6-12% of eligible local-maximal seeds (up to +161 started seeds across tested regimes; 58-161 seeds per active normalized cancer cohort), suppressing 2-7 distinct merged co-expression modules including cytoband-enriched modules."
+  estimated_prevalence: "default_usage"
+  evidence_level: "real_cohort_verified"
+  empirical_impact: >
+    Across 12 paired runs on 4 public cancer cohorts (GSE18842, GSE20711, GSE17537, TCGA-LUAD): edge coverage
+    recovers +2 to +161 started seeds (96-100% were single-endpoint suppressions), +0% to +23.3% pre-merge
+    modules (>=10 genes), and 2-7 genuinely novel merged modules (max Jaccard < 0.5) across active normalized
+    regimes, including newly detected cytoband-enriched modules (4q31 in GSE18842; 6q25, Xq28 in GSE20711).
+    Independently noted and locally patched in Youngblood et al. (Nat Commun 2023, PMC10560290; the 1 Europe
+    PMC / 1 NCBI PMC hit naming localMaximumQCM directly, within 41 Europe PMC / 44 NCBI PMC papers using
+    lmQCM and 10 GitHub code hits for lmQCM + localMaximumQCM). Sandbox verification reproduced the 2-vs-1
+    overlapping-clique suppression identically across CRAN lmQCM 0.1.0, 0.1.1, 0.2.0, and 0.2.4.
+  unaffected_regimes:
+    - "Sparse threshold regimes where few or no eligible local-maximal seeds share vertices with earlier modules (for example, TCGA-LUAD normalized gamma = 0.4 yielded 0 novel merged modules)."
+    - "Disjoint, non-overlapping co-expression graphs where every local-maximal seed lies in a separate connected component with no shared hub genes."
+    - "Workflows intentionally reproducing legacy 2014 MATLAB or CRAN lmQCM <= 0.2.4 vertex-coverage outputs (preserved by default edgeCoverage = FALSE in PR #7)."
+    - "Pipelines calling the standalone localMaximumQCM_edge() drop-in replacement shown here or installing PR #7 (PATCH-001) with edgeCoverage = TRUE."
+breakage_scenarios:
+  - scenario: "Shared hub gene suppresses a second overlapping co-expression module (single-endpoint overlap)"
+    workflow: "10-gene co-expression graph with two cliques {1..5} and {5..10} sharing hub gene 5; localMaximumQCM(W, gamma = 0.55) (or end-to-end lmQCM() on a correlated expression matrix with a shared hub)."
+    expected_outcome: "Algorithm 1 Line 3 edge coverage returns both overlapping modules {1, 2, 3, 4, 5} and {5, 6, 7, 8, 9, 10}."
+    broken_outcome: "Stock lmQCM vertex coverage suppresses seed (5, 6) because hub 5 entered nodesInCluster during Module 1, returning only 1 module {1..5} and silently dropping {5..10}."
+    real_world_example: "4-cohort cancer benchmark (GSE18842, GSE20711, GSE17537, TCGA-LUAD): 96-100% of skipped seeds were single-endpoint overlaps, recovering +58 to +161 started seeds and 2-7 novel merged modules (including cytobands 4q31, 6q25, and Xq28) in active normalized regimes; reproduced across CRAN lmQCM 0.1.0-0.2.4."
+  - scenario: "Cross-module bridging seed edge is discarded even though endpoints belong to two different modules"
+    workflow: "13-gene co-expression graph where Module 1 {1..5} absorbs node 5, Module 2 {6..10} absorbs node 6, and a third overlapping module {5, 6, 11, 12, 13} is seeded by bridging edge (5, 6); localMaximumQCM(W2, gamma = 0.55)."
+    expected_outcome: "Under Algorithm 1 Line 3 edge coverage, edge (5, 6) is not contained in any single prior module, so all 3 modules are recovered."
+    broken_outcome: "Stock localMaximumQCM() rejects seed (5, 6) because both nodes appear somewhere in the flattened nodesInCluster vector, returning only 2 modules and silently dropping {5, 6, 11, 12, 13}."
+    real_world_example: "Youngblood et al. (Nature Communications 2023, PMC10560290, Methods 'Modifications to lmQCM implementation') documented and locally patched this cross-module edge-discarding behavior against Zhang & Huang (2014) step 3; verified in PATCH-001 test_edge_coverage.R."
+reproduction:
+  language: "r"
+  runtime_version: "4.4"
+  script_file: "repro.R"
+  env_file: "env.yaml"
+  expected_behavior: "Edge coverage recovers both overlapping cliques sharing hub gene 5 (2 modules)."
+  actual_behavior: "Stock localMaximumQCM() suppresses seed (5,6) and returns only 1 module."
+workaround:
+  available: true
+  summary: "Use the standalone localMaximumQCM_edge() drop-in function shown here implementing Zhang & Huang (2014) Algorithm 1 (retaining Step 1 mutual local-maximal edge filtering plus Line 3 edge coverage), or install opt-in edgeCoverage = TRUE from PR #7."
+  snippet: |
+    # Standalone drop-in replacement for lmQCM::localMaximumQCM() implementing Algorithm 1
+    # (Step 1 mutual local-maximal edge filter + Line 3 edge coverage):
+    localMaximumQCM_edge <- function(cMatrix, gamma = 0.55, t = 1, lambda = 1) {
+      n <- nrow(cMatrix)
+      maxV <- apply(cMatrix, 1, max)
+      maxInd <- apply(cMatrix, 1, which.max)
+      lm.ind <- which(maxV > 0 & maxV == vapply(maxInd, function(x) max(cMatrix[x, ]), numeric(1)))
+      if (length(lm.ind) == 0L) return(list())
+      maxEdges <- cbind(maxInd[lm.ind], lm.ind)
+      maxV <- maxV[lm.ind]
+      ord <- order(maxV, decreasing = TRUE)
+      maxV <- maxV[ord]; maxEdges <- maxEdges[ord, , drop = FALSE]
+      cutoff <- gamma * maxV[1]
+      C <- list()
+      for (i in seq_along(maxV)) {
+        if (maxV[i] <= 0 || maxV[i] < cutoff) break
+        u <- maxEdges[i, 1]; v <- maxEdges[i, 2]
+        in_same <- length(C) > 0L && any(vapply(C, function(m) (u %in% m) && (v %in% m), logical(1)))
+        if (in_same) next
+        newCluster <- c(u, v)
+        density <- maxV[i]
+        remainInd <- setdiff(seq_len(n), newCluster)
+        while (length(remainInd) > 0L) {
+          subM <- cMatrix[newCluster, remainInd, drop = FALSE]
+          contrib <- colSums(subM) / length(newCluster)
+          best_k <- which.max(contrib)
+          best_v <- contrib[best_k]
+          node_add <- remainInd[best_k]
+          k <- length(newCluster)
+          new_density <- (density * k * (k - 1) / 2 + best_v * k) / ((k + 1) * k / 2)
+          thresh <- (1 - 1 / (2 * lambda * (k + t))) * density
+          if (best_v >= thresh) {
+            newCluster <- c(newCluster, node_add)
+            density <- new_density
+            remainInd <- setdiff(remainInd, node_add)
+          } else {
+            break
+          }
+        }
+        C[[length(C) + 1L]] <- sort(newCluster)
+      }
+      C
+    }
+  suggested_upstream_fix: "Expose opt-in edgeCoverage = FALSE (preserving legacy MATLAB compatibility by default while enabling Algorithm 1 Line 3 edge coverage, submitted in huangzhii/lmQCM PR #7)."
+  caveats: "localMaximumQCM_edge() implements Algorithm 1 Line 3 edge coverage directly (recovering both exact overlapping modules {1..5} and {5..10} in sandbox testing) and includes maxV > 0, drop = FALSE, and length(remainInd) > 0 guards. Note four operational details: (1) edge coverage intentionally changes recovered module sets relative to legacy 2014 MATLAB and CRAN lmQCM <= 0.2.4 vertex-coverage output (which is why PR #7 proposes opt-in edgeCoverage = FALSE by default); (2) tie-breaking follows R's deterministic first-index convention in which.max() (for both mutual local-maximal seed discovery and greedy node addition) and stable row-index ordering in order(maxV, decreasing = TRUE), so graphs with exact weight ties can depend on row order; (3) localMaximumQCM_edge() computes row maxima via apply(cMatrix, 1, ...) whereas installed localMaximumQCM() uses apply(cMatrix, 2, ...), which are identical for symmetric correlation matrices produced by cor(), though callers passing an asymmetric weight matrix should transpose or use PR #7; and (4) EDB-2026-0016/patches/PATCH-001.patch (PR #5) and EDB-2026-0017/patches/PATCH-001.patch (PR #7) touch overlapping lines in R/lmQCM.R and R/localMaximumQCM.R, so labs needing both fixes should apply one patch and merge the other manually (or use this inline localMaximumQCM_edge() wrapper alongside merging_lmQCM() / EDB-2026-0016's safe_merging_lmQCM())."
+  verified_by_agent: true
+maintainer_status:
+  status: "reported_no_response"
+  upstream_issue_url: "https://github.com/huangzhii/lmQCM/issues/6"
+  upstream_pr_url: "https://github.com/huangzhii/lmQCM/pull/7"
+  reported_at: "2026-12-05"
+  last_checked_at: "2026-12-25T06:23:00Z"
+  notes: "Reported as a legacy MATLAB-vs-paper discrepancy in huangzhii/lmQCM#6 with opt-in PR #7 on 2026-12-05; still open with CRAN latest remaining v0.2.4 as of 2026-12-25."
+references:
+  - label: "Upstream Issue huangzhii/lmQCM#6"
+    url: "https://github.com/huangzhii/lmQCM/issues/6"
+  - label: "Opt-In Edge Coverage PR huangzhii/lmQCM#7"
+    url: "https://github.com/huangzhii/lmQCM/pull/7"
+  - label: "Zhang & Huang (Cancer Informatics 2014, PMC4962959)"
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4962959/"
+  - label: "Youngblood et al. (Nature Communications 2023, PMC10560290)"
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10560290/"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-27T12:18:22Z"
+  report_file: "verification.json"
+  execution_mode: "docker_isolated"

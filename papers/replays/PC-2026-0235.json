@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0235",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41586-023-06409-6",
+  "pmcid": "PMC10725186",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE188504",
+  "source_data_accession": "GSE188504",
+  "input_sha256": "fddda0bbfcdf0964ba42b734f8c50d8693856b47efbeec625eeb3b635cdbbab6",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Sanmarco LM, Rone JM, Polonio CM, et al. (2023). Lactate limits CNS autoimmunity by stabilizing HIF-1α in dendritic cells. Nature.",
+    "doi": "10.1038/s41586-023-06409-6",
+    "pmcid": "PMC10725186",
+    "data_accession": "GSE188504",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10725186_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "fddda0bbfcdf0964ba42b734f8c50d8693856b47efbeec625eeb3b635cdbbab6",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10725186.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "37558878",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10725186/replay_PMC10725186.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ genotype",
+    "primary_contrast": "geno_clean_XBP1cKO_vs_WT",
+    "n_genes_tested": 13202,
+    "n_replaced": 91,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 19
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 836,
+    "n_sig_delta_ge_1": 1,
+    "n_sig_same_sign": 1,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 3.5223,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 4.616,
+      "voom_med_err_fixed": 1.093,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.2967 -> 0.544"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.3407 -> 0.5495"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.1374 -> 0.5165"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSMUSG00000094689.1",
+        "symbol": "Ighv1-81",
+        "baseMean": 20.5,
+        "padj": 0.003359,
+        "original_lfc": 0.0,
+        "patched_lfc": 3.5223,
+        "delta_lfc": 3.5223,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000095335.2",
+        "symbol": "ENSMUSG00000095335.2",
+        "baseMean": 9.9,
+        "padj": 0.04733,
+        "original_lfc": 0.0,
+        "patched_lfc": 0.0,
+        "delta_lfc": 0.0,
+        "sign_flip": false
+      }
+    ]
+  }
+}

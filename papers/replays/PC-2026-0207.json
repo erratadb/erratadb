@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0207",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.15252/msb.202311627",
+  "pmcid": "PMC10258561",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE133145",
+  "source_data_accession": "GSE133145, GSE143731, GSE73502, Zenodo:1188300",
+  "input_sha256": "74d6eea25fc24ebc2258883eacc57ad65a1cc6bfbba6ad21663d9a471ca2ccf8",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Kamal A, Arnold C, Claringbould A, et al. (2023). GRaNIE and GRaNPA: inference and evaluation of enhancer‐mediated gene regulatory networks. Molecular Systems Biology.",
+    "doi": "10.15252/msb.202311627",
+    "pmcid": "PMC10258561",
+    "data_accession": "GSE133145, GSE143731, GSE73502, Zenodo:1188300",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10258561_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "74d6eea25fc24ebc2258883eacc57ad65a1cc6bfbba6ad21663d9a471ca2ccf8",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10258561.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "37073532",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10258561/replay_PMC10258561.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition (Table 2 GRaNPA evaluation dataset GSE73502, Pai et al. 2016 human monocyte-derived macrophages at 2h: Control n=60 vs Salmonella n=60 and vs Listeria n=60; Methods specify design '~condition' and lfcShrink(..., type='apeglm'))",
+    "primary_contrast": "condition_Listeria_vs_Control",
+    "n_genes_tested": 14954,
+    "n_replaced": 46,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 120
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 10412,
+    "n_sig_delta_ge_1": 3,
+    "n_sig_same_sign": 3,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 0,
+    "n_overstated_degs_lost": 2,
+    "max_abs_delta_sig": 2.4468,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.464,
+      "voom_med_err_fixed": 0.748,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "2/3 (66.7%)",
+          "spearman_bug_vs_fix": "0.906 -> 0.9518"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "2/3 (66.7%)",
+          "spearman_bug_vs_fix": "0.9198 -> 0.9558"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "2/3 (66.7%)",
+          "spearman_bug_vs_fix": "0.8816 -> 0.9291"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "3/3 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000167618",
+        "symbol": "LAIR2",
+        "baseMean": 133.2,
+        "padj": 1.033e-65,
+        "original_lfc": 1.1647,
+        "patched_lfc": 3.6115,
+        "delta_lfc": 2.4468,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000129521",
+        "symbol": "EGLN3",
+        "baseMean": 29.7,
+        "padj": 1.519e-37,
+        "original_lfc": 1.2716,
+        "patched_lfc": 3.0499,
+        "delta_lfc": 1.7783,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000205362",
+        "symbol": "MT1A",
+        "baseMean": 4.5,
+        "padj": 2.528e-40,
+        "original_lfc": 4.401,
+        "patched_lfc": 5.8571,
+        "delta_lfc": 1.4561,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000158859",
+        "symbol": "ADAMTS4",
+        "baseMean": 17.5,
+        "padj": 2.084e-39,
+        "original_lfc": 4.2275,
+        "patched_lfc": 3.4257,
+        "delta_lfc": -0.8017,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000172724",
+        "symbol": "CCL19",
+        "baseMean": 27.8,
+        "padj": 2.682e-18,
+        "original_lfc": 2.6642,
+        "patched_lfc": 1.8759,
+        "delta_lfc": -0.7884,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000157111",
+        "symbol": "TMEM171",
+        "baseMean": 0.8,
+        "padj": 0.01639,
+        "original_lfc": 1.6045,
+        "patched_lfc": 0.8537,
+        "delta_lfc": -0.7508,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000144119",
+        "symbol": "C1QL2",
+        "baseMean": 1.5,
+        "padj": 6.42e-17,
+        "original_lfc": 4.3558,
+        "patched_lfc": 3.6089,
+        "delta_lfc": -0.7469,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000178562",
+        "symbol": "CD28",
+        "baseMean": 119.9,
+        "padj": 1.703e-27,
+        "original_lfc": -1.9069,
+        "patched_lfc": -2.5637,
+        "delta_lfc": -0.6568,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000120885",
+        "symbol": "CLU",
+        "baseMean": 37.5,
+        "padj": 7.88e-05,
+        "original_lfc": 0.349,
+        "patched_lfc": 0.9839,
+        "delta_lfc": 0.6349,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000117394",
+        "symbol": "SLC2A1",
+        "baseMean": 137.8,
+        "padj": 8.469e-46,
+        "original_lfc": 1.7016,
+        "patched_lfc": 2.2921,
+        "delta_lfc": 0.5905,
+        "sign_flip": false
+      }
+    ]
+  }
+}

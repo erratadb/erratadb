@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0120",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3389/fanes.2024.1464004",
+  "pmcid": "PMC12407147",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA-COAD, TCGA-LUAD",
+  "input_sha256": "f59d8a13c69dc162fc431ace0a2cb5a60cc74bea286c477d4fd3e60337c879b9",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Gupta HV, Tan KS, Fischer GW, et al. (2024). Towards a precision approach to anesthetic/analgesic immunomodulation in cancer. Frontiers in Anesthesiology.",
+    "doi": "10.3389/fanes.2024.1464004",
+    "pmcid": "PMC12407147",
+    "data_accession": "TCGA-COAD, TCGA-LUAD",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12407147_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "f59d8a13c69dc162fc431ace0a2cb5a60cc74bea286c477d4fd3e60337c879b9",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12407147.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "40909996",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC12407147/replay_PMC12407147.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group (binary High vs Low TMB and High vs Low FGA separately per TCGA cancer type; prefilter >= 50% samples non-zero)",
+    "primary_contrast": "TCGA_LUAD_FGA (Low <= 0.318 [n=317] vs High >= 0.494 [n=70])",
+    "n_genes_tested": 31811,
+    "n_replaced": 2965,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 387
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 16424,
+    "n_sig_delta_ge_1": 358,
+    "n_sig_same_sign": 224,
+    "n_sig_flips": 237,
+    "n_hidden_degs_gained": 294,
+    "n_overstated_degs_lost": 273,
+    "max_abs_delta_sig": 7.3551,
+    "claim_audit_tier": "TIER_3_SUPPRESSED_CENTRAL_BIOLOGY",
+    "comparators": {
+      "voom_med_err_buggy": 1.581,
+      "voom_med_err_fixed": 0.496,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "303/358 (84.6%)",
+          "flip_agree": "229/237 (96.6%)",
+          "spearman_bug_vs_fix": "0.5918 -> 0.8174"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "300/358 (83.8%)",
+          "flip_agree": "230/237 (97.0%)",
+          "spearman_bug_vs_fix": "0.6124 -> 0.8274"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "311/358 (86.9%)",
+          "flip_agree": "226/237 (95.4%)",
+          "spearman_bug_vs_fix": "0.4503 -> 0.6791"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "319/358 (89.1%)",
+          "flip_agree": "229/237 (96.6%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000138379.5",
+        "symbol": "MSTN",
+        "baseMean": 8.5,
+        "padj": 0.0008919,
+        "original_lfc": 6.6939,
+        "patched_lfc": -0.6612,
+        "delta_lfc": -7.3551,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000000005.6",
+        "symbol": "TNMD",
+        "baseMean": 4.0,
+        "padj": 1.771e-07,
+        "original_lfc": 3.8456,
+        "patched_lfc": -2.3123,
+        "delta_lfc": -6.1579,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000188828.12",
+        "symbol": "GLRA4",
+        "baseMean": 1.6,
+        "padj": 0.0384,
+        "original_lfc": 4.8589,
+        "patched_lfc": -0.5067,
+        "delta_lfc": -5.3657,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000122711.9",
+        "symbol": "SPINK4",
+        "baseMean": 28.4,
+        "padj": 0.0005375,
+        "original_lfc": 3.8108,
+        "patched_lfc": -1.174,
+        "delta_lfc": -4.9848,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000111245.17",
+        "symbol": "MYL2",
+        "baseMean": 2.1,
+        "padj": 6.548e-06,
+        "original_lfc": 3.1406,
+        "patched_lfc": -1.3036,
+        "delta_lfc": -4.4443,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000286393.1",
+        "symbol": "ENSG00000286393.1",
+        "baseMean": 11.2,
+        "padj": 0.00018,
+        "original_lfc": 3.7709,
+        "patched_lfc": -0.6653,
+        "delta_lfc": -4.4361,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000248746.6",
+        "symbol": "ACTN3",
+        "baseMean": 4.6,
+        "padj": 0.006228,
+        "original_lfc": 4.5286,
+        "patched_lfc": 0.5048,
+        "delta_lfc": -4.0238,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000258274.1",
+        "symbol": "CRADD-AS1",
+        "baseMean": 4.5,
+        "padj": 3.614e-10,
+        "original_lfc": 2.6493,
+        "patched_lfc": -1.3069,
+        "delta_lfc": -3.9562,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000229108.2",
+        "symbol": "LINC02587",
+        "baseMean": 7.6,
+        "padj": 6.275e-05,
+        "original_lfc": 3.0357,
+        "patched_lfc": -0.755,
+        "delta_lfc": -3.7907,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000169469.9",
+        "symbol": "SPRR1B",
+        "baseMean": 307.7,
+        "padj": 5.476e-19,
+        "original_lfc": -0.1004,
+        "patched_lfc": -3.7783,
+        "delta_lfc": -3.6779,
+        "sign_flip": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+id: PATCH-001
+entry_id: EDB-2026-0021
+title: Forward useT and minmu from DESeq() into refitWithoutOutliers()
+kind: unified_diff
+target_versions: '<=1.54.2 (release) and <1.55.6 (devel; prior to refitWithoutOutliers() removal)'
+tested_baseline_version: 1.55.1
+tested_baseline_commit: 0bbdc83
+patch_file: PATCH-001.patch
+apply_command: git apply PATCH-001.patch && R CMD INSTALL .
+author:
+  name: Ben Kamholtz
+  handle: bennybuoy
+  orcid: 0009-0002-7144-2239
+submitted_at: '2026-12-01T09:58:36Z'
+verification_status: patch_attached
+summary: Forwards useT and minmu from DESeq() into refitWithoutOutliers() and passes them through to estimateDispersionsGeneEst(), nbinomWaldTest(), and nbinomLRT().
+notes: Staged in bennybuoy/DESeq2 PR #2 on 2026-12-01 because thelovelab/DESeq2 restricts issues and PRs to collaborators. Release 1.54.2 remains affected; devel >=1.55.6 deleted refitWithoutOutliers() altogether.
+staging_pr_url: https://github.com/bennybuoy/DESeq2/pull/2

@@ -1,0 +1,132 @@
+id: EDB-2026-0018
+domain: "bioinformatics"
+title: "DESeq2::lfcShrink(type = 'apeglm') collapses prior.scale up to 1,000x when Cook's replacement produces a single lfcSE == 0 row"
+discovered_at: "2026-12-15"
+submitted_at: "2026-12-15T12:48:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Ben Kamholtz (@bennybuoy): synthetic proof, apeglm priorVar/BFGS root-cause trace, and multi-study PMC/GEO screening"
+  notes: "Reproduces on default DESeq2::lfcShrink(type = 'apeglm') and persists in release DESeq2 1.54.1-1.54.2 (and devel 1.55.1-1.55.5) even when useReplaced = TRUE is passed."
+target:
+  package: "DESeq2"
+  ecosystem: "bioconductor"
+  affected_versions: "Bioconductor releases <=1.54.2 (Docker-verified on 1.46.0 and 1.54.2, including with useReplaced = TRUE) and devel <1.55.6 (PR #141 / commit 06310087 removed Cook's replacement in devel 1.55.6+, verified on 1.55.19; lfcShrink() and apeglm:::priorVar() still lack an lfcSE <= 0 guard)"
+  affected_version_ranges:
+    - "<1.55.6"
+  default_affected_in_latest: true
+  component: "lfcShrink(type = 'apeglm')"
+  source_locations:
+    - "R/results.R :: results (DESeq2 1.46.0:568-575, 1.54.2:599-606)"
+    - "R/lfcShrink.R :: lfcShrink (DESeq2 1.46.0:373-395, 1.54.2:432-454)"
+  repo_url: "https://github.com/thelovelab/DESeq2"
+defect_kind: "numerical_instability"
+failure_mode: "silent_corruption"
+summary: |
+  Under default DESeq2 settings on any cohort with >= 7 replicates per design cell (release <= 1.54.2, devel < 1.55.6), one sparse outlier zeroed by Cook's replacement collapses lfcShrink(type = "apeglm")'s global Cauchy prior scale up to 1,000x (to 0.001; signature lfcSE = 0.001443), erasing down-regulated DEGs even when useReplaced = TRUE is enabled.
+
+  When Cook's replacement zeroes a row ("nowZero"), R/results.R :: results() sets log2FoldChange = 0 and lfcSE = 0 (commit 580120a6). R/lfcShrink.R :: lfcShrink() (apeAdapt = TRUE) forwards (0, 0) unfiltered to apeglm:::priorVar() (R/priorVar.R, 1.28.0), pinning floor 1e-6 and triggering EDB-2026-0019. n < 7, minReplicatesForReplace = Inf, glmGamPoi, ashr, and normal are immune.
+
+  Standard DESeq() + lfcShrink(type = "apeglm") runs (including rowSums(counts) >= 10 filters) remain exposed in Bioc 3.24 release 1.54.2. In Bioc 3.25 devel (>= 1.55.6, verified on 1.55.19), PR #141 / commit 06310087 removed automatic Cook's replacement so nowZero no longer fires automatically, though neither lfcShrink() nor priorVar() guards manually supplied lfcSE <= 0 rows.
+severity:
+  level: "critical"
+  trigger_conditions: "Standard DESeq() + lfcShrink(type = 'apeglm') on DESeq2 < 1.55.6 with >= 7 identical design-matrix rows in any group (default minReplicatesForReplace = 7, fitType != 'glmGamPoi') where Cook's replacement zeroes at least one sparse outlier row (lfcSE == 0) and zero-SE rows are not masked before shrinkage."
+  downstream_impact: "Up to 1,000x collapse of the global apeglm prior scale (signature lfcSE = 0.001443), silent asymmetric erasure of down-regulated DEGs toward zero below |LFC| >= 1, inversion of apparent UP-vs-DOWN directionality, and transcriptome-wide fold-change ranking distortion."
+  estimated_prevalence: "default_usage"
+  evidence_level: "literature_audited"
+  empirical_impact: >
+    Across 190 PubMed Central DESeq2 cohort replays with useReplaced = TRUE enabled, 35/190 (18.4%) exhibited
+    apeglm prior collapse (34 with nowZero > 0; among apeglm-primary studies, 32/163 [19.6%] overall and 32/67
+    [47.8%] whenever nowZero >= 1), crushing 21,269 of 66,121 significant DEGs asymmetrically (50.0% of
+    down-regulated vs 21.0% of up-regulated genes pooled; median 59.7% DOWN vs 7.4% UP across 33 two-sided
+    nowZero > 0 replays) and dropping median Pearson correlation against limma-voom from 0.949 to 0.794. An
+    open-table screen across 259 eligible deduplicated PMC/GEO records found 17/259 (6.56%) carrying exact
+    lfcSE ~ 0.001443 rows, including 11 ErrataDB-verified affected published tables (PC-2026-0009 through
+    PC-2026-0020, excluding PC-2026-0017 which is an n = 4-5/cell nowZero = 0 cohort tracked under
+    EDB-2026-0019, across Nature Communications, Nature Cell Biology, Nature Immunology, Genome Biology,
+    Oncogene, and Scientific Reports). Wild queries return 782 Europe PMC and 824 NCBI PMC hits for
+    "DESeq2" AND "lfcShrink" (727 Europe PMC / 782 NCBI PMC / 7,344 GitHub code hits adding "type").
+  unaffected_regimes:
+    - "Experiments with < 7 replicates per identical design-matrix cell (Cook's outlier replacement inactive by default)."
+    - "DESeq(..., minReplicatesForReplace = Inf) or DESeq(..., fitType = 'glmGamPoi') (which forces minReplicatesForReplace <- Inf, disabling automatic Cook's count replacement)."
+    - "Workflows using lfcShrink(type = 'ashr') or lfcShrink(type = 'normal') (0/15 normal-primary PMC replays collapsed even with nowZero > 0)."
+    - "Workflows that mask log2FoldChange and lfcSE to NA_real_ on rows with lfcSE == 0 before calling lfcShrink(type = 'apeglm') (note: standard rowSums(counts) >= 10 pre-filtering alone does NOT guarantee immunity, as proven in PMC13661236 and PMC9278124)."
+    - "Bioconductor 3.25 devel DESeq2 >= 1.55.6 (verified on 1.55.19, behaviour changed): PR #141 / commit 06310087 removed automatic Cook's count replacement so nowZero replaced rows no longer occur automatically, although passing a manually supplied res containing lfcSE == 0 remains unguarded in lfcShrink() and apeglm:::priorVar()."
+breakage_scenarios:
+  - scenario: "Single sparse outlier gene zeroed by Cook's replacement collapses transcriptome-wide apeglm shrinkage"
+    workflow: "Standard 8 vs 8 DESeq2 RNA-seq pipeline with 60 UP (+3 log2FC) and 60 DOWN (-3 log2FC) genes plus one sparse gene containing a single outlier count of 10,000, run with lfcShrink(type = 'apeglm') (with or without useReplaced = TRUE)."
+    expected_outcome: "Masking the single lfcSE == 0 row preserves empirical prior.scale = 1.0 and recovers all 60/60 UP and 60/60 DOWN DEGs (|LFC| >= 1, padj < 0.05) with 0 crushed genes."
+    broken_outcome: "A single replaced nowZero row (lfcSE == 0) collapses prior.scale 1,000x to 0.001, leaving 20 significant rows at the lfcSE = 0.001443 floor and asymmetrically crushing 17/60 DOWN DEGs below |LFC| < 1e-3 (reducing DOWN calls from 60 to 43 while leaving 60/60 UP calls intact) with no error or warning."
+    real_world_example: "In PMC13286202 (PLoS ONE 2026, GSE302161, n = 25), 34 nowZero rows collapsed prior.scale 1,000x (1.000 -> 0.001) under both useReplaced = FALSE and TRUE, crushing 3,151 significant rows in the published GEO table (3,192 in Excel S7 Table, including CEBPB from MLE -3.030 to -5.65e-5, lfcSE = 0.001443). Even with explicit rowSums >= 10 pre-filtering, PMC13661236 (PC-2026-0011, Li et al., Nature Cell Biology 2026, GSE311286, N = 34) had 17 nowZero rows collapsing prior.scale 300x (0.300 -> 0.001) in CP organoids (1,335/3,571 significant rows at lfcSE = 0.001443 in DEG_P_Cocx_vs_P_Mono; masking rescued +309 net DEGs with 274/274 limma-voom sign agreement)."
+  - scenario: "Asymmetric down-regulated DEG erasure inverts global UP-vs-DOWN directionality in clinical cohorts"
+    workflow: "Multi-group or two-group clinical RNA-seq cohort (n >= 7 per cell) analyzed with DESeq() + lfcShrink(type = 'apeglm') followed by |log2FC| >= 1 and padj < 0.05 DEG filtering or GO enrichment."
+    expected_outcome: "Up-regulated and down-regulated DEGs survive shrinkage symmetrically, matching unshrunk MLE directionality and independent limma-voom calls."
+    broken_outcome: "Prior collapse to 0.001 triggers apeglm's asymmetric nbinomCR optimizer trap (EDB-2026-0019), selectively erasing down-regulated genes into the lfcSE = 0.001443 spike and inverting apparent transcriptome directionality from majority-DOWN to majority-UP without warning."
+    real_world_example: "Verified in ErrataDB published-table checks (PC-2026-0009, Patte et al., Nat Commun 2025, PMC11880452: 2,751/7,601 significant rows at lfcSE = 0.001443 with 1,625 UP vs 41 DOWN at |LFC| >= 1; PC-2026-0010, Rediti et al., Nat Commun 2023, PMC10624889: 1,915/7,509 rows at 0.001443; PC-2026-0012, Capeling et al., Nat Commun 2026, PMC12891662: 339/474 rows at 0.001443) and live paired replays (PMC9264760 WNT vs CB shifted from 26.6% to 54.1% DOWN after zero-SE masking, lifting limma-voom Pearson r from 0.659 to 0.951 and DEG Jaccard from 0.375 to 0.780)."
+reproduction:
+  language: "r"
+  runtime_version: "4.4"
+  script_file: "repro.R"
+  env_file: "env.yaml"
+  expected_behavior: "Masking lfcSE == 0 rows to NA_real_ before lfcShrink(type = 'apeglm') preserves empirical prior.scale = 1.0 and recovers all 60/60 UP and 60/60 DOWN DEGs with 0 crushed genes."
+  actual_behavior: "Unmasked lfcShrink(type = 'apeglm') passes the single nowZero (0, 0) row to apeglm:::priorVar(), collapsing prior.scale 1,000x to 0.001 (20 significant hits at lfcSE = 0.001443) and asymmetrically crushing 17/60 DOWN DEGs below |LFC| < 1e-3 (43/60 DOWN vs 60/60 UP detected)."
+workaround:
+  available: true
+  summary: "Exact bug-free computation: mask log2FoldChange and lfcSE to NA_real_ on all rows where lfcSE == 0 before passing res to lfcShrink(type = 'apeglm') (paired with useReplaced = TRUE or replaceCounts to also prevent EDB-2026-0001). Avoidance workarounds that change the estimator include switching to type = 'ashr' (normal-mixture prior), type = 'normal' (Normal prior), or setting minReplicatesForReplace = Inf (disabling Cook's replacement)."
+  snippet: |
+    # Exact bug-free apeglm prior estimation (pairs zero-SE masking with replaceCounts / useReplaced = TRUE):
+    lfcShrink_safe_nowzero <- function(dds, coef, useReplaced = TRUE, quiet = TRUE) {
+      coef_name <- if (is.numeric(coef)) DESeq2::resultsNames(dds)[coef] else coef
+      res_mle <- DESeq2::results(dds, name = coef_name)
+      nz <- !is.na(res_mle$lfcSE) & (res_mle$lfcSE == 0)
+      if (any(nz)) {
+        res_mle$log2FoldChange[nz] <- NA_real_
+        res_mle$lfcSE[nz] <- NA_real_
+      }
+      dds_use <- dds
+      if ("useReplaced" %in% names(formals(DESeq2::lfcShrink))) {
+        DESeq2::lfcShrink(dds_use, coef = coef_name, res = res_mle, type = "apeglm", useReplaced = useReplaced, quiet = quiet)
+      } else {
+        if (useReplaced && "replaceCounts" %in% SummarizedExperiment::assayNames(dds_use)) {
+          SummarizedExperiment::assays(dds_use)[["counts"]] <- SummarizedExperiment::assays(dds_use)[["replaceCounts"]]
+        }
+        DESeq2::lfcShrink(dds_use, coef = coef_name, res = res_mle, type = "apeglm", quiet = quiet)
+      }
+    }
+  suggested_upstream_fix: "Filter out non-positive/zero lfcSE rows (lfcSE <= 0 or baseMean == 0) before passing MLE inputs to apeglm:::priorVar() inside R/lfcShrink.R :: lfcShrink() (and guard mle[, 2] <= 0 in apeglm:::priorVar())."
+  caveats: "Masking lfcSE == 0 rows to NA_real_ computes the exact uncorrupted apeglm Cauchy prior scale (verified workaround_value = 1.0 == expected_value = 1.0, restoring 60/60 DOWN DEGs with 0 crushed; pair with useReplaced = TRUE or replaceCounts so EDB-2026-0001 is also prevented). If prior.scale still remains <= 0.10 after masking due to genuinely low biological signal across the transcriptome, apeglm's standalone nbinomCR asymmetry (EDB-2026-0019) can still fire; inspect priorInfo(res)$prior.control$prior.scale. Switching to type = 'ashr', type = 'normal', or minReplicatesForReplace = Inf are avoidance workarounds returning different estimators."
+  verified_by_agent: true
+scan_rules:
+  trigger_patterns:
+    - "lfcShrink\\s*\\("
+  safe_patterns:
+    - "lfcSE\\s*==\\s*0"
+    - "type\\s*=\\s*['\"](ashr|normal)['\"]"
+maintainer_status:
+  status: "tracker_locked"
+  upstream_commits:
+    - "06310087 (Bioc 3.25 devel 1.55.x: removed Cook's count replacement; added detectOutliers())"
+    - "e67ea01 / 53bbbab (PR #141 merged into Bioc 3.25 devel 1.55.6)"
+  patched_in_devel_version: "1.55.6 (behaviour changed: PR #141 / commit 06310087 removed Cook's count replacement so nowZero no longer fires automatically, verified on 1.55.19; lfcShrink() and apeglm:::priorVar() still lack an lfcSE <= 0 guard; release 1.54.2 still affected)"
+  last_checked_at: "2026-12-25T13:00:00Z"
+  notes: "Public GitHub issues and pull requests on thelovelab/DESeq2 remain restricted to collaborators (policy notice updated 1 Nov 2026) and Bioconductor release 3.24 (DESeq2 1.54.2) remains affected. On Bioconductor devel (3.25 / DESeq2 1.55.6+, verified on 1.55.19), PR #141 / commit 06310087 (15 Dec 2026) removed automatic Cook's count replacement altogether (behaviour changed, not a root-cause lfcSE <= 0 guard): Docker verification on 1.55.19 confirms zero automatic nowZero rows and prior.scale = 1 with all 60 UP and 60 DOWN DEGs preserved, while R/lfcShrink.R and apeglm:::priorVar() still lack an lfcSE <= 0 filter if zero-SE rows are supplied manually."
+references:
+  - label: "Staged Patch PR bennybuoy/DESeq2#3"
+    url: "https://github.com/bennybuoy/DESeq2/pull/3"
+  - label: "DESeq2 collaborator-only issue & PR policy notice (thelovelab/DESeq2#1)"
+    url: "https://github.com/thelovelab/DESeq2/issues/1"
+  - label: "Related DESeq2 Cook's Replacement Mismatch (EDB-2026-0001)"
+    url: "https://erratadb.org/entry/EDB-2026-0001/"
+  - label: "Related apeglm nbinomCR asymmetric L-BFGS trap (EDB-2026-0019)"
+    url: "https://erratadb.org/entry/EDB-2026-0019/"
+  - label: "DESeq2 Upstream Repository"
+    url: "https://github.com/thelovelab/DESeq2"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-29T03:13:59Z"
+  report_file: "verification.json"
+  execution_mode: "docker_isolated"

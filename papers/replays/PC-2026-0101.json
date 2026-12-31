@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0101",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.64898/2026.07.21.739939",
+  "pmcid": "PMC13419425",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.21431874",
+  "source_data_accession": "Zenodo:21431874",
+  "input_sha256": "e9a7f62e29bbc31564e2d8eafb86c5fb0ab278135565876279a2b591de3cd751",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Walker MN, Tang H, Silvers C, et al. (2026). iPSC-Derived Microglia-like Cells Exhibit Protocol-Dependent Transcriptomic Features and Robust Phagocytosis of Glioma Cells. bioRxiv.",
+    "doi": "10.64898/2026.07.21.739939",
+    "pmcid": "PMC13419425",
+    "data_accession": "Zenodo:21431874",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13419425_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "e9a7f62e29bbc31564e2d8eafb86c5fb0ab278135565876279a2b591de3cd751",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13419425.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42538998",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13419425/replay_PMC13419425.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ cell_type (two binary contrasts: Primary_microglia [n=64] vs Primary_monocyte [n=22], and Primary_microglia [n=64] vs iPSC [n=23])",
+    "primary_contrast": "Mg_vs_Mono_64v22",
+    "n_genes_tested": 50623,
+    "n_replaced": 22944,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 86
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 26455,
+    "n_sig_delta_ge_1": 3089,
+    "n_sig_same_sign": 2974,
+    "n_sig_flips": 477,
+    "n_hidden_degs_gained": 1436,
+    "n_overstated_degs_lost": 537,
+    "max_abs_delta_sig": 12.0221,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.225,
+      "voom_med_err_fixed": 1.092,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1974/3089 (63.9%)",
+          "flip_agree": "424/477 (88.9%)",
+          "spearman_bug_vs_fix": "0.5594 -> 0.6501"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1636/3089 (53.0%)",
+          "flip_agree": "428/477 (89.7%)",
+          "spearman_bug_vs_fix": "0.692 -> 0.743"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "2140/3089 (69.3%)",
+          "flip_agree": "263/477 (55.1%)",
+          "spearman_bug_vs_fix": "0.5473 -> 0.6854"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "3054/3089 (98.9%)",
+          "flip_agree": "446/477 (93.5%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000185860.14",
+        "symbol": "CCDC190",
+        "baseMean": 10.7,
+        "padj": 3.351e-10,
+        "original_lfc": 0.0,
+        "patched_lfc": 12.0221,
+        "delta_lfc": 12.0221,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000254697.1",
+        "symbol": "COPS8P3",
+        "baseMean": 0.7,
+        "padj": 0.005286,
+        "original_lfc": 11.3079,
+        "patched_lfc": 0.0,
+        "delta_lfc": -11.3079,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000244128.9",
+        "symbol": "LINC01322",
+        "baseMean": 7.0,
+        "padj": 6.816e-09,
+        "original_lfc": 0.0,
+        "patched_lfc": 11.295,
+        "delta_lfc": 11.295,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000171016.13",
+        "symbol": "PYGO1",
+        "baseMean": 5.6,
+        "padj": 1.112e-12,
+        "original_lfc": 0.0,
+        "patched_lfc": 11.1065,
+        "delta_lfc": 11.1065,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000165379.14",
+        "symbol": "LRFN5",
+        "baseMean": 5.4,
+        "padj": 6.893e-11,
+        "original_lfc": 0.0,
+        "patched_lfc": 10.9666,
+        "delta_lfc": 10.9666,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000124440.16",
+        "symbol": "HIF3A",
+        "baseMean": 5.3,
+        "padj": 4.422e-10,
+        "original_lfc": 0.0,
+        "patched_lfc": 10.9253,
+        "delta_lfc": 10.9253,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000241935.9",
+        "symbol": "HOGA1",
+        "baseMean": 6.1,
+        "padj": 2.32e-08,
+        "original_lfc": 0.0,
+        "patched_lfc": 10.8799,
+        "delta_lfc": 10.8799,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000289967.1",
+        "symbol": "ENSG00000289967.1",
+        "baseMean": 1.2,
+        "padj": 3.138e-05,
+        "original_lfc": 10.8361,
+        "patched_lfc": 0.0,
+        "delta_lfc": -10.8361,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000156920.11",
+        "symbol": "ADGRG4",
+        "baseMean": 4.8,
+        "padj": 4.201e-10,
+        "original_lfc": 0.0,
+        "patched_lfc": 10.795,
+        "delta_lfc": 10.795,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000201990.1",
+        "symbol": "ENSG00000201990.1",
+        "baseMean": 0.6,
+        "padj": 1.147e-07,
+        "original_lfc": 10.7726,
+        "patched_lfc": 0.0,
+        "delta_lfc": -10.7725,
+        "sign_flip": false
+      }
+    ]
+  }
+}

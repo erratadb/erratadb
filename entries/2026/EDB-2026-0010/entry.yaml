@@ -1,0 +1,108 @@
+id: EDB-2026-0010
+domain: "bioinformatics"
+title: "limma::removeBatchEffect() coerces EList/MAList via as.matrix(), silently discarding precision weights"
+discovered_at: "2026-12-02"
+submitted_at: "2026-12-11T08:45:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Ben Kamholtz (@bennybuoy): diagnosed EList/MAList weight drop, sandbox MRE verification, and patch PR limma-bioc-fixes#2"
+  notes: "Reported upstream on 2 Dec 2026, merged into Bioconductor devel limma 4.1.2 (commit 36d1922) in under 21 hours, and backported to Bioconductor 3.24 release limma 4.0.1 (commit f71c462, 17 Dec 2026)."
+target:
+  package: "limma"
+  ecosystem: "bioconductor"
+  affected_versions: ">=3.56.2, <4.0.1 (regression introduced in limma 3.56.2 / devel 3.57.2; fixed in Bioconductor 3.24 release limma 4.0.1 and devel >=4.1.2; early devel 4.1.0-4.1.1 also affected)"
+  affected_version_ranges:
+    - ">=3.56.2, <4.0.1"
+    - ">=4.1.0, <4.1.2"
+  default_affected_in_latest: false
+  component: "removeBatchEffect()"
+  source_locations:
+    - "R/removeBatchEffect.R :: removeBatchEffect (limma 4.0.0:42; fixed in 4.0.1/4.1.2)"
+  repo_url: "https://git.bioconductor.org/packages/limma"
+defect_kind: "code_defect"
+failure_mode: "data_drop_or_misalignment"
+summary: |
+  In limma 3.56.2 through 4.0.0 (and devel 4.1.0-4.1.1), calling removeBatchEffect(x, batch = ...) on a weighted Bioconductor object (an EList from voom() or voomWithQualityWeights(), weighted MAList, or weighted ExpressionSet) silently discards precision weights and returns unweighted batch-corrected matrices for PCA, heatmaps, or ML features with no warning.
+
+  Introduced in commit 24e6daf2ce11 (limma 3.57.2, backported to 3.56.2), R/removeBatchEffect.R :: removeBatchEffect() calls x <- as.matrix(x) before lmFit(x, cbind(design, X.batch), ...), stripping x$weights before getEAWP(x) can read them and contradicting ?removeBatchEffect. Unweighted matrices, limma <= 3.56.1 (prior to commit 24e6daf2ce11; Docker backtest starts at 3.56.2), and direct lmFit() DE pipelines are immune.
+
+  Fixed upstream in Bioconductor devel limma 4.1.2 (commit 36d1922, deferring as.matrix(x) until subtraction) and backported to Bioconductor 3.24 release limma 4.0.1 (commit f71c462; verified not_reproduced in 4.0.1). Pinned environments on limma 3.56.2-4.0.0 remain exposed.
+severity:
+  level: "high"
+  trigger_conditions: "Passing a weighted EList (from voom() / voomWithQualityWeights()), weighted MAList, or weighted ExpressionSet into removeBatchEffect(x, batch = ...) on limma 3.56.2-4.0.0 (or devel 4.1.0-4.1.1) without explicitly forwarding weights = x$weights."
+  downstream_impact: "Silent shifts in batch-corrected expression values (0.8257 max abs log2 error in the 20x12 sandbox MRE), potentially altering downstream PCA embeddings, clustering, and ML feature matrices when precision weights vary strongly."
+  estimated_prevalence: "default_usage"
+  evidence_level: "synthetic_mre"
+  empirical_impact: >
+    Docker sandbox verification across limma 3.56.2-3.68.5 (3.56.2, 3.58.1, 3.60.6, 3.62.2, 3.64.3, 3.66.0,
+    and 3.68.5) reproduced 0.8257 max abs log2 error against explicit weighted OLS on the self-contained 20x12
+    EList fixture (row 1 sample 2 shifts from 7.8400 to 7.0143), dropping to 0.0 in Bioconductor 3.24 release
+    limma 4.0.1 (commit f71c462).
+  unaffected_regimes:
+    - "Older limma <= 3.56.1, prior to the limma 3.56.2 regression (commit 24e6daf2ce11; Docker backtest coverage begins at Bioc 3.17 / limma 3.56.2)."
+    - "Direct lmFit() calls (lmFit() extracts x$weights via getEAWP(x) and is unaffected)."
+    - "Plain numeric expression matrices with no precision weights."
+    - "Workflows that explicitly pass weights = x$weights (or assayDataElement(x, 'weights') for ExpressionSet) to removeBatchEffect()."
+    - "Bioconductor 3.24 release limma >= 4.0.1 (commit f71c462, verified not_reproduced) and Bioconductor devel limma >= 4.1.2 (commit 36d1922)."
+breakage_scenarios:
+  - scenario: "voomWithQualityWeights EList batch correction ignores low-quality sample down-weighting"
+    workflow: "v <- voomWithQualityWeights(y, design); clean <- removeBatchEffect(v, batch = batch, design = design_bio)"
+    expected_outcome: "Down-weighted outlier or low-quality samples receive minimal leverage when estimating batch offsets, matching weighted OLS."
+    broken_outcome: "as.matrix(v) silently strips v$weights, letting low-quality samples pull batch coefficients across the matrix (0.8257 log2 error in the 20x12 sandbox MRE: row 1 sample 2 shifts from 7.8400 to 7.0143)."
+    real_world_example: "Reproduced in isolated Docker across Bioconductor 3.17-3.23 (limma 3.56.2-3.68.5) and verified resolved in release limma 4.0.1."
+  - scenario: "Weighted two-color MAList or ExpressionSet objects silently drop probe-level quality weights"
+    workflow: "clean_ma <- removeBatchEffect(ma, batch = batch, design = design_bio) on an MAList with ma$weights, or removeBatchEffect(eset, batch = batch, design = design_bio) on an ExpressionSet storing assayDataElement(eset, 'weights')."
+    expected_outcome: "removeBatchEffect() honors embedded object weights via getEAWP(x) as documented in ?removeBatchEffect."
+    broken_outcome: "as.matrix(x) coerces ma or eset to a bare numeric matrix before lmFit(), silently discarding probe-level weights and fitting unweighted batch offsets."
+    real_world_example: "Verified in PATCH-001 regression tests (test-removeBatchEffect-weights.R) for both MAList (including printer$ndups = 2) and getEAWP-compatible weighted containers on limma 3.56.2-4.0.0."
+reproduction:
+  language: "r"
+  runtime_version: "4.4"
+  script_file: "repro.R"
+  env_file: "env.yaml"
+  expected_behavior: "removeBatchEffect(elist, batch=...) honors elist$weights, matching removeBatchEffect(elist$E, batch=..., weights=elist$weights)."
+  actual_behavior: "removeBatchEffect(elist, batch=...) strips elist$weights, producing large log2 discrepancies whenever weights vary across samples."
+workaround:
+  available: true
+  summary: "Upgrade to limma >= 4.0.1 (Bioconductor 3.24 release) or >= 4.1.2 (devel), or forward the matrix and embedded weights explicitly (v$E + weights = v$weights for EList, ma$M + weights = ma$weights for MAList, or Biobase::exprs(eset) + Biobase::assayDataElement(eset, 'weights') for ExpressionSet) on affected versions."
+  snippet: |
+    # Exact weighted workaround for limma 3.56.2-4.0.0:
+    # For EList (voom / voomWithQualityWeights):
+    adj <- limma::removeBatchEffect(
+      v$E,
+      batch = batch,
+      design = design_bio,
+      weights = v$weights
+    )
+    # For MAList, pass ma$M and weights = ma$weights.
+    # For weighted ExpressionSet / eSet, pass Biobase::exprs(eset) and
+    # weights = Biobase::assayDataElement(eset, "weights").
+  suggested_upstream_fix: "Defer as.matrix(x) until after lmFit(x, ...) so lmFit() extracts x$weights via getEAWP(x) as in limma <= 3.56.1 (merged by Gordon Smyth in limma devel 4.1.2 commit 36d1922 and backported to Bioconductor 3.24 release limma 4.0.1 commit f71c462)."
+  caveats: "Forwarding v$E and weights = v$weights is an exact bug-free computation that matches weighted OLS and limma >= 4.0.1 to machine precision (0.0 max abs error in sandbox verification). On pinned Bioconductor 3.17-3.24.0 / limma 3.56.2-4.0.0 environments where callers cannot edit every removeBatchEffect(v, ...) call site, apply PATCH-001 or upgrade to limma >= 4.0.1. For duplicate-spot MAList objects with printer$ndups > 1, forwarding ma$M and weights = ma$weights (or applying PATCH-001) also preserves the full row count instead of collapsing duplicate rows inside lmFit(). As documented in ?removeBatchEffect, batch-subtracted matrices are intended for visualization and unsupervised exploration; for differential expression testing, include batch terms directly in the lmFit() design matrix."
+  verified_by_agent: true
+maintainer_status:
+  status: "patched_in_release"
+  upstream_commit_url: "https://code.bioconductor.org/browse/limma/commit/36d1922"
+  staging_pr_url: "https://github.com/bennybuoy/limma-bioc-fixes/pull/2"
+  upstream_commits:
+    - "36d1922 (Bioconductor limma devel 4.1.2, 2 Dec 2026)"
+    - "f71c462 (Bioconductor 3.24 release limma 4.0.1 backport, 17 Dec 2026)"
+  patched_in_version: "4.0.1"
+  patched_in_devel_version: "4.1.2"
+  last_checked_at: "2026-12-25T13:00:00Z"
+  notes: "Fast maintainer turnaround (<21h) by Gordon Smyth (WEHI) in Bioconductor devel 4.1.2 (commit 36d1922), subsequently backported to Bioconductor 3.24 release limma 4.0.1 (commit f71c462, 17 Dec 2026) and verified not_reproduced on 4.0.1. Older pinned renv/Docker environments running limma 3.56.2-4.0.0 remain affected until upgraded or patched."
+references:
+  - label: "Patch PR bennybuoy/limma-bioc-fixes#2"
+    url: "https://github.com/bennybuoy/limma-bioc-fixes/pull/2"
+  - label: "Bioconductor limma Repository"
+    url: "https://git.bioconductor.org/packages/limma"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-31T06:39:22Z"
+  report_file: "verification.json"
+  execution_mode: "docker_isolated"

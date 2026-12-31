@@ -1,0 +1,175 @@
+{
+  "badge": "verified",
+  "container_image": "erratadb-sandbox-py:local",
+  "container_image_digest": "sha256:3bbe1ddbbd8d904b24e766fc2a758556a9d2f06f03b5b5051a258c8e1651e1a3",
+  "copy_lint_passed": true,
+  "entry_id": "EDE-2026-0010",
+  "evidence_table": {
+    "caption": "Offline verification of 12 complete cells from GSE308624_gastric_cancer_smi.h5ad:/X (S0=52, S1=36.052504, log base e). Single-pass inversion fails (median err 0.448); double-pass Newton-Raphson recovers exact integers matching nCount_RNA.",
+    "headers": [
+      "Cell ID",
+      "nCount_RNA",
+      "Nonzero Genes",
+      "sum(expm1(X))",
+      "1-Pass Int Err",
+      "2-Pass Int Err",
+      "Raw Count Match"
+    ],
+    "rows": [
+      [
+        "c_1_168_1163",
+        51,
+        36,
+        "36.052504",
+        "0.3585",
+        "5.33e-15",
+        "Exact match"
+      ],
+      [
+        "c_1_202_1391",
+        52,
+        41,
+        "36.052504",
+        "0.3780",
+        "1.78e-15",
+        "Exact match"
+      ],
+      [
+        "c_1_179_1618",
+        59,
+        46,
+        "36.052504",
+        "0.1767",
+        "1.42e-14",
+        "Exact match"
+      ],
+      [
+        "c_1_46_1606",
+        68,
+        38,
+        "36.052504",
+        "0.3173",
+        "8.88e-15",
+        "Exact match"
+      ],
+      [
+        "c_1_194_10",
+        79,
+        54,
+        "36.052504",
+        "0.2260",
+        "3.73e-14",
+        "Exact match"
+      ],
+      [
+        "c_1_3_2138",
+        92,
+        66,
+        "36.052504",
+        "0.4802",
+        "7.11e-15",
+        "Exact match"
+      ],
+      [
+        "c_1_127_491",
+        107,
+        46,
+        "36.052504",
+        "0.4986",
+        "5.68e-14",
+        "Exact match"
+      ],
+      [
+        "c_1_2_596",
+        127,
+        101,
+        "36.052504",
+        "0.4851",
+        "7.11e-15",
+        "Exact match"
+      ],
+      [
+        "c_1_72_2510",
+        169,
+        47,
+        "36.052504",
+        "0.4592",
+        "1.14e-13",
+        "Exact match"
+      ],
+      [
+        "c_1_70_168",
+        239,
+        115,
+        "36.052504",
+        "0.4511",
+        "1.07e-13",
+        "Exact match"
+      ],
+      [
+        "c_1_166_232",
+        304,
+        161,
+        "36.052504",
+        "0.4814",
+        "6.04e-14",
+        "Exact match"
+      ],
+      [
+        "c_1_55_1522",
+        339,
+        163,
+        "36.052504",
+        "0.4446",
+        "1.49e-13",
+        "Exact match"
+      ]
+    ]
+  },
+  "executed_at": "2026-12-31T06:38:57Z",
+  "execution_mode": "isolated_docker_no_net",
+  "input_digests": {
+    "entry_json_sha256": "7894f24bb44154ff45b09fce78b8251c46c95aa4016df3669f6690c338abbf14",
+    "slice_json_sha256": "056cb15da962783c220cb28eed18dabf1b6701934fb755a187ef105665fc7767",
+    "sources_manifest_sha256": "34e8addbfa7725a57c9cd77e251e1dd9728e085565220f818946ff3303cee3b1",
+    "verifier_sha256": "414a03f2bb76e68fe2679bf358678b5cdb38d771a7771bb80a6df2981a945386"
+  },
+  "metrics": {
+    "identical_matrix_paths": [
+      "GSE308624_gastric_cancer_smi.h5ad:/X",
+      "GSE308624_gastric_cancer_smi_processed.h5ad:/X",
+      "GSE308624_gastric_cancer_smi_processed.h5ad:/layers/logcounts"
+    ],
+    "log_base": "e",
+    "matrix_path": "GSE308624_gastric_cancer_smi.h5ad:/X",
+    "max_double_pass_int_error": 1.492e-13,
+    "max_expm1_row_sum_error": 1.421e-14,
+    "max_forward_replay_error": 4.441e-16,
+    "max_single_pass_int_error": 0.4986,
+    "median_single_pass_int_error": 0.4479,
+    "raw_counts_matched_cells": 12,
+    "raw_counts_matched_entries": 914,
+    "raw_counts_path": "GSE308624_gastric_cancer_smi_processed.h5ad:/raw/X",
+    "scale_factor_pass1": 52.0,
+    "scale_factor_pass2": 36.052504354642,
+    "total_cells": 200182,
+    "total_genes": 1000,
+    "total_nonzeros": 16000070,
+    "verified_cells": 12,
+    "verified_nonzeros": 914
+  },
+  "network_disabled": true,
+  "profile": "double-log-normalization-v1",
+  "reproduced": true,
+  "runner_identity": "github-actions:52917079816",
+  "schema_version": "1.0",
+  "integrity": {
+    "report_sha256": "8db94042f6dabb147301c570322b120f00a4701773c4224b585bf86be36bfa4e",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "7X93B2FryPinMccbsVYxlxuz70BoUFgU8kufEUy83zTi79At5tIk0Y5qOaNdmadPbojNOV25hjrBbDn18gC8Ag==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "02cd6ee059cf8606f682144315f2e207311d07be9cf8f249247185d4b8bb09dc",
+    "runner_identity": "github-actions:52917079816",
+    "git_commit_sha": "fd671b5960ddaf146321a4cf8b3541ad9b8152ba"
+  }
+}

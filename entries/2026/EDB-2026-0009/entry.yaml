@@ -1,0 +1,123 @@
+id: EDB-2026-0009
+domain: "bioinformatics"
+title: "sva::ComBat() it.sol() omits abs(g.old) in convergence denominator and crashes on 0/0 = NaN"
+discovered_at: "2020-03-30"
+submitted_at: "2026-12-11T08:40:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Original crash reporter on jtleek/sva-devel#42 (2020-03-30)"
+    - "Ben Kamholtz (@bennybuoy): root-cause diagnosis of missing abs(g.old) + exact-zero guard and PR #1"
+  notes: "Earliest public crash report appeared in jtleek/sva-devel#42 (2020-03-30); root-cause diagnosis, staged fix PR bennybuoy/sva-bioc-fixes#1, and jtleek/sva-devel#65 were filed on 2026-12-01."
+target:
+  package: "sva"
+  ecosystem: "bioconductor"
+  affected_versions: "All tested Bioconductor release and devel versions (verified 3.48.0-3.62.1 release and 3.63.1 devel; unfixed, open-ended)"
+  affected_version_ranges:
+    - "*"
+  default_affected_in_latest: true
+  component: "ComBat() / it.sol()"
+  source_locations:
+    - "R/helper.R :: it.sol (sva 3.54.0:98-117)"
+  repo_url: "https://github.com/jtleek/sva-devel"
+defect_kind: "code_defect"
+failure_mode: "crash_or_hang"
+summary: |
+  Under default parametric sva::ComBat(dat, batch) (par.prior = TRUE, mean.only = FALSE; including ChAMP 2.45.0), the EM solver aborts with 'missing value where TRUE/FALSE needed' whenever any feature has exact g.old == 0 and g.new == 0, and silently excludes ~50% of genes (those with negative g.old) from its location convergence check.
+
+  In R/helper.R :: it.sol (sva 3.54.0:L98-117, since commit afa9df7d0b68 on 2014-06-04), change <- max(abs(g.new - g.old)/g.old, abs(d.new - d.old)/d.old) omits abs(g.old) and a zero-denominator guard, turning exact 0/0 into NaN inside while (change > conv). par.prior = FALSE, explicit mean.only = TRUE, and single-sample batches (auto-coerced to mean.only = TRUE) are immune.
+
+  Severity is low because the crash requires exact 0.0 and real-data negative-gamma drift stayed <= 4.87e-5. Sandbox verification reproduced the crash across sva 3.48.0 through release 3.62.1 and devel 3.63.1. Bioconductor git still ships releases while GitHub mirror jtleek/sva-devel has zero commits since 2020; issues #42 and #65 and PR #1 remain unmerged.
+severity:
+  level: "low"
+  trigger_conditions: "Default parametric sva::ComBat(par.prior = TRUE, mean.only = FALSE) on multi-sample batches when any retained feature hits exact g.old == 0 and g.new == 0 (e.g. gamma.hat == 0 with gamma.bar == 0, deterministic crash) or g.old < 0 (silent exclusion from location convergence max)."
+  downstream_impact: "Hard runtime crash ('missing value where TRUE/FALSE needed') on exact zero-mean batch-centered features; minor numerical convergence drift (<= 4.87e-5 on TCGA-BRCA) on negative-gamma rows when variance convergence continues driving the EM loop."
+  estimated_prevalence: "edge_case"
+  evidence_level: "real_cohort_verified"
+  empirical_impact: >
+    Across 24 real TCGA-BRCA VST batches (3,000 genes: 2 Moir batches n = 244, 951; 16 TSS batches n = 21-224; 6
+    small TSS batches n = 3-10), 46.93-52.73% of genes have gamma.hat < 0 and are silently excluded from the
+    location convergence max. Only 3 / 24 batches stopped 1 iteration early (TSS A7 n = 47: 4 vs 5 iterations,
+    max |delta gamma*| = 2.34e-6; TSS OL n = 23: 4 vs 5 iterations, 1.80e-5; TSS LD n = 4: 10 vs 11 iterations,
+    4.87e-5) because variance convergence (d.old) governed EM termination. An honest negative control on per-batch
+    float z-scored TCGA-BRCA (200 x 40, residual batch means ~1e-17 != 0) produced 0 crashes, confirming that exact
+    IEEE-754 0.0 is required for the 0/0 = NaN crash. Symmetric zero-mean batch inputs (10 x 4 in repro.R and
+    20 x 8 in PATCH-001.patch) deterministically reproduce the longstanding jtleek/sva-devel#42 / #14 crash across
+    sva 3.48.0-3.63.1, resolved to 100% finite convergence by it_sol_fix. Audit dossier wild prevalence: 7,717 NCBI
+    PMC and 6,678 Europe PMC hits for sva + ComBat (29 NCBI PMC, 21 EPMC, and 327 GitHub hits also mention
+    mean.only).
+  unaffected_regimes:
+    - "Non-parametric ComBat (par.prior = FALSE), which dispatches to int.eprior() instead of it.sol() (note EDB-2026-0007 for large batches n >= 500)."
+    - "Explicit mean.only = TRUE calls AND datasets containing any single-sample batch (ComBat() automatically coerces mean.only = TRUE when any(table(batch) == 1), bypassing it.sol())."
+    - "Features with zero within-batch variance (var(x) == 0 in any multi-sample batch), which ComBat() detects via zero.rows and excludes prior to standardization and it.sol()."
+    - "For the 0/0 = NaN runtime crash specifically: floating-point expression matrices whose per-batch standardized means retain non-zero rounding residuals (e.g. ~1e-17 on per-batch z-scored TCGA-BRCA, 0 crashes), because exact IEEE-754 0.0 in both g.old and g.new is required."
+breakage_scenarios:
+  - scenario: "Balanced symmetric or exact zero-centered expression matrix crashes ComBat() inside it.sol()"
+    workflow: "Calling default sva::ComBat(dat, batch = batch) on standardized or symmetric multi-sample batch data where at least one feature has exact g.old == 0 and g.new == 0 (for example, gamma.hat == 0 with gamma.bar == 0)."
+    expected_outcome: "it.sol() evaluates relative change with abs(g.old) and an exact-zero denominator fallback, converging cleanly to a finite adjusted matrix."
+    broken_outcome: "0/0 = NaN propagates into change, immediately aborting while (change > conv) with 'Error in while (change > conv) {: missing value where TRUE/FALSE needed' (wrapped in BiocParallel remote error when parallelized)."
+    real_world_example: "Reproduces upstream crash reports jtleek/sva-devel#42 (2020-03-30) and jtleek/sva-devel#14; verified deterministically in the isolated sandbox minimal reproducible example (MRE; 10 x 4 matrix across sva 3.48.0-3.63.1)."
+  - scenario: "Negative batch location shifts (~50% of genes) are silently excluded from location convergence checks"
+    workflow: "Running default parametric sva::ComBat(dat, batch = batch) on real multi-batch transcriptomics or methylation matrices where roughly half of all features have negative batch mean shifts (gamma.hat < 0)."
+    expected_outcome: "Both positive and negative location parameters are checked against the relative convergence tolerance conv = 1e-4 via abs(g.new - g.old) / abs(g.old)."
+    broken_outcome: "Negative g.old produces negative ratios silently ignored by max(), allowing the EM loop to stop early whenever variance terms (d.old) converge before negative location terms."
+    real_world_example: "24-batch TCGA-BRCA VST audit (whetstone.com.au/combat-seq/): 46.93-52.73% of genes excluded from location max(); 3 / 24 batches stopped 1 iteration early (max |delta gamma*| = 4.87e-5 on batch LD n = 4); regression-tested on synthetic negative-gamma inputs in attached PATCH-001.patch."
+reproduction:
+  language: "r"
+  runtime_version: "4.4"
+  script_file: "repro.R"
+  env_file: "env.yaml"
+  expected_behavior: "it.sol() converges cleanly to a finite 10 x 4 matrix when g.old == 0 and g.new == 0 using abs(old) and an exact-zero denominator fallback to absolute change."
+  actual_behavior: "Stock sva::ComBat() aborts inside it.sol() with 'Error in while (change > conv) {: missing value where TRUE/FALSE needed'."
+workaround:
+  available: true
+  summary: "For exact sign-safe, zero-safe parametric empirical Bayes convergence, bind the it_sol_fix() wrapper into a cloned ComBat environment (verified in repro.R) or apply attached PATCH-001.patch. Adding negligible jitter to symmetric inputs or switching to mean.only = TRUE / par.prior = FALSE are only avoidance workarounds that perturb the input or alter the statistical model."
+  snippet: |
+    # Runnable cloned-environment workaround binding exact PATCH-001 it.sol into sva::ComBat:
+    it_sol_fix <- function(sdat, g.hat, d.hat, g.bar, t2, a, b, conv = 1e-4) {
+      n <- rowSums(!is.na(sdat))
+      g.old <- g.hat; d.old <- d.hat; change <- 1; count <- 0
+      while (change > conv) {
+        g.new <- postmean(g.hat, g.bar, n, d.old, t2)
+        sum2 <- rowSums((sdat - g.new %*% t(rep(1, ncol(sdat))))^2, na.rm = TRUE)
+        d.new <- postvar(sum2, n, a, b)
+        g.denom <- abs(g.old); g.denom[!is.na(g.denom) & g.denom == 0] <- 1
+        d.denom <- abs(d.old); d.denom[!is.na(d.denom) & d.denom == 0] <- 1
+        change <- max(abs(g.new - g.old) / g.denom, abs(d.new - d.old) / d.denom)
+        g.old <- g.new; d.old <- d.new; count <- count + 1
+      }
+      adjust <- rbind(g.new, d.new)
+      rownames(adjust) <- c("g.star", "d.star")
+      adjust
+    }
+    env_fix <- new.env(parent = asNamespace("sva"))
+    environment(it_sol_fix) <- env_fix
+    env_fix$it.sol <- it_sol_fix
+    ComBat_fix <- sva::ComBat
+    environment(ComBat_fix) <- env_fix
+    # Usage: cb <- ComBat_fix(dat, batch = batch)
+  suggested_upstream_fix: "Apply abs(old) and exact-zero denominator fallback (den == 0 -> 1, preserving NA/NaN error propagation) in R/helper.R :: it.sol (sva 3.54.0:108; attached PATCH-001.patch / bennybuoy/sva-bioc-fixes PR #1, commit 696047d)."
+  caveats: "ComBat_fix above matches attached PATCH-001.patch (commit 696047d) and repro.R verbatim, computing the exact sign-safe and zero-safe parametric empirical Bayes iterative solution (converging cleanly to an all-finite matrix in verification.json while preserving genuine NA/NaN error propagation rather than swallowing NA via na.rm = TRUE). By contrast, avoidance workarounds carry trade-offs: adding tiny random jitter to symmetric inputs avoids exact 0/0 = NaN crashes but perturbs the input data and leaves the missing abs(g.old) bug on negative gamma.hat rows unfixed; switching to mean.only = TRUE disables batch-variance adjustment; and switching to par.prior = FALSE changes to a non-parametric empirical Bayes estimator that hits EDB-2026-0007 at n >= 500."
+  verified_by_agent: true
+maintainer_status:
+  status: "reported_no_response"
+  upstream_issue_url: "https://github.com/jtleek/sva-devel/issues/65"
+  staging_pr_url: "https://github.com/bennybuoy/sva-bioc-fixes/pull/1"
+  last_checked_at: "2026-12-25T13:00:00Z"
+  notes: "Open on jtleek/sva-devel#65; live in Bioconductor sva release 3.62.1 and devel 3.63.1."
+references:
+  - label: "Upstream Issue jtleek/sva-devel#65"
+    url: "https://github.com/jtleek/sva-devel/issues/65"
+  - label: "Fix PR bennybuoy/sva-bioc-fixes#1"
+    url: "https://github.com/bennybuoy/sva-bioc-fixes/pull/1"
+  - label: "sva / ComBat Audit (Whetstone)"
+    url: "https://whetstone.com.au/combat-seq/"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-27T12:28:31Z"
+  report_file: "verification.json"
+  execution_mode: "docker_isolated"

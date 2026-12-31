@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0201",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1242/dmm.052564",
+  "pmcid": "PMC13225205",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE319656",
+  "source_data_accession": "GSE319656",
+  "input_sha256": "8b539c9416242c4168f7a0573aaca6e3c29b0d3b0bf74e20e030a0ee022564db",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Beerlage A, Zinner CP, Passweg JR, et al. (2026). Nestin/CXCL12 immunohistochemistry and RNA sequencing map the bone marrow microenvironment in aplastic anemia. Disease Models & Mechanisms.",
+    "doi": "10.1242/dmm.052564",
+    "pmcid": "PMC13225205",
+    "data_accession": "GSE319656",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13225205_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "8b539c9416242c4168f7a0573aaca6e3c29b0d3b0bf74e20e030a0ee022564db",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13225205.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "41943582",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13225205/replay_PMC13225205.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group (AA n=16 [3 mAA + 13 (v)sAA] vs Control n=4 after QC2 filtering; Run-adjusted sensitivity ~ Run + group also tested with Run2 AA n=10 >= 7)",
+    "primary_contrast": "group_AA_vs_Control",
+    "n_genes_tested": 16277,
+    "n_replaced": 2637,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 20
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 1201,
+    "n_sig_delta_ge_1": 4,
+    "n_sig_same_sign": 4,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 0,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 4.1436,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 4.205,
+      "voom_med_err_fixed": 1.598,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "3/4 (75.0%)",
+          "spearman_bug_vs_fix": "0.6983 -> 0.7748"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "3/4 (75.0%)",
+          "spearman_bug_vs_fix": "0.8201 -> 0.8705"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "3/4 (75.0%)",
+          "spearman_bug_vs_fix": "0.4346 -> 0.4208"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "4/4 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "TPM3",
+        "symbol": "TPM3",
+        "baseMean": 48.0,
+        "padj": 0.005912,
+        "original_lfc": 8.4737,
+        "patched_lfc": 4.3302,
+        "delta_lfc": -4.1436,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "MB",
+        "symbol": "MB",
+        "baseMean": 38.4,
+        "padj": 0.003963,
+        "original_lfc": 11.1169,
+        "patched_lfc": 7.1238,
+        "delta_lfc": -3.9931,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LOC107987013",
+        "symbol": "LOC107987013",
+        "baseMean": 131.4,
+        "padj": 0.03461,
+        "original_lfc": -3.3147,
+        "patched_lfc": -5.7188,
+        "delta_lfc": -2.4041,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LOC100996413_LOC101060588",
+        "symbol": "LOC100996413_LOC101060588",
+        "baseMean": 106.2,
+        "padj": 0.001081,
+        "original_lfc": 9.939,
+        "patched_lfc": 8.7639,
+        "delta_lfc": -1.1751,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "PLTP",
+        "symbol": "PLTP",
+        "baseMean": 1966.4,
+        "padj": 6.634e-05,
+        "original_lfc": 3.7471,
+        "patched_lfc": 3.0597,
+        "delta_lfc": -0.6874,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "SLN",
+        "symbol": "SLN",
+        "baseMean": 55.2,
+        "padj": 0.04829,
+        "original_lfc": 0.3382,
+        "patched_lfc": 0.3283,
+        "delta_lfc": -0.0099,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "TMEM252",
+        "symbol": "TMEM252",
+        "baseMean": 9.3,
+        "padj": 1.744e-05,
+        "original_lfc": 0.1416,
+        "patched_lfc": 0.135,
+        "delta_lfc": -0.0066,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "AMELY",
+        "symbol": "AMELY",
+        "baseMean": 10.0,
+        "padj": 1.574e-05,
+        "original_lfc": 0.1417,
+        "patched_lfc": 0.1353,
+        "delta_lfc": -0.0064,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENTPD2",
+        "symbol": "ENTPD2",
+        "baseMean": 6.5,
+        "padj": 3.354e-05,
+        "original_lfc": 0.1397,
+        "patched_lfc": 0.1334,
+        "delta_lfc": -0.0063,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "TNNC2",
+        "symbol": "TNNC2",
+        "baseMean": 98.2,
+        "padj": 0.004486,
+        "original_lfc": 0.4881,
+        "patched_lfc": 0.4818,
+        "delta_lfc": -0.0063,
+        "sign_flip": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://erratadb.org/api/v1/schemas/dataset-erratum.schema.json",
+  "title": "ErrataDB Public Dataset & Portal Erratum Entry (EDE)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "domain",
+    "title",
+    "submitted_at",
+    "submitted_by",
+    "target",
+    "defect_class",
+    "profile",
+    "severity",
+    "summary",
+    "finding",
+    "limitation",
+    "recommended_action",
+    "headline_metric",
+    "sources",
+    "slice_sha256",
+    "upstream_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(EDE-[0-9]{4}-[0-9]{4}|EDE-DRAFT-[0-9]+)$",
+      "description": "Canonical dataset erratum ID (EDE-YYYY-NNNN) assigned on promotion after verification, or temporary throwaway draft ID (EDE-DRAFT-<digits>) on pending PRs."
+    },
+    "domain": {
+      "type": "string",
+      "enum": [
+        "bioinformatics",
+        "statistics",
+        "scientific-computing",
+        "machine-learning",
+        "geosciences",
+        "physics",
+        "other"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 15,
+      "maxLength": 220,
+      "pattern": "^[^<>\\u0000-\\u001f\\u2014]+$"
+    },
+    "discovered_at": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Original discovery date (YYYY-MM-DD), distinct from submitted_at and verification.verified_at."
+    },
+    "submitted_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "submitted_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "handle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "orcid": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$" }
+      }
+    },
+    "credit": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Transparent discovery attribution (distinct from who filed the ErrataDB record).",
+      "properties": {
+        "discovered_by": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "type": "string", "minLength": 1, "maxLength": 240 }
+        },
+        "prior_literature": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "type": "string", "minLength": 1, "maxLength": 400 }
+        },
+        "notes": { "type": "string", "maxLength": 1000 }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["portal", "accession", "component"],
+      "properties": {
+        "portal": {
+          "type": "string",
+          "enum": [
+            "GEPIA2",
+            "GEPIA",
+            "UCSC Xena",
+            "GEO",
+            "ArrayExpress",
+            "EBI Expression Atlas",
+            "GTEx",
+            "GDC",
+            "TCGA",
+            "ARCHS4",
+            "Zenodo",
+            "OSF",
+            "Dryad",
+            "Figshare",
+            "PRIDE",
+            "Other"
+          ]
+        },
+        "accession": {
+          "type": "string",
+          "pattern": "^(TCGA-[A-Z0-9-]+|TARGET-[A-Z0-9-]+|GTEX(-[A-Z0-9-]+)*|GSE[0-9]+|GSM[0-9]+|GPL[0-9]+|E-MTAB-[0-9]+|E-GTEX-[0-9]+|PXD[0-9]+|SRP[0-9]+|PRJNA[0-9]+|ZENODO:[0-9]+|DOI:10\\.[0-9]+/[^\\s]+)$",
+          "maxLength": 80
+        },
+        "related_accessions": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "type": "string", "minLength": 2, "maxLength": 80 }
+        },
+        "component": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^[^<>\\u0000-\\u001f]+$"
+        },
+        "species": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "modality": {
+          "type": "string",
+          "enum": [
+            "portal_aggregate",
+            "bulk_rnaseq",
+            "scrnaseq",
+            "spatial_cosmx",
+            "spatial_visium",
+            "microarray",
+            "proteomics",
+            "methylation",
+            "clinical_table",
+            "other"
+          ]
+        }
+      }
+    },
+    "defect_class": {
+      "type": "string",
+      "enum": [
+        "portal_comparator_mapping",
+        "sex_label_mismatch",
+        "channel_label_inversion",
+        "mechanical_file_defect"
+      ]
+    },
+    "profile": {
+      "type": "string",
+      "enum": [
+        "gepia2-laml-comparator-v1",
+        "gepia2-laml-comparator-v2",
+        "gtex-marrow-recount-v1",
+        "portal-cellline-mixing-v1",
+        "sex-label-mismatch-v1",
+        "channel-label-inversion-v1",
+        "excel-date-mangling-v1",
+        "duplicate-sample-columns-v1",
+        "double-log-normalization-v1",
+        "paired-tumour-normal-inversion-v1",
+        "cross-mirror-aliquot-divergence-v1",
+        "unredacted-duplicate-patient-v1",
+        "batch-cross-contamination-v1",
+        "matrix-na-neg-and-redaction-leak-v1",
+        "mirror-cohort-truncation-v1"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["critical", "high", "moderate", "low"],
+      "description": "Severity level: critical, high, moderate, or low."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 30,
+      "maxLength": 1200,
+      "pattern": "^[^<>\\u0000-\\u0009\\u000b-\\u001f\\u2014]+$"
+    },
+    "finding": {
+      "type": "string",
+      "minLength": 30,
+      "maxLength": 1200,
+      "pattern": "^[^<>\\u0000-\\u0009\\u000b-\\u001f\\u2014]+$"
+    },
+    "limitation": {
+      "type": "string",
+      "minLength": 25,
+      "maxLength": 1200,
+      "pattern": "^[^<>\\u0000-\\u0009\\u000b-\\u001f\\u2014]+$"
+    },
+    "recommended_action": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 1000,
+      "pattern": "^[^<>\\u0000-\\u0009\\u000b-\\u001f\\u2014]+$"
+    },
+    "headline_metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "expected", "observed"],
+      "properties": {
+        "label": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "expected": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "observed": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "unit": { "type": "string", "maxLength": 40 }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "url", "retrieved_utc", "sha256"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,139}$"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://",
+            "maxLength": 1024
+          },
+          "retrieved_utc": {
+            "type": "string",
+            "format": "date"
+          },
+          "sha256": {
+            "$ref": "#/$defs/digest"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "slice_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "upstream_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "last_checked_utc"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["active", "unchanged", "still_present", "documented_limitation", "upstream_fixed", "needs_review"]
+        },
+        "last_checked_utc": {
+          "type": "string",
+          "format": "date"
+        },
+        "reporting_status": {
+          "type": "string",
+          "enum": [
+            "unreported",
+            "tracker_locked",
+            "no_public_tracker",
+            "reported_via_email",
+            "reported_publicly",
+            "maintainer_replied"
+          ],
+          "description": "How this defect has been reported upstream, or why it cannot be filed on a public issue tracker."
+        },
+        "reporting_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://"
+        },
+        "reported_at_utc": {
+          "type": "string",
+          "format": "date"
+        },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "right_of_reply": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["date", "author", "role", "summary"],
+            "properties": {
+              "date": { "type": "string", "format": "date" },
+              "author": { "type": "string", "minLength": 1, "maxLength": 120 },
+              "role": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "url": { "type": "string", "format": "uri", "pattern": "^https?://" },
+              "summary": { "type": "string", "minLength": 10, "maxLength": 1000 },
+              "source_channel": {
+                "type": "string",
+                "enum": ["public_forum_or_tracker", "official_contact_email", "right_of_reply"],
+                "description": "Where this response came from: a public forum/tracker/manual (with URL), a direct report via the official maintainer contact email, or a formal Right of Reply submitted for publication."
+              }
+            }
+          }
+        }
+      }
+    },
+    "linked_papers": {
+      "type": "array",
+      "maxItems": 250,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["citation", "url", "note"],
+        "properties": {
+          "pmcid": { "type": "string", "pattern": "^PMC[0-9]+$" },
+          "doi": { "type": "string", "pattern": "^10\\.[0-9]{4,9}/\\S+$" },
+          "citation": { "type": "string", "minLength": 5, "maxLength": 240 },
+          "year": { "type": "integer", "minimum": 1990, "maximum": 2100 },
+          "url": { "type": "string", "format": "uri", "pattern": "^https?://" },
+          "note": { "type": "string", "minLength": 5, "maxLength": 360 }
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "url"],
+        "properties": {
+          "label": { "type": "string", "minLength": 2, "maxLength": 140 },
+          "url": { "type": "string", "format": "uri", "pattern": "^https?://" }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "profile": { "enum": ["gepia2-laml-comparator-v1", "gepia2-laml-comparator-v2", "gtex-marrow-recount-v1", "portal-cellline-mixing-v1"] } }, "required": ["profile"] },
+      "then": { "properties": { "defect_class": { "const": "portal_comparator_mapping" } } }
+    },
+    {
+      "if": { "properties": { "profile": { "const": "sex-label-mismatch-v1" } }, "required": ["profile"] },
+      "then": { "properties": { "defect_class": { "const": "sex_label_mismatch" } } }
+    },
+    {
+      "if": { "properties": { "profile": { "const": "channel-label-inversion-v1" } }, "required": ["profile"] },
+      "then": { "properties": { "defect_class": { "const": "channel_label_inversion" } } }
+    },
+    {
+      "if": {
+        "properties": {
+          "profile": {
+            "enum": [
+              "excel-date-mangling-v1",
+              "duplicate-sample-columns-v1",
+              "double-log-normalization-v1",
+              "paired-tumour-normal-inversion-v1",
+              "cross-mirror-aliquot-divergence-v1",
+              "unredacted-duplicate-patient-v1",
+              "batch-cross-contamination-v1",
+              "matrix-na-neg-and-redaction-leak-v1",
+              "mirror-cohort-truncation-v1"
+            ]
+          }
+        },
+        "required": ["profile"]
+      },
+      "then": { "properties": { "defect_class": { "const": "mechanical_file_defect" } } }
+    }
+  ],
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

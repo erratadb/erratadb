@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0224",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1371/journal.pgen.1010760",
+  "pmcid": "PMC10231792",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC10231792)",
+  "input_sha256": "a22bf8aadf901b8eb112e2d105d0390d6e47e285c66909dca8731d5a7b4497a4",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Yu M, Ye H, De-Paula RB, et al. (2023). Functional screening of lysosomal storage disorder genes identifies modifiers of alpha-synuclein neurotoxicity. PLOS Genetics.",
+    "doi": "10.1371/journal.pgen.1010760",
+    "pmcid": "PMC10231792",
+    "data_accession": "Open-data supplement (PMC10231792)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10231792_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "a22bf8aadf901b8eb112e2d105d0390d6e47e285c66909dca8731d5a7b4497a4",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10231792.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "37200393",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10231792/replay_PMC10231792.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ genotype (8 elav>aSyn [Exp] vs 8 elav-GAL4/+ [Ctrl] Drosophila head TMT 16-plex proteomics aggregated by Ensembl Gene ID)",
+    "primary_contrast": "primary_normalized_tmt_Exp_vs_Ctrl",
+    "n_genes_tested": 6524,
+    "n_replaced": 49,
+    "feature_type": "Protein abundance (TMT proteomics)",
+    "n_samples": 16
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 2179,
+    "n_sig_delta_ge_1": 1,
+    "n_sig_same_sign": 1,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 1.0446,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.273,
+      "voom_med_err_fixed": 0.228,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.3346 -> 0.5645"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "0/1 (0.0%)",
+          "spearman_bug_vs_fix": "0.5893 -> 0.5208"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.2654 -> 0.4348"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "FBgn0031514",
+        "symbol": "FBgn0031514",
+        "baseMean": 1004.2,
+        "padj": 0.002751,
+        "original_lfc": 0.0432,
+        "patched_lfc": 1.0879,
+        "delta_lfc": 1.0446,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "FBgn0038611",
+        "symbol": "FBgn0038611",
+        "baseMean": 353.2,
+        "padj": 0.03518,
+        "original_lfc": -0.3483,
+        "patched_lfc": 0.2523,
+        "delta_lfc": 0.6006,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "FBgn0031171",
+        "symbol": "FBgn0031171",
+        "baseMean": 181.5,
+        "padj": 0.03605,
+        "original_lfc": -0.9359,
+        "patched_lfc": -0.3501,
+        "delta_lfc": 0.5858,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "FBgn0038469",
+        "symbol": "FBgn0038469",
+        "baseMean": 832.4,
+        "padj": 0.04858,
+        "original_lfc": -0.037,
+        "patched_lfc": -0.1057,
+        "delta_lfc": -0.0687,
+        "sign_flip": false
+      }
+    ]
+  }
+}

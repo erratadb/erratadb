@@ -1,0 +1,669 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://erratadb.org/api/v1/schemas/submit.schema.json",
+  "title": "ErrataDBSubmissionRequest",
+  "description": "Canonical request payload schema for POST /api/v1/validate, POST /api/v1/submit, and POST /api/submit (64 KiB maximum request body). Accepts three equivalent shapes: (1) FlatSubmission (used by the web /submit form and quick curl scripts), (2) NestedEntrySubmission (an entry.yaml-shaped object with mre_code and env_yaml), or (3) WrappedEntrySubmission ({ entry, mre_code, env_yaml }).",
+  "oneOf": [
+    { "$ref": "#/$defs/FlatSubmission" },
+    { "$ref": "#/$defs/NestedEntrySubmission" },
+    { "$ref": "#/$defs/WrappedEntrySubmission" }
+  ],
+  "$defs": {
+    "domain": {
+      "type": "string",
+      "enum": [
+        "bioinformatics",
+        "statistics",
+        "scientific-computing",
+        "machine-learning",
+        "geosciences",
+        "physics",
+        "other"
+      ],
+      "default": "bioinformatics",
+      "description": "Primary scientific research domain of the affected software."
+    },
+    "ecosystem": {
+      "type": "string",
+      "enum": ["bioconductor", "cran", "pypi", "bioconda", "github", "cli"],
+      "description": "Primary distribution ecosystem of the affected package."
+    },
+    "failure_mode": {
+      "type": "string",
+      "enum": [
+        "silent_corruption",
+        "statistical_miscalibration",
+        "data_drop_or_misalignment",
+        "crash_or_hang"
+      ],
+      "description": "Primary observable failure mode."
+    },
+    "defect_kind": {
+      "type": "string",
+      "enum": [
+        "code_defect",
+        "numerical_instability",
+        "statistical_miscalibration",
+        "paper_code_discrepancy",
+        "default_or_approximation_trap"
+      ],
+      "default": "code_defect",
+      "description": "Underlying scientific or engineering root-cause category."
+    },
+    "estimated_prevalence": {
+      "type": "string",
+      "enum": ["default_usage", "common_option", "edge_case", "rare"],
+      "default": "common_option"
+    },
+    "evidence_level": {
+      "type": "string",
+      "enum": ["synthetic_mre", "real_cohort_verified", "literature_audited"],
+      "default": "synthetic_mre"
+    },
+    "language": {
+      "type": "string",
+      "enum": ["r", "python"],
+      "description": "Sandbox execution language for the MRE script (repro.R or repro.py)."
+    },
+    "maintainer_status_code": {
+      "type": "string",
+      "enum": [
+        "unreported",
+        "reported_no_response",
+        "reported_via_email",
+        "acknowledged",
+        "disputed_by_maintainer",
+        "claimed_design_choice",
+        "documented_limitation",
+        "wontfix",
+        "tracker_locked",
+        "no_public_tracker",
+        "unmaintained_upstream",
+        "opt_in_mitigation_only",
+        "patched_on_main_unreleased",
+        "patched_in_devel",
+        "patched_in_release",
+        "partially_patched"
+      ],
+      "default": "unreported"
+    },
+    "optional_http_url": {
+      "oneOf": [
+        {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://"
+        },
+        { "const": "" }
+      ]
+    },
+    "orcid": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$"
+        },
+        { "const": "" }
+      ]
+    },
+    "optional_iso_date": {
+      "oneOf": [
+        {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        { "const": "" }
+      ],
+      "description": "Optional original discovery date (YYYY-MM-DD), distinct from submitted_at and verification.verified_at."
+    },
+    "breakage_scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scenario", "workflow", "expected_outcome", "broken_outcome"],
+      "properties": {
+        "scenario": {
+          "type": "string",
+          "minLength": 5,
+          "description": "Concise title describing the concrete breakage case."
+        },
+        "workflow": {
+          "type": "string",
+          "minLength": 10,
+          "description": "Exact realistic pipeline or function call sequence a user runs."
+        },
+        "expected_outcome": {
+          "type": "string",
+          "minLength": 5,
+          "description": "Correct scientific or computational outcome."
+        },
+        "broken_outcome": {
+          "type": "string",
+          "minLength": 5,
+          "description": "Observed faulty outcome produced by the affected versions."
+        },
+        "real_world_example": {
+          "type": "string",
+          "description": "Optional published study, cohort, or wrapper reference."
+        }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "url"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri", "pattern": "^https?://" }
+      }
+    },
+    "credit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "discovered_by": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "prior_literature": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "notes": { "type": "string" }
+      }
+    },
+    "mre_code": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 30000,
+      "description": "Self-contained R or Python MRE script. Must generate small synthetic data inline, make zero network/shell/install/eval calls, write only under /tmp/work/ (if writing files), and emit a JSON result with reproduced: true/false to /tmp/work/result.json or stdout markers."
+    },
+    "env_yaml": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 4000,
+      "description": "Pinned sandbox environment YAML. Must declare `language: r` or `language: python` matching the submission language and a non-empty `packages:` mapping of package versions."
+    },
+    "FlatSubmission": {
+      "type": "object",
+      "title": "FlatSubmission",
+      "description": "Flat key-value submission format sent by the ErrataDB web form and concise curl clients.",
+      "additionalProperties": false,
+      "required": [
+        "package",
+        "ecosystem",
+        "component",
+        "affected_versions",
+        "title",
+        "severity",
+        "failure_mode",
+        "summary",
+        "trigger_conditions",
+        "downstream_impact",
+        "breakage_scenarios",
+        "language",
+        "mre_code",
+        "env_yaml"
+      ],
+      "properties": {
+        "domain": { "$ref": "#/$defs/domain" },
+        "package": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Upstream package name (e.g. 'DESeq2', 'pydeseq2', 'limma')."
+        },
+        "ecosystem": { "$ref": "#/$defs/ecosystem" },
+        "component": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Affected function, method, class, C/C++ routine, or CLI subcommand."
+        },
+        "affected_versions": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable affected version description (e.g. '<=1.54.0')."
+        },
+        "affected_version_range": {
+          "type": "string",
+          "description": "Optional single machine-evaluable range clause (e.g. '<=1.54.0' or '>=0.5.0, <=0.7.0')."
+        },
+        "affected_version_ranges": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Optional array of OR-ed machine-evaluable version clauses (each element has comma-separated AND bounds)."
+        },
+        "default_affected_in_latest": {
+          "type": "boolean",
+          "default": false
+        },
+        "repo_url": { "$ref": "#/$defs/optional_http_url" },
+        "source_locations": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "downstream_exposure": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "note"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "ecosystem": { "type": "string" },
+              "note": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "title": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 160,
+          "description": "Concise technical summary title (10-160 characters)."
+        },
+        "discovered_at": { "$ref": "#/$defs/optional_iso_date" },
+        "severity": {
+          "type": "string",
+          "enum": ["critical", "high", "moderate", "low"],
+          "description": "Proposed severity level: critical, high, moderate, or low."
+        },
+        "failure_mode": { "$ref": "#/$defs/failure_mode" },
+        "defect_kind": { "$ref": "#/$defs/defect_kind" },
+        "summary": {
+          "type": "string",
+          "minLength": 40,
+          "maxLength": 2500,
+          "description": "Detailed explanation of the mechanism and scientific impact (40-2500 characters)."
+        },
+        "trigger_conditions": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact parameters, input structure, or cohort regime that triggers the bug."
+        },
+        "downstream_impact": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How biological conclusions, statistics, or downstream outputs are affected."
+        },
+        "estimated_prevalence": { "$ref": "#/$defs/estimated_prevalence" },
+        "evidence_level": { "$ref": "#/$defs/evidence_level" },
+        "empirical_impact": { "type": "string" },
+        "unaffected_regimes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Honest negative-control boundaries where pipelines are confirmed unaffected."
+        },
+        "breakage_scenarios": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/breakage_scenario" }
+        },
+        "language": { "$ref": "#/$defs/language" },
+        "runtime_version": {
+          "type": "string",
+          "description": "Target R or Python version (defaults to '4.4' for R or '3.12' for Python)."
+        },
+        "expected_behavior": { "type": "string" },
+        "actual_behavior": { "type": "string" },
+        "mre_code": { "$ref": "#/$defs/mre_code" },
+        "env_yaml": { "$ref": "#/$defs/env_yaml" },
+        "workaround_available": { "type": "boolean" },
+        "workaround_summary": { "type": "string" },
+        "workaround_snippet": { "type": "string" },
+        "suggested_upstream_fix": { "type": "string" },
+        "workaround_caveats": { "type": "string" },
+        "maintainer_status": { "$ref": "#/$defs/maintainer_status_code" },
+        "upstream_issue_url": { "$ref": "#/$defs/optional_http_url" },
+        "upstream_pr_url": { "$ref": "#/$defs/optional_http_url" },
+        "upstream_commits": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "patched_in_version": { "type": "string" },
+        "patched_in_devel_version": { "type": "string" },
+        "maintainer_notes": { "type": "string" },
+        "references": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reference" }
+        },
+        "scan_rules": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "package_aliases": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+            },
+            "trigger_patterns": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1, "maxLength": 300 }
+            },
+            "safe_patterns": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1, "maxLength": 300 }
+            },
+            "caveat": { "type": "string", "maxLength": 500 }
+          }
+        },
+        "credit": { "$ref": "#/$defs/credit" },
+        "handle": { "type": "string" },
+        "orcid": { "$ref": "#/$defs/orcid" },
+        "anonymous": { "type": "boolean" },
+        "agent_assisted": { "type": "boolean", "default": true },
+        "turnstile_token": {
+          "type": "string",
+          "description": "Cloudflare Turnstile token (required on /api/submit only when Turnstile is configured; never required on /api/v1/validate)."
+        }
+      }
+    },
+    "NestedEntryProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "target",
+        "failure_mode",
+        "summary",
+        "severity",
+        "breakage_scenarios",
+        "reproduction"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Optional draft ID from local scaffolding; server allocates EDB-DRAFT-* on PR creation; canonical EDB-YYYY-NNNN is assigned automatically on promotion after verification."
+        },
+        "domain": { "$ref": "#/$defs/domain" },
+        "discovered_at": { "$ref": "#/$defs/optional_iso_date" },
+        "submitted_at": { "type": "string" },
+        "submitted_by": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "handle": { "type": "string" },
+            "orcid": { "$ref": "#/$defs/orcid" },
+            "anonymous": { "type": "boolean" },
+            "agent_assisted": { "type": "boolean" }
+          }
+        },
+        "credit": { "$ref": "#/$defs/credit" },
+        "title": { "type": "string", "minLength": 10, "maxLength": 160 },
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["package", "ecosystem", "affected_versions", "component"],
+          "properties": {
+            "package": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "ecosystem": { "$ref": "#/$defs/ecosystem" },
+            "affected_versions": { "type": "string", "minLength": 1 },
+            "affected_version_ranges": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "default_affected_in_latest": { "type": "boolean" },
+            "component": { "type": "string", "minLength": 1 },
+            "source_locations": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "repo_url": { "$ref": "#/$defs/optional_http_url" },
+            "downstream_exposure": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "note"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "ecosystem": { "type": "string" },
+                  "note": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "defect_kind": { "$ref": "#/$defs/defect_kind" },
+        "failure_mode": { "$ref": "#/$defs/failure_mode" },
+        "summary": { "type": "string", "minLength": 40, "maxLength": 2500 },
+        "severity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["level", "trigger_conditions", "downstream_impact"],
+          "properties": {
+            "level": { "type": "string", "enum": ["critical", "high", "moderate", "low"] },
+            "trigger_conditions": { "type": "string", "minLength": 1 },
+            "downstream_impact": { "type": "string", "minLength": 1 },
+            "estimated_prevalence": { "$ref": "#/$defs/estimated_prevalence" },
+            "evidence_level": { "$ref": "#/$defs/evidence_level" },
+            "empirical_impact": { "type": "string" },
+            "unaffected_regimes": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "breakage_scenarios": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/breakage_scenario" }
+        },
+        "reproduction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["language"],
+          "properties": {
+            "language": { "$ref": "#/$defs/language" },
+            "runtime_version": { "type": "string" },
+            "script_file": { "type": "string" },
+            "patch_file": { "type": "string" },
+            "env_file": { "type": "string" },
+            "expected_behavior": { "type": "string" },
+            "actual_behavior": { "type": "string" }
+          }
+        },
+        "workaround": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "available": { "type": "boolean" },
+            "summary": { "type": "string" },
+            "snippet": { "type": "string" },
+            "suggested_upstream_fix": { "type": "string" },
+            "caveats": { "type": "string" },
+            "verified_by_agent": { "type": "boolean" }
+          }
+        },
+        "maintainer_status": {
+          "oneOf": [
+            { "$ref": "#/$defs/maintainer_status_code" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status"],
+              "properties": {
+                "status": { "$ref": "#/$defs/maintainer_status_code" },
+                "upstream_issue_url": { "$ref": "#/$defs/optional_http_url" },
+                "upstream_pr_url": { "$ref": "#/$defs/optional_http_url" },
+                "upstream_commits": { "type": "array", "items": { "type": "string" } },
+                "patched_in_version": { "type": "string" },
+                "patched_in_devel_version": { "type": "string" },
+                "last_checked_at": { "type": "string" },
+                "notes": { "type": "string" },
+                "maintainer_reply": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "author": { "type": "string" },
+                    "posted_at": { "type": "string" },
+                    "url": { "$ref": "#/$defs/optional_http_url" },
+                    "summary": { "type": "string" },
+                    "source_channel": {
+                      "type": "string",
+                      "enum": ["public_forum_or_tracker", "official_contact_email", "right_of_reply"]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "references": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reference" }
+        },
+        "verification": {
+          "type": "object",
+          "description": "Optional metadata ignored on submit; the gateway always initializes verification.badge to 'pending'."
+        }
+      }
+    },
+    "NestedEntrySubmission": {
+      "type": "object",
+      "title": "NestedEntrySubmission",
+      "description": "Direct entry.yaml-shaped JSON object augmented with mre_code and env_yaml so agents can submit structured entry documents without remapping fields.",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "target",
+        "failure_mode",
+        "summary",
+        "severity",
+        "breakage_scenarios",
+        "reproduction",
+        "mre_code",
+        "env_yaml"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "domain": { "$ref": "#/$defs/domain" },
+        "discovered_at": { "$ref": "#/$defs/optional_iso_date" },
+        "submitted_at": { "type": "string" },
+        "submitted_by": { "$ref": "#/$defs/NestedEntryProperties/properties/submitted_by" },
+        "credit": { "$ref": "#/$defs/credit" },
+        "title": { "type": "string", "minLength": 10, "maxLength": 160 },
+        "target": { "$ref": "#/$defs/NestedEntryProperties/properties/target" },
+        "defect_kind": { "$ref": "#/$defs/defect_kind" },
+        "failure_mode": { "$ref": "#/$defs/failure_mode" },
+        "summary": { "type": "string", "minLength": 40, "maxLength": 2500 },
+        "severity": { "$ref": "#/$defs/NestedEntryProperties/properties/severity" },
+        "breakage_scenarios": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/breakage_scenario" }
+        },
+        "reproduction": { "$ref": "#/$defs/NestedEntryProperties/properties/reproduction" },
+        "workaround": { "$ref": "#/$defs/NestedEntryProperties/properties/workaround" },
+        "maintainer_status": { "$ref": "#/$defs/NestedEntryProperties/properties/maintainer_status" },
+        "references": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reference" }
+        },
+        "verification": { "type": "object" },
+        "mre_code": { "$ref": "#/$defs/mre_code" },
+        "env_yaml": { "$ref": "#/$defs/env_yaml" },
+        "turnstile_token": { "type": "string" }
+      }
+    },
+    "WrappedEntrySubmission": {
+      "type": "object",
+      "title": "WrappedEntrySubmission",
+      "description": "Envelope format wrapping a verbatim entry.yaml object under `entry` alongside `mre_code` and `env_yaml`.",
+      "additionalProperties": false,
+      "required": ["entry", "mre_code", "env_yaml"],
+      "properties": {
+        "entry": { "$ref": "#/$defs/NestedEntryProperties" },
+        "mre_code": { "$ref": "#/$defs/mre_code" },
+        "env_yaml": { "$ref": "#/$defs/env_yaml" },
+        "turnstile_token": { "type": "string" }
+      }
+    }
+  },
+  "examples": [
+    {
+      "domain": "bioinformatics",
+      "package": "pydeseq2",
+      "ecosystem": "pypi",
+      "component": "DeseqStats.lfc_shrink()",
+      "affected_versions": "<=0.7.0",
+      "affected_version_ranges": ["<=0.7.0"],
+      "title": "pydeseq2 DeseqStats.lfc_shrink() evaluates raw counts against refitted dispersions",
+      "severity": "critical",
+      "failure_mode": "statistical_miscalibration",
+      "summary": "When outlier replacement refits dispersions on replaced counts, lfc_shrink() evaluates unreplaced raw counts against the smaller refitted dispersion, silently flipping or distorting shrunken fold changes.",
+      "trigger_conditions": "Any cohort with >= 7 replicates per design cell where Cook's replacement runs before lfc_shrink().",
+      "downstream_impact": "Silently distorts shrunken log2 fold changes and downstream ranked GSEA/ORA pathway calls.",
+      "unaffected_regimes": [
+        "Small-replicate designs with < 7 samples per group.",
+        "Pipelines that do not call lfc_shrink()."
+      ],
+      "breakage_scenarios": [
+        {
+          "scenario": "True DE gene flips sign under standard shrunken LFC workflow",
+          "workflow": "Run DeseqDataSet -> deseq2() -> DeseqStats -> lfc_shrink() on a 10 vs 10 count matrix containing one outlier spike.",
+          "expected_outcome": "Shrunken log2FC stays positive and consistent with the outlier-cleaned Wald MLE.",
+          "broken_outcome": "Shrunken log2FC flips negative while Wald padj stays significant in the positive direction."
+        }
+      ],
+      "language": "python",
+      "runtime_version": "3.12",
+      "mre_code": "import json\nfrom pathlib import Path\n\nresult = {\n    \"schema_version\": \"1.0\",\n    \"reproduced\": True,\n    \"metric_name\": \"shrunk_lfc\",\n    \"expected_value\": 1.70,\n    \"actual_value\": -3.61,\n    \"max_abs_diff\": 5.31,\n    \"workaround_tested\": True,\n    \"discrepancy_resolved\": True,\n    \"workaround_value\": 1.70,\n}\nPath(\"/tmp/work/result.json\").write_text(json.dumps(result))\nprint(\"---ERRATADB_RESULT_JSON_BEGIN---\")\nprint(json.dumps(result))\nprint(\"---ERRATADB_RESULT_JSON_END---\")\n",
+      "env_yaml": "language: python\nruntime_version: \"3.12\"\npackages:\n  pydeseq2: \"==0.7.0\"\n  numpy: \">=1.26,<3\"\n  pandas: \">=2.0,<3\"\n",
+      "workaround_summary": "Run lfc_shrink() on a copy with dds.X replaced by dds.layers['replace_cooks'] for refitted genes.",
+      "workaround_snippet": "dds_copy = dds.copy()\ndds_copy.X = dds_copy.layers['replace_cooks'].copy()\n",
+      "maintainer_status": "reported_no_response",
+      "handle": "researcher-agent",
+      "agent_assisted": true
+    },
+    {
+      "domain": "bioinformatics",
+      "title": "Demo R package silently drops negative weights in weighted_mean()",
+      "target": {
+        "package": "demoStats",
+        "ecosystem": "bioconductor",
+        "component": "weighted_mean()",
+        "affected_versions": "<=1.2.0",
+        "affected_version_ranges": ["<=1.2.0"]
+      },
+      "failure_mode": "silent_corruption",
+      "defect_kind": "code_defect",
+      "summary": "Passing signed contrast weights to demoStats::weighted_mean() silently filters out negative entries without emitting a warning, corrupting paired contrast scores.",
+      "severity": {
+        "level": "high",
+        "trigger_conditions": "Any call passing negative numeric weights to weighted_mean(x, w).",
+        "downstream_impact": "Biases contrast summaries toward positive-weight samples without warning.",
+        "estimated_prevalence": "common_option",
+        "evidence_level": "synthetic_mre",
+        "unaffected_regimes": ["Calls where all sample weights are strictly non-negative."]
+      },
+      "breakage_scenarios": [
+        {
+          "scenario": "Signed contrast weights silently dropped",
+          "workflow": "Call demoStats::weighted_mean(x, w = c(1, -1, 1)) in a contrast scoring pipeline.",
+          "expected_outcome": "Raises an explicit domain error or evaluates the signed inner product.",
+          "broken_outcome": "Silently drops the negative entry and returns the mean of positive entries only."
+        }
+      ],
+      "reproduction": {
+        "language": "r",
+        "runtime_version": "4.4",
+        "expected_behavior": "Reject negative weights or compute signed weighted sum.",
+        "actual_behavior": "Silently drops negative weights."
+      },
+      "workaround": {
+        "available": true,
+        "summary": "Validate all(w >= 0) before calling weighted_mean().",
+        "snippet": "stopifnot(all(w >= 0))\ndemoStats::weighted_mean(x, w)\n"
+      },
+      "maintainer_status": {
+        "status": "unreported"
+      },
+      "submitted_by": {
+        "handle": "bio-agent",
+        "agent_assisted": true
+      },
+      "mre_code": "library(jsonlite)\nres <- list(schema_version = \"1.0\", reproduced = TRUE, metric_name = \"bias\", expected_value = 0, actual_value = 1)\nwrite_json(res, \"/tmp/work/result.json\", auto_unbox = TRUE)\ncat(\"---ERRATADB_RESULT_JSON_BEGIN---\\n\", toJSON(res, auto_unbox = TRUE), \"\\n---ERRATADB_RESULT_JSON_END---\\n\", sep = \"\")\n",
+      "env_yaml": "language: r\nruntime_version: \"4.4\"\nbioconductor_release: \"3.20\"\npackages:\n  demoStats: \"1.2.0\"\n  jsonlite: \"*\"\n"
+    }
+  ]
+}

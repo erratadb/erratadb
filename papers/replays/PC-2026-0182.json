@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0182",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.celrep.2026.117808",
+  "pmcid": "PMC13560880",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA-KIRC",
+  "input_sha256": "34849a9ea7224aaab2abb531991110acfa25cfb56abf7ced9eef1e651115826b",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Meli K, Ricker CA, Camp SY, et al. (2026). Distinct endogenous retroviruses are expressed in mutational subtypes of clear cell renal cell carcinoma and are linked to improved clinical outcomes. Cell Reports.",
+    "doi": "10.1016/j.celrep.2026.117808",
+    "pmcid": "PMC13560880",
+    "data_accession": "TCGA-KIRC",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13560880_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "34849a9ea7224aaab2abb531991110acfa25cfb56abf7ced9eef1e651115826b",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13560880.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42574222",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13560880/replay_PMC13560880.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ sex + age_bin (>=65 vs <65) + purity_decile (<0.2, 0.2-0.3, ..., >=0.9) + stage_bin (T1/T2 vs T3/T4) + mut (LOF mut vs WT)",
+    "primary_contrast": "BAP1 (LOF mut n=24 vs WT n=362, ~ sex + age_bin + purity_decile + stage_bin + mut)",
+    "n_genes_tested": 22337,
+    "n_replaced": 220,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 386
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 2495,
+    "n_sig_delta_ge_1": 8,
+    "n_sig_same_sign": 7,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 7,
+    "n_overstated_degs_lost": 1,
+    "max_abs_delta_sig": 2.877,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 0.831,
+      "voom_med_err_fixed": 0.912,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "3/8 (37.5%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.718 -> 0.7834"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "4/8 (50.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.7373 -> 0.8018"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "4/8 (50.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.5921 -> 0.6257"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "8/8 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000143954.13",
+        "symbol": "REG3G",
+        "baseMean": 86.8,
+        "padj": 0.0001844,
+        "original_lfc": 0.0943,
+        "patched_lfc": 2.9713,
+        "delta_lfc": 2.877,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000181617.6",
+        "symbol": "FDCSP",
+        "baseMean": 182.7,
+        "padj": 0.004769,
+        "original_lfc": 0.0586,
+        "patched_lfc": 2.7127,
+        "delta_lfc": 2.6541,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000287530.1",
+        "symbol": "ENSG00000287530.1",
+        "baseMean": 24.2,
+        "padj": 1.139e-17,
+        "original_lfc": 3.0213,
+        "patched_lfc": 4.9969,
+        "delta_lfc": 1.9756,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000069206.15",
+        "symbol": "ADAM7",
+        "baseMean": 29.6,
+        "padj": 0.008639,
+        "original_lfc": -0.0276,
+        "patched_lfc": 1.8426,
+        "delta_lfc": 1.8701,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000117322.18",
+        "symbol": "CR2",
+        "baseMean": 45.0,
+        "padj": 0.002653,
+        "original_lfc": 0.1236,
+        "patched_lfc": 1.6712,
+        "delta_lfc": 1.5475,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000136574.18",
+        "symbol": "GATA4",
+        "baseMean": 11.9,
+        "padj": 0.0006209,
+        "original_lfc": 1.1446,
+        "patched_lfc": 2.4212,
+        "delta_lfc": 1.2766,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000154764.6",
+        "symbol": "WNT7A",
+        "baseMean": 11.8,
+        "padj": 0.008648,
+        "original_lfc": 0.0978,
+        "patched_lfc": 1.3118,
+        "delta_lfc": 1.2139,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000211653.2",
+        "symbol": "IGLV1-40",
+        "baseMean": 1926.6,
+        "padj": 0.007171,
+        "original_lfc": 0.0301,
+        "patched_lfc": 1.1531,
+        "delta_lfc": 1.123,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000196593.9",
+        "symbol": "ANKRD20A19P",
+        "baseMean": 18.6,
+        "padj": 7.864e-15,
+        "original_lfc": 4.1453,
+        "patched_lfc": 4.9878,
+        "delta_lfc": 0.8425,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000255980.1",
+        "symbol": "LINC02953",
+        "baseMean": 4.1,
+        "padj": 0.005375,
+        "original_lfc": -1.973,
+        "patched_lfc": -1.3007,
+        "delta_lfc": 0.6722,
+        "sign_flip": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0128",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3390/cancers12102769",
+  "pmcid": "PMC7650662",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA-LAML",
+  "input_sha256": "794790f80c8df94d5a8caceff46a639bbbeff8d40ffcc2244e60ddb8251c34cb",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Davis L, Mills KI, Orchard KH, et al. (2020). Identification of Genes Whose Expression Overlaps Age Boundaries and Correlates with Risk Groups in Paediatric and Adult Acute Myeloid Leukaemia. Cancers.",
+    "doi": "10.3390/cancers12102769",
+    "pmcid": "PMC7650662",
+    "data_accession": "TCGA-LAML",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC7650662_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "794790f80c8df94d5a8caceff46a639bbbeff8d40ffcc2244e60ddb8251c34cb",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC7650662.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "32992503",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC7650662/replay_PMC7650662.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "normal",
+    "design_formula": "~ risk_group pairwise (Poor vs Good 32v17; Intermediate vs Good 76v17 [paper 75v17]); FAB M3, BCR-ABL1, age<=18 and mismatched cyto/molecular risk excluded; genes with total count >=10",
+    "primary_contrast": "Poor_vs_Good (TCGA-LAML Poor n=32 vs Good n=17; ~ risk_group, lfcShrink type='normal' [DESeq2 1.22 default], paper alpha 0.01)",
+    "n_genes_tested": 38701,
+    "n_replaced": 2250,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 49
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 6527,
+    "n_sig_delta_ge_1": 206,
+    "n_sig_same_sign": 182,
+    "n_sig_flips": 28,
+    "n_hidden_degs_gained": 67,
+    "n_overstated_degs_lost": 7,
+    "max_abs_delta_sig": 4.3318,
+    "claim_audit_tier": "TIER_3_SUPPRESSED_CENTRAL_BIOLOGY",
+    "comparators": {
+      "voom_med_err_buggy": 1.662,
+      "voom_med_err_fixed": 0.533,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "179/206 (86.9%)",
+          "flip_agree": "27/28 (96.4%)",
+          "spearman_bug_vs_fix": "0.7398 -> 0.8722"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "172/206 (83.5%)",
+          "flip_agree": "27/28 (96.4%)",
+          "spearman_bug_vs_fix": "0.7886 -> 0.9005"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "178/206 (86.4%)",
+          "flip_agree": "27/28 (96.4%)",
+          "spearman_bug_vs_fix": "0.5218 -> 0.683"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "204/206 (99.0%)",
+          "flip_agree": "27/28 (96.4%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000069011.16",
+        "symbol": "PITX1",
+        "baseMean": 7.0,
+        "padj": 0.03406,
+        "original_lfc": 5.7145,
+        "patched_lfc": 1.3827,
+        "delta_lfc": -4.3318,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000183092.16",
+        "symbol": "BEGAIN",
+        "baseMean": 51.7,
+        "padj": 4.84e-05,
+        "original_lfc": -2.3726,
+        "patched_lfc": 1.5798,
+        "delta_lfc": 3.9523,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000171724.3",
+        "symbol": "VAT1L",
+        "baseMean": 13.4,
+        "padj": 4.213e-05,
+        "original_lfc": 6.1611,
+        "patched_lfc": 2.8326,
+        "delta_lfc": -3.3285,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000140538.16",
+        "symbol": "NTRK3",
+        "baseMean": 8.5,
+        "padj": 0.01009,
+        "original_lfc": 4.485,
+        "patched_lfc": 1.3701,
+        "delta_lfc": -3.1149,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000142511.4",
+        "symbol": "GPR32",
+        "baseMean": 8.1,
+        "padj": 0.008087,
+        "original_lfc": -1.0706,
+        "patched_lfc": 1.8968,
+        "delta_lfc": 2.9674,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000074047.22",
+        "symbol": "GLI2",
+        "baseMean": 8.3,
+        "padj": 0.0005326,
+        "original_lfc": 4.9643,
+        "patched_lfc": 2.016,
+        "delta_lfc": -2.9484,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000118231.5",
+        "symbol": "CRYGD",
+        "baseMean": 16.3,
+        "padj": 5.224e-05,
+        "original_lfc": -0.117,
+        "patched_lfc": 2.7935,
+        "delta_lfc": 2.9105,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000275896.6",
+        "symbol": "PRSS2",
+        "baseMean": 131.3,
+        "padj": 2.187e-09,
+        "original_lfc": 6.5636,
+        "patched_lfc": 3.668,
+        "delta_lfc": -2.8955,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000112541.17",
+        "symbol": "PDE10A",
+        "baseMean": 6.0,
+        "padj": 0.03624,
+        "original_lfc": 4.2302,
+        "patched_lfc": 1.3376,
+        "delta_lfc": -2.8926,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000117122.14",
+        "symbol": "MFAP2",
+        "baseMean": 38.6,
+        "padj": 1.877e-09,
+        "original_lfc": 0.5139,
+        "patched_lfc": 3.3812,
+        "delta_lfc": 2.8673,
+        "sign_flip": false
+      }
+    ]
+  }
+}

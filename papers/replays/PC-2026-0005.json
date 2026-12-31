@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0005",
+  "entry_id": "EDB-2026-0006",
+  "doi": "10.1016/j.celrep.2025.115767",
+  "pmcid": "PMC12204788",
+  "source_repo_url": "https://github.com/bjp86/Patty_et_al_2024",
+  "source_data_accession": "GSE256314",
+  "input_sha256": "f3bb9f7ffadd65bf99655be396edb080fa91b20f1b26b80705ac712d038242ea",
+  "batchcorrected_rnaseq_sha256": "a5b5eb405b7028ec600ed004691039b4c55e6d5353d98c18b2a41cc0351738e6",
+  "batchcorrected_ttseq_sha256": "af243d01cb61f9262a22e6bfdb948f7103cc6e137eafc4cfafd723ded1c3431c",
+  "replay_script_reference": "https://whetstone.com.au/combat-seq/sva_combat_silent_bugs_audit_zenodo.zip",
+  "study": {
+    "citation": "Patty BJ, Dhungana R, Hainer SJ (2025). Widespread impact of nucleosome remodelers on transcription at cis-regulatory elements. Cell Reports 44(6):115767.",
+    "doi": "10.1016/j.celrep.2025.115767",
+    "pmcid": "PMC12204788",
+    "pmid": "40450687",
+    "geo_accession": "GSE256314",
+    "source_repository": "https://github.com/bjp86/Patty_et_al_2024",
+    "source_files_sha256": {
+      "RNAseq_raw_counts.txt": "f3bb9f7ffadd65bf99655be396edb080fa91b20f1b26b80705ac712d038242ea",
+      "RNAseq_raw_counts_batchcorrected.txt": "a5b5eb405b7028ec600ed004691039b4c55e6d5353d98c18b2a41cc0351738e6",
+      "TTseq_raw_counts_batchcorrected.txt.zip": "af243d01cb61f9262a22e6bfdb948f7103cc6e137eafc4cfafd723ded1c3431c"
+    },
+    "audit_hub_url": "https://whetstone.com.au/combat-seq/"
+  },
+  "design_and_units": {
+    "provenance_tier": "EXACT_PUBLISHED_REPLAY",
+    "n_rnaseq_samples": 75,
+    "author_script": "Patty_et_al_2024_DEseq_analysis.Rmd"
+  },
+  "paired_results": {
+    "rnaseq_cells_over_intmax": 5,
+    "rnaseq_genes_over_intmax": 4,
+    "rnaseq_max_adj": 420379358260,
+    "rnaseq_sub_intmax_blowups": 29,
+    "rnaseq_sub_intmax_blowup_cells": 54,
+    "rnaseq_surviving_distorted": 10,
+    "ttseq_cells_over_intmax": 10,
+    "ttseq_features_over_intmax": 6,
+    "ttseq_max_adj": 1373529875124,
+    "ttseq_surviving_distorted": 3,
+    "ino80_distorted_significant_degs": 20,
+    "ino80_raw_nonsig_fraction": "20/20 (raw padj 0.285-0.991; 0 distorted significant DEGs in Ep400, Chd8, and Chd2)",
+    "top_overflow_examples": [
+      {
+        "assay": "TTseq",
+        "feature": "DHS__84879..DHS__84881",
+        "sample": "Zranb3KD_Rep1",
+        "raw": 8,
+        "adj": 1373529875124
+      },
+      {
+        "assay": "RNAseq",
+        "gene": "Gm11950",
+        "sample": "Ep400KD_Rep2",
+        "raw": 7,
+        "adj": 420379358260
+      },
+      {
+        "assay": "RNAseq",
+        "gene": "Gm11950",
+        "sample": "Ep400KD_Rep1",
+        "raw": 2,
+        "adj": 260823763431
+      }
+    ]
+  }
+}

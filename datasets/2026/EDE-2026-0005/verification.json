@@ -1,0 +1,108 @@
+{
+  "badge": "verified",
+  "container_image": "erratadb-sandbox-py:local",
+  "container_image_digest": "sha256:3bbe1ddbbd8d904b24e766fc2a758556a9d2f06f03b5b5051a258c8e1651e1a3",
+  "copy_lint_passed": true,
+  "entry_id": "EDE-2026-0005",
+  "evidence_table": {
+    "caption": "Pinned per-column SHA-256 digests and identical probe vectors across 8 sampled features (declared matrix: 78,932 features x 74 samples).",
+    "headers": [
+      "Identical Sample Columns",
+      "Multiplicity",
+      "Pinned Column SHA-256",
+      "Slice Probe Check"
+    ],
+    "rows": [
+      [
+        "ARPE19_RESSEC_72h_Rep1_TRR_Batch1 == ARPE19_RESSEC_72h_Rep2_WGB_Batch1 == ARPE19_RESSEC_72h_Rep3_WGB_Batch1",
+        3,
+        "373ccc73ee5954cc...",
+        "8 probes identical (L1 = 0)"
+      ],
+      [
+        "ARPE19_RES_72h_OX_Rep1_TRR_Batch1 == ARPE19_RES_72h_OX_Rep2_WGB_Batch1 == ARPE19_RES_72h_OX_Rep3_WGB_Batch1",
+        3,
+        "9836c4985915dc64...",
+        "8 probes identical (L1 = 0)"
+      ],
+      [
+        "ARPE19_RES_72h_Rep1_TRR_Batch1 == ARPE19_RES_72h_Rep2_WGB_Batch1 == ARPE19_RES_72h_Rep3_WGB_Batch1",
+        3,
+        "15fc79abb3a5a7f3...",
+        "8 probes identical (L1 = 0)"
+      ],
+      [
+        "ARPE19_SEC_72h_OX_Rep1_TRR_Batch1 == ARPE19_SEC_72h_OX_Rep2_WGB_Batch1 == ARPE19_SEC_72h_OX_Rep3_WGB_Batch1",
+        3,
+        "e04de6bf58433e34...",
+        "8 probes identical (L1 = 0)"
+      ],
+      [
+        "ARPE19_SEC_72h_Rep1_TRR_Batch1 == ARPE19_SEC_72h_Rep2_WGB_Batch1 == ARPE19_SEC_72h_Rep3_WGB_Batch1",
+        3,
+        "3d5ffaa8998fe3c0...",
+        "8 probes identical (L1 = 0)"
+      ],
+      [
+        "ARPE19_CTRL_24h_Rep1_TRR_Batch1 == ARPE19_CTRL_24h_Rep2_WGB_Batch1",
+        2,
+        "75aad89569f838f4...",
+        "8 probes identical (L1 = 0)"
+      ],
+      [
+        "ARPE19_CTRL_72h_Rep1_TRR_Batch1 == ARPE19_CTRL_72h_Rep2_WGB_Batch1",
+        2,
+        "120fd2ae7a22e03d...",
+        "8 probes identical (L1 = 0)"
+      ],
+      [
+        "ARPE19_CTRL_8h_OX_Rep1_TRR_Batch1 == ARPE19_CTRL_8h_OX_Rep2_WGB_Batch1",
+        2,
+        "d6d14396c2e801b7...",
+        "8 probes identical (L1 = 0)"
+      ],
+      [
+        "ARPE19_RES_24h_OX_Rep1_TRR_Batch1 == ARPE19_RES_24h_OX_Rep2_WGB_Batch1",
+        2,
+        "943e95cd3486728b...",
+        "8 probes identical (L1 = 0)"
+      ],
+      [
+        "ARPE19_SEC_24h_OX_Rep1_TRR_Batch1 == ARPE19_SEC_24h_OX_Rep2_WGB_Batch1",
+        2,
+        "8be67631c8d6ed76...",
+        "8 probes identical (L1 = 0)"
+      ]
+    ]
+  },
+  "executed_at": "2026-12-31T06:38:49Z",
+  "execution_mode": "isolated_docker_no_net",
+  "input_digests": {
+    "entry_json_sha256": "16862e9dbf65c85c9dd4e85f8b1622766bae202d025fde16dd8e160fd366cb44",
+    "slice_json_sha256": "2417debb462bd2d3748427ce80abf59eaba8431bd6b435e26b3a27518acb7eba",
+    "sources_manifest_sha256": "a4ae19dd7bd39627b990a094de5449a8c926219d9daf5e5cd05773147a903711",
+    "verifier_sha256": "414a03f2bb76e68fe2679bf358678b5cdb38d771a7771bb80a6df2981a945386"
+  },
+  "metrics": {
+    "affected_sample_columns": 25,
+    "duplicate_group_count": 10,
+    "redundant_extra_columns": 15,
+    "total_features": 78932,
+    "total_samples": 74,
+    "verified_probe_feature_count": 8
+  },
+  "network_disabled": true,
+  "profile": "duplicate-sample-columns-v1",
+  "reproduced": true,
+  "runner_identity": "github-actions:52917079816",
+  "schema_version": "1.0",
+  "integrity": {
+    "report_sha256": "7a1b53d680c655ecf3a6a33a806bc979a9c4050bc30998151a42f0c5efa09ba5",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "kVScro0TgapKHl1p3GhnH4Jrg386MP8/O3hYkSWtzFddQmSMdMoDrLOG0nTtUE/U9d2jNprD+Fvv2JVQXs9DBA==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "189a373fd06a7f99d04b4d2e38fe7ece6be57b90916986653b5b59f91df2de8a",
+    "runner_identity": "github-actions:52917079816",
+    "git_commit_sha": "fd671b5960ddaf146321a4cf8b3541ad9b8152ba"
+  }
+}

@@ -1,0 +1,169 @@
+id: EDB-2026-0011
+domain: "bioinformatics"
+title: "limma::fitFDistUnequalDF1(robust = TRUE) drops custom span in pass 2 and reuses stale pass-1 RightP"
+discovered_at: "2026-12-02"
+submitted_at: "2026-12-11T08:50:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Ben Kamholtz (@bennybuoy): diagnosed dropped custom span and stale pass-1 FStat/RightP in fitFDistUnequalDF1() (limma-bioc-fixes#1)"
+  notes: "Privately emailed to Gordon Smyth (WEHI) on 2 Dec 2026, merged into Bioconductor devel limma 4.1.1 (commit 147368d) in under 21 hours including the pass-2 outlier-update refinement, and backported to Bioconductor 3.24 release limma 4.0.1 (commit f71c462, 17 Dec 2026)."
+target:
+  package: "limma"
+  ecosystem: "bioconductor"
+  affected_versions: ">=3.61.8, <4.0.1 (Bioc 3.20-3.24.0 releases 3.62.0-4.0.0 and early devel 4.1.0 for stale pass-1 RightP; Bioc 3.22-3.24.0 releases >=3.66.0 / devel >=3.65.2 for dropped custom span; fixed in release 4.0.1 and devel >=4.1.1)"
+  affected_version_ranges:
+    - ">=3.61.8, <4.0.1"
+    - ">=4.1.0, <4.1.1"
+  default_affected_in_latest: false
+  component: "fitFDistUnequalDF1(robust = TRUE)"
+  source_locations:
+    - "R/fitFDistUnequalDF1.R :: fitFDistUnequalDF1 (limma 4.0.0:123-130; fixed in 4.0.1/4.1.1)"
+  repo_url: "https://git.bioconductor.org/packages/limma"
+  downstream_exposure:
+    - name: "edgeR::glmQLFit(..., robust = TRUE, legacy = FALSE)"
+      ecosystem: "bioconductor"
+      note: "edgeR >= 4.4 quasi-likelihood robust dispersion squeezing delegates directly to limma::fitFDistUnequalDF1()."
+defect_kind: "code_defect"
+failure_mode: "statistical_miscalibration"
+summary: |
+  In limma 3.62.0 through 4.0.0 (introduced in devel 3.61.8, commit 06b40bb3f4b3; also devel 4.1.0), robust empirical Bayes variance squeezing with unequal residual degrees of freedom silently drops custom loess span values in pass 2 (from 3.65.2 / Bioc 3.22 release 3.66.0) and computes outlier prior df (df2.shrunk) from stale pass-1 tail probabilities.
+
+  In R/fitFDistUnequalDF1.R :: fitFDistUnequalDF1() (called by squeezeVar() inside robust eBayes(), treat(), and edgeR::glmQLFit(..., legacy = FALSE)), pass-2 Recall(..., robust = FALSE, prior.weights = FDR) omits span = span and reuses pass-1 FStat/RightP for ProbNotOutlier and df2.shrunk. Default robust = FALSE, equal-df1 fits, legacy = TRUE, and limma < 3.61.8 are immune.
+
+  Both issues (the omitted span = span coding bug and the pass-1 RightP parity update against fitFDistRobustly()) were resolved upstream in Bioconductor devel limma 4.1.1 (commit 147368d) and backported to Bioconductor 3.24 release limma 4.0.1 (commit f71c462; verified not_reproduced in 4.0.1).
+severity:
+  level: "high"
+  trigger_conditions: "eBayes(..., robust = TRUE), treat(..., robust = TRUE), squeezeVar(..., robust = TRUE), or edgeR::glmQLFit(..., robust = TRUE, legacy = FALSE) on datasets with unequal df1 (missing values, observation weights, or edgeR >= 4.4 fractional df1) on limma 3.62.0-4.0.0 (or devel 4.1.0), especially with high baseline prior df2 or a custom covariate trend span."
+  downstream_impact: "Shifted outlier df2.shrunk values (over-shrinking hypervariable outlier genes) and moderated t-test FDR crossings in homogeneous/high-df2 proteomics and custom-span trend fits."
+  estimated_prevalence: "common_option"
+  evidence_level: "real_cohort_verified"
+  empirical_impact: >
+    In MoTrPAC multi-tissue exercise phosphoproteomics (30,304 sites), produced 3 FDR < 0.05 threshold crossings
+    (16 at FDR < 0.10). Across a 7-point real-missingness simulation grid (10 seeds), median max df2.shrunk
+    inflation rose from 1.20x (df2 = 5) and 2.27x (df2 = 7) to 29.0x-56.1x (df2 = 30-40). Honest negative
+    control: 0 FDR flips across 4 heterogeneous TCGA bulk RNA-seq cohorts (where baseline df2 ~ 3.3-4.0).
+    In isolated sandbox verification (limma 3.62.2, 3.66.0, 3.68.5), max abs df2.shrunk error reached 16.8452
+    untrended (outlier #1: 2.5525 vs 0.5053; 22 vs 170 genes shrunk) and 1.541 covariate-trended, dropping to
+    0.0 in release 4.0.1. Although only 2 PMC papers name the internal helper directly (PMC11754124,
+    PMC12684397; 138 GitHub hits), standard robust = TRUE callers route through it automatically.
+  unaffected_regimes:
+    - "Default robust = FALSE calls in eBayes(), treat(), squeezeVar(), and edgeR::glmQLFit()."
+    - "Calls with legacy = TRUE (dispatched to fitFDistRobustly())."
+    - "Equal-df1 fits (dispatched to fitFDistRobustly(), which already updates pass-2 probabilities)."
+    - "Datasets where pass 1 finds zero two-sided BH FDR <= 0.3 outliers (returns before Recall())."
+    - "Heterogeneous bulk RNA-seq cohorts with low baseline prior df2 (~3-4) and default span (0 flips across 4 tested TCGA cohorts)."
+    - "Older limma < 3.61.8 (fitFDistUnequalDF1() did not exist before Bioc 3.20 / 3.62.0; verified api_incompatible in 3.58.1-3.60.6)."
+    - "Bioconductor 3.24 release limma >= 4.0.1 (commit f71c462, verified not_reproduced) and Bioconductor devel limma >= 4.1.1 (commit 147368d)."
+breakage_scenarios:
+  - scenario: "High-df2 proteomics or weighted fits retain stale pass-1 tail probabilities under robust = TRUE"
+    workflow: "fit <- eBayes(lmFit(expr_with_na, design), robust = TRUE) or edgeR::glmQLFit(y, design, robust = TRUE) calling fitFDistUnequalDF1(..., robust = TRUE) on a dataset with unequal df1 and high baseline df2."
+    expected_outcome: "Pass 2 recomputes FStat = x / s20 and RightP using updated robust pass-2 scale and df2 before deriving ProbNotOutlier and df2.shrunk, isolating hypervariable outliers cleanly."
+    broken_outcome: "Pass 2 reuses stale pass-1 FStat and RightP computed against outlier-inflated pass-1 variance estimates, leaving outlier df2.shrunk inflated (sandbox MRE: outlier #1 stays at 2.5525 instead of 0.5053; only 22 vs 170 genes shrunk; max error 16.8452)."
+    real_world_example: "MoTrPAC 30,304-site phosphoproteomics (3 FDR < 0.05 crossings; 16 at FDR < 0.10); 7-point missingness simulation grid reached 29.0x-56.1x median max df2.shrunk inflation at df2 = 30-40 (vs 0 flips across 4 TCGA cohorts at df2 ~ 3.3-4.0)."
+  - scenario: "Covariate-trended robust fit silently reverts custom span to default loess span in pass 2"
+    workflow: "fitFDistUnequalDF1(s2, df1 = df1, covariate = Amean, span = 0.2, robust = TRUE) (or eBayes(..., trend = TRUE, span = 0.2, robust = TRUE)) on Bioconductor 3.22-3.24.0 (limma 3.66.0-4.0.0)."
+    expected_outcome: "Both pass 1 and pass 2 fit the loess variance-vs-covariate trend using the requested span = 0.2."
+    broken_outcome: "Pass-2 Recall() omits span = span, silently reverting to chooseLowessSpan(n, small.n = 500) so out$scale, out$df2, and downstream shrunk variances reflect the wrong smoothing bandwidth."
+    real_world_example: "Verified in backtest_bisect on limma 3.66.0 and 3.68.5 and in PATCH-001 regression test (test-fitFDistUnequalDF1-robust.R) comparing pass-2 out$scale and out$df2 against an explicit span = 0.2 weighted refit; fixed in limma 4.0.1 / 4.1.1."
+reproduction:
+  language: "r"
+  runtime_version: "4.4"
+  script_file: "repro.R"
+  env_file: "env.yaml"
+  expected_behavior: "Pass-2 robust refit recomputes FStat and RightP against updated pass-2 scale and df2 on both un-trended and covariate-trended unequal-df1 fixtures (zero error against independent pass-2 exact reference)."
+  actual_behavior: "Stock limma::fitFDistUnequalDF1(robust = TRUE) on Bioconductor 3.20 limma 3.62.2 reuses stale pass-1 FStat and RightP, leaving large outlier df2.shrunk errors in both un-trended and covariate-trended fits. On limma >= 3.65.2 (Bioc 3.22 release >= 3.66.0) through 4.0.0 (and early devel 4.1.0, which expose the span formal), pass-2 Recall() additionally drops custom span."
+workaround:
+  available: true
+  summary: "Upgrade to limma >= 4.0.1 (Bioconductor 3.24 release) or >= 4.1.1 (devel), apply PATCH-001 on pinned 3.62.0-4.0.0 installs, or run the complete two-pass robust = FALSE wrapper fitFDistUnequalDF1_fix() shown here so both custom span and pass-2 FStat/RightP/df2.shrunk are computed accurately."
+  caveats: "fitFDistUnequalDF1_fix() is an exact bug-free computation matching limma >= 4.0.1 / PATCH-001 to 0.0 error on both untrended and covariate-trended fits. Pinned Bioconductor 3.20 sandbox verification (limma 3.62.2) verifies the stale pass-1 FStat/RightP discrepancy, while backtests on limma 3.66.0 and 3.68.5 additionally verify dropped custom span (introduced in limma 3.65.2 / Bioc 3.22 release 3.66.0). Post-hoc recomputation from fitFDistUnequalDF1(..., robust = TRUE) alone cannot repair dropped custom span because out$scale and out$df2 were already fitted with the default span; use the two-pass robust = FALSE helper shown here when calling fitFDistUnequalDF1() directly. Because eBayes(), treat(), squeezeVar(), and edgeR::glmQLFit() call limma::fitFDistUnequalDF1() internally, upgrading to limma >= 4.0.1 or applying PATCH-001 is required to fix those higher-level wrappers end-to-end (or pass legacy = TRUE as a distinct avoidance workaround that routes to Winsorized fitFDistRobustly(), noting that fitFDistRobustly() uses a different estimator rather than exact unequal-df1 moment/profile-ML squeezing)."
+  snippet: |
+    # Complete two-pass robust = FALSE wrapper matching PATCH-001 / limma >= 4.0.1:
+    fitFDistUnequalDF1_fix <- function(x, df1, covariate = NULL, span = NULL,
+                                       robust = FALSE, prior.weights = NULL) {
+      has_span <- "span" %in% names(formals(limma::fitFDistUnequalDF1))
+      call_step <- function(pw) {
+        if (has_span) {
+          limma::fitFDistUnequalDF1(x = x, df1 = df1, covariate = covariate,
+                                    span = span, robust = FALSE, prior.weights = pw)
+        } else {
+          limma::fitFDistUnequalDF1(x = x, df1 = df1, covariate = covariate,
+                                    robust = FALSE, prior.weights = pw)
+        }
+      }
+      out1 <- call_step(prior.weights)
+      if (!robust || is.na(out1$df2)) return(out1)
+      n_all <- length(x)
+      df1_vec <- rep_len(df1, n_all)
+      s20_1 <- rep_len(out1$scale, n_all)
+      ok <- is.finite(x) & is.finite(df1_vec) & (df1_vec > 1e-15) & is.finite(s20_1) & (s20_1 > 0)
+      if (!any(ok)) return(list(scale = out1$scale, df2 = out1$df2))
+      FStat <- x[ok] / s20_1[ok]
+      RightP <- pf(FStat, df1 = df1_vec[ok], df2 = out1$df2, lower.tail = FALSE)
+      LeftP <- 1 - RightP
+      if (min(LeftP) < 0.001) {
+        ii <- (LeftP < 0.001)
+        LeftP[ii] <- pf(FStat[ii], df1 = df1_vec[ok][ii], df2 = out1$df2, lower.tail = TRUE)
+      }
+      FDR_ok <- p.adjust(2 * pmin(LeftP, RightP), method = "BH")
+      FDR_ok[FDR_ok > 0.3] <- 1
+      if (identical(min(FDR_ok), 1)) return(list(scale = out1$scale, df2 = out1$df2))
+      FDR <- rep(1, n_all)
+      FDR[ok] <- FDR_ok
+      if (!is.null(prior.weights)) FDR <- FDR * rep_len(prior.weights, n_all)
+      outpw <- call_step(FDR)
+      s20 <- outpw$scale; df2 <- outpw$df2
+      if (is.na(df2)) return(outpw)
+      s20_2 <- rep_len(s20, n_all)
+      ok2 <- is.finite(x) & is.finite(df1_vec) & (df1_vec > 1e-15) & is.finite(s20_2) & (s20_2 > 0)
+      if (!any(ok2)) return(outpw)
+      n_ok <- sum(ok2)
+      FStat <- x[ok2] / s20_2[ok2]
+      RightP <- pf(FStat, df1 = df1_vec[ok2], df2 = df2, lower.tail = FALSE)
+      UniformP <- (n_ok - rank(FStat) + 0.5) / n_ok
+      ProbNotOutlier <- pmin(RightP / UniformP, 1)
+      if (identical(min(ProbNotOutlier), 1)) return(outpw)
+      i_min <- which.min(RightP); minRightP <- RightP[i_min]
+      if (identical(minRightP, 0)) {
+        df2.outlier <- 0; df2.shrunk_ok <- ProbNotOutlier * df2
+      } else {
+        df2.outlier <- log(0.5) / log(minRightP) * df2
+        NewLogRightP <- pf(FStat[i_min], df1 = df1_vec[ok2][i_min], df2 = df2.outlier,
+                           lower.tail = FALSE, log.p = TRUE)
+        df2.outlier <- log(0.5) / NewLogRightP * df2.outlier
+        df2.shrunk_ok <- ProbNotOutlier * df2 + (1 - ProbNotOutlier) * df2.outlier
+      }
+      o <- order(RightP); df2.ordered <- df2.shrunk_ok[o]
+      m <- cumsum(df2.ordered) / seq_len(n_ok); imin <- which.min(m)
+      df2.ordered[1:imin] <- m[imin]; df2.shrunk_ok[o] <- cummax(df2.ordered)
+      df2.shrunk <- rep(df2, n_all)
+      df2.shrunk[ok2] <- df2.shrunk_ok
+      list(scale = s20, df2 = df2, df2.outlier = df2.outlier, df2.shrunk = df2.shrunk)
+    }
+  suggested_upstream_fix: "Forward span = span into pass-2 Recall() and recompute FStat/RightP on pass-2 scale and df2 (merged by Gordon Smyth in limma devel 4.1.1 commit 147368d and backported to Bioconductor 3.24 release limma 4.0.1 commit f71c462)."
+  verified_by_agent: true
+maintainer_status:
+  status: "patched_in_release"
+  upstream_commit_url: "https://code.bioconductor.org/browse/limma/commit/147368d"
+  staging_pr_url: "https://github.com/bennybuoy/limma-bioc-fixes/pull/1"
+  upstream_commits:
+    - "147368d (Bioconductor limma devel 4.1.1, 2 Dec 2026)"
+    - "f71c462 (Bioconductor 3.24 release limma 4.0.1 backport, 17 Dec 2026)"
+  patched_in_version: "4.0.1"
+  patched_in_devel_version: "4.1.1"
+  last_checked_at: "2026-12-25T13:00:00Z"
+  notes: "Gordon Smyth fixed the dropped custom span bug and adopted the pass-2 outlier-update suggestion in Bioconductor devel limma 4.1.1 (<21h turnaround; noted pass-2 recomputation as a robustness/runtime choice rather than a bug), then backported both changes to Bioconductor 3.24 release limma 4.0.1 (commit f71c462, 17 Dec 2026; verified not_reproduced by upstream_watch on 19 Dec 2026)."
+references:
+  - label: "Patch PR bennybuoy/limma-bioc-fixes#1"
+    url: "https://github.com/bennybuoy/limma-bioc-fixes/pull/1"
+  - label: "Bioconductor limma Repository"
+    url: "https://git.bioconductor.org/packages/limma"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-27T12:15:12Z"
+  report_file: "verification.json"
+  execution_mode: "docker_isolated"

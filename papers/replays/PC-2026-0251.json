@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0251",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.7554/eLife.82617",
+  "pmcid": "PMC10229128",
+  "source_repo_url": "https://github.com/coke6162/B2_SINE_enhancers",
+  "source_data_accession": "GSE202572, GSE202573, GSE202574",
+  "input_sha256": "4848eae7a091cff5d4db3a670d710b49aff84fda55e65595f17dfb5eeb94fc9b",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Horton I, Kelly CJ, Dziulko A, et al. (2023). Mouse B2 SINE elements function as IFN-inducible enhancers. eLife.",
+    "doi": "10.7554/eLife.82617",
+    "pmcid": "PMC10229128",
+    "data_accession": "GSE202572, GSE202573, GSE202574",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10229128_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "4848eae7a091cff5d4db3a670d710b49aff84fda55e65595f17dfb5eeb94fc9b",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10229128.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "37158599",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10229128/replay_PMC10229128.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "UNAFFECTED_WORKFLOW_CONTROL",
+    "design_formula": "~ treatment (rowSums > 1)",
+    "primary_contrast": "treatment_IFNG_4h_vs_UT",
+    "n_genes_tested": 20679,
+    "n_replaced": 23,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 30
+  },
+  "replay_finding": {
+    "published_status": "safe",
+    "mechanism": "Methods cite DESeq2 shrinkage, but direct comparison against published tables confirmed unshrunk DESeq2::results() MLEs were exported."
+  }
+}

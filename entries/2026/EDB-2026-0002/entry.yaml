@@ -1,0 +1,145 @@
+id: EDB-2026-0002
+domain: "bioinformatics"
+title: "PyDESeq2 DeseqStats.lfc_shrink() uses raw unreplaced counts and collapses adaptive prior when SE == 0"
+discovered_at: "2026-11-28"
+submitted_at: "2026-12-11T08:05:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Ben Kamholtz (@bennybuoy): diagnosed both Cook's raw-count mismatch in Python and genome-wide SE == 0 _fit_prior_var() collapse (PR #554)"
+    - "Jaret Arnold (@musharna): original R DESeq2#136 report"
+  notes: "Initial fix submitted in PR #554; maintainers implemented fixes separately in PRs #565 and #567 on GitHub main. PyPI v0.7.0 remains unpatched."
+target:
+  package: "pydeseq2"
+  ecosystem: "pypi"
+  affected_versions: "All PyPI releases through latest v0.7.0 (sandbox-reproduced 0.5.2, 0.5.3, and 0.7.0; 0.5.4 and 0.6.0 were API-incompatible with the 0.7.0 reproducer script rather than patched; fixes #565 and #567 merged on GitHub main only, unreleased)"
+  affected_version_ranges:
+    - ">=0.4.0"
+  default_affected_in_latest: true
+  component: "DeseqStats.lfc_shrink()"
+  source_locations:
+    - "src/pydeseq2/ds.py :: DeseqStats.lfc_shrink (v0.7.0:378-471; raw counts at L427; pydeseq2/ds.py in <=0.5.4)"
+    - "src/pydeseq2/ds.py :: DeseqStats._fit_prior_var (v0.7.0:573-604; missing SE > 0 filter at L591)"
+  repo_url: "https://github.com/scverse/PyDESeq2"
+  downstream_exposure:
+    - name: "scverse/pertpy"
+      ecosystem: "pypi"
+      note: "Hardcodes refit_cooks=True in src/pertpy/tools/_differential_gene_expression/_pydeseq2.py (commit 67af473b:L53) and exposes opt-in lfc_shrink (L217, L231-232) calling unguarded stat_res.lfc_shrink(coeff=lfc_shrink)."
+    - name: "caravagnalab/DeConveil"
+      ecosystem: "pypi"
+      note: "Forked PyDESeq2 ds.py (deconveil/ds.py) and inherited the Cook's replacement shrinkage mismatch."
+    - name: "AI-scientist SKILL.md packs (341 files, >116k combined stars)"
+      ecosystem: "github"
+      note: "Audited bioinformatics agent skill templates call bare ds.lfc_shrink() with refit_cooks=True."
+defect_kind: "statistical_miscalibration"
+failure_mode: "statistical_miscalibration"
+summary: |
+  Under default settings (DeseqDataSet(refit_cooks=True) + DeseqStats.lfc_shrink()), PyDESeq2 through PyPI v0.7.0 silently distorts shrunken LFCs on cohorts with >= 7 replicates per design-matrix row, and can crush LFCs toward zero transcriptome-wide if Cook's outlier replacement leaves even one sparse gene all-zero.
+
+  Two bugs in src/pydeseq2/ds.py interact silently: DeseqStats.lfc_shrink() (v0.7.0:L427) passes raw self.dds.X against outlier-replaced dispersions, and DeseqStats._fit_prior_var() (v0.7.0:L591) fails to exclude SE == 0 rows from new_all_zeroes_genes, giving weight 5e11 at a = 1e-6 and collapsing prior SD to 0.001. Runs without lfc_shrink(), with refit_cooks=False, or with n < 7 are immune.
+
+  Sandbox verification reproduced the defect on PyPI 0.5.2, 0.5.3, and latest 0.7.0 (0.5.4 and 0.6.0 were API-incompatible with the 0.7.0 script, not patched). Upstream confirmed both bugs and merged fixes on GitHub main via PR #567 (commit 77ee3c71) and PR #565 (commit 09966e12), which remain unreleased on PyPI.
+severity:
+  level: "critical"
+  trigger_conditions: "Default DeseqDataSet(refit_cooks=True) + DeseqStats.lfc_shrink() on any cohort with >= 7 identical design-matrix rows in at least one group; transcriptome-wide adaptive prior collapse additionally triggers whenever >= 1 replaced gene becomes all-zero (new_all_zeroes_genes > 0)."
+  downstream_impact: "Transcriptome-wide over-shrinkage of unrelated true DEGs toward zero (prior SD = 0.001) plus direct magnitude distortion and opposite-sign flips on refitted outlier genes with zero console warnings or errors."
+  estimated_prevalence: "default_usage"
+  evidence_level: "literature_audited"
+  empirical_impact: >
+    Across 4 TCGA cohorts (2,561 samples from 2,316 distinct patients: PAAD 182/178, LUAD 574/516, KIRC 605/533,
+    BRCA 1,200/1,089; 137,670 gene-cohort tests, all with 0 new_all_zeroes_genes), the direct Cook's raw-count vs
+    replaced-dispersion mismatch affected 18,542 (13.47%) refitted gene-cohort pairs, shifting 3,135 pairs by
+    |delta LFC| > 1.0 (1,032 by > 2.0) and causing 419 significant (padj < 0.05) sign flips (0 PAAD, 58 LUAD, 121
+    KIRC, 240 BRCA; max |delta LFC| = 9.6349 in LUAD). Across 25 live raw-count published cohort replays (10 primary
+    n >= 7 cohorts: 2,199 refitted gene-cohort pairs, 76 real non-zero sign flips, 13 significant at padj < 0.05),
+    strict paired stock-vs-patched recovery on non-refitted genes (|unshrunk LFC| > 0.5, |stock| < 0.001,
+    |patched| >= 0.05, |patched - stock| >= 0.05 log2 across 7 complete gene-level ledgers out of 141,673 eligible
+    gene-cohort pairs) confirmed 11,609 paired prior-collapse recoveries (GSE269898: 7,985 of 8,913 descriptive;
+    GSE304261: 3,624 of 5,552 descriptive; 0 across the other 5 complete ledgers, 0 across all 6 n < 7 negative
+    controls, and 0 across all 17 new_all_zeroes == 0 replays). In the isolated PyPI v0.7.0 sandbox minimal
+    reproducible example (MRE), stock lfc_shrink() collapsed prior variance from 0.082196 to 1e-6, crushed median
+    clean +1.0 DEG shrunk LFC from +0.889471 to 7e-6, and flipped refitted +2.0 gene G175 from +1.696991 to
+    -3.612758 (max_abs_diff = 5.309749). GitHub code search returns 1,448 external matches combining pydeseq2,
+    lfc_shrink, and refit_cooks (1 PMC/EPMC full-text hit for pydeseq2 + lfc_shrink: PMC11864980).
+  unaffected_regimes:
+    - "Small-replicate cohorts with < 7 replicates per unique design-matrix row (6/6 live-replayed n < 7 published controls had 0 refits, 0 strict prior-collapse recoveries, and max |delta LFC| = 0.0)."
+    - "Multi-factor or continuous-covariate designs where no >= 7 samples share identical design-matrix rows (e.g. GSE304261 under its multi-factor ~timepoint+region model with 3/cell, GSE311548 ~sex+group with 3-5/cell, and GSE140731 under its continuous-covariate ~age_z+sex+group model with unique floating-point age_z all had 0 refits; by contrast, simpler single-factor designs on the same accessions pooling >= 7 samples per cell, such as GSE304261 12 vs 12 vs 12 and GSE140731 22 vs 26 below, do trigger Cook's refit)."
+    - "Workflows that stop at DeseqStats.summary() without calling lfc_shrink(), or that disable Cook's replacement via DeseqDataSet(..., refit_cooks=False)."
+    - "Cohorts with zero new_all_zeroes_genes are immune to the genome-wide SE == 0 prior collapse (17/17 published replays with 0 new_all_zeroes had 0 strict prior-collapse recoveries and max non-refitted |delta LFC| = 0.0), although refitted outlier genes still suffer direct raw-count shrinkage mismatch."
+breakage_scenarios:
+  - scenario: "Single newly-zeroed sparse gene collapses shrunken LFCs across the entire genome"
+    workflow: "Standard PyDESeq2 0.7.0 pipeline (DeseqDataSet(refit_cooks=True), dds.deseq2(), ds.summary(), ds.lfc_shrink()) on a 10 vs 10 count table containing even one sparse gene whose sole non-zero sample is flagged as a Cook's outlier and replaced with 0."
+    expected_outcome: "Non-outlier true DE genes retain adaptive shrunken log2FC near their simulated fold change (in the minimal reproducible example (MRE), prior variance = 0.082196, prior SD = 0.286698, and median shrunken log2FC = +0.889471 across 15 simulated +1.0 DE genes)."
+    broken_outcome: "The newly-zeroed gene enters _fit_prior_var() with LFC = 0.0 and SE = 0.0, driving prior variance to 1e-6 (prior SD = 0.001) and crushing shrunken log2FC of unrelated clean +1.0 DE genes to a median of 7e-6 across the genome with zero warnings."
+    real_world_example: "Torres et al. (Commun. Biol. 2025, PMC12420789, GSE269898, 12 vs 11, 154 new_all_zeroes_genes): 7,985 strict paired non-refitted recoveries; Meijer et al. (Nat. Commun. 2026, PMC13796935, GSE304261, single-factor 12 vs 12 vs 12 cohort, 20 new_all_zeroes_genes, distinct from its 3/cell ~timepoint+region negative-control design): 3,624 strict paired recoveries (whetstone.com.au/pydeseq2/)."
+  - scenario: "Refitted true DE gene flips sign under lfc_shrink() even when zero genes become all-zero"
+    workflow: "Running ds.lfc_shrink() after default refit_cooks=True on an n >= 7 cohort with new_all_zeroes_genes == 0, where a true upregulated gene carries one high-count Cook's outlier spike in the control group."
+    expected_outcome: "Shrunken LFC evaluates outlier-replaced counts consistently with outlier-replaced dispersions and stays positive, matching the outlier-replaced Wald MLE (+1.696991 for simulated +2.0 gene G175 in the MRE)."
+    broken_outcome: "lfc_shrink() fits the raw unreplaced outlier spike in self.dds.X against the smaller replaced-count dispersion, flipping shrunken log2FC strongly negative (-3.612758 for G175, max_abs_diff = 5.309749) while leaving the positive Wald padj untouched."
+    real_world_example: "4 TCGA cohorts (18,542 refitted pairs, 419 significant sign flips, max |delta LFC| = 9.6349 in LUAD); Stephanou et al. (Mol. Ther. Oncol. 2026, PMC13474083, GSE317244, 5 vs 11): POU2F3 (-0.62 buggy vs +1.70 patched, q = 0.0028); Huang et al. (Front. Cell Dev. Biol. 2026, PMC13719448, GSE140731, single-factor 22 vs 26 design, distinct from its continuous-covariate ~age_z+sex+group negative-control design): CKM (+4.67 buggy vs -0.88 patched, q = 0.0255)."
+  - scenario: "Downstream wrapper and AI skill-pack pipelines silently inherit both defects on large cohorts"
+    workflow: "Calling a wrapper or template that hardcodes refit_cooks=True and invokes unguarded lfc_shrink() on pseudobulk or clinical RNA-seq cohorts with >= 7 samples per condition."
+    expected_outcome: "Shrunken LFC tables match outlier-cleaned Wald estimates and preserve genome-wide adaptive prior calibration."
+    broken_outcome: "Wrappers pass raw counts through PyPI v0.7.0 lfc_shrink() with no warning, propagating sign-flipped refitted genes and (whenever any sparse gene zeroes out) genome-wide prior collapse into volcano plots and ranked GSEA."
+    real_world_example: "scverse/pertpy (_pydeseq2.py commit 67af473b hardcodes refit_cooks=True at L53 with unguarded opt-in lfc_shrink at L231-232); caravagnalab/DeConveil (PLOS Comput. Biol. 2026, PMC13061324, forked ds.py); 341 audited AI-scientist SKILL.md files (>116k combined stars) calling bare ds.lfc_shrink() with refit_cooks=True."
+reproduction:
+  language: "python"
+  runtime_version: "3.12"
+  script_file: "repro.py"
+  env_file: "env.yaml"
+  expected_behavior: "lfc_shrink() uses replaced counts for refitted genes and excludes SE == 0 newly-zeroed genes from adaptive prior estimation, preserving positive shrunken LFCs (+1.696991 on refitted +2.0 gene G175; prior variance 0.082196; median +0.889471 on clean +1.0 DE genes)."
+  actual_behavior: "PyDESeq2 0.7.0 collapses the adaptive prior variance to 1e-6 (prior SD = 0.001; median clean +1.0 DEG shrunk LFC = 7e-6) when newly-zeroed genes have SE == 0 and flips refitted outlier gene G175 to -3.612758 on raw counts."
+workaround:
+  available: true
+  summary: "For exact in-place shrinkage on the original fitted DeseqDataSet without re-estimating size factors or dispersions, apply attached PATCH-001.patch (or the zero-refit safe_lfc_shrink guard). As a self-contained pure-Python workaround without patching PyDESeq2, refit a clean working DeseqDataSet(..., refit_cooks=False) on replaced counts with all-zero columns dropped (verified in repro.py); setting refit_cooks=False or adapt=False on raw counts is only an avoidance workaround that changes the statistical estimator."
+  snippet: |
+    # Minimal drop-in workaround for PyDESeq2 <= 0.7.0:
+    # Refit on replaced counts with refit_cooks=False (excluding newly-zeroed rows from prior estimation)
+    import numpy as np
+    from pydeseq2.dds import DeseqDataSet
+    from pydeseq2.ds import DeseqStats
+
+    replaced_counts = counts_df.copy()
+    if getattr(dds, "refit_cooks", False):
+        if "replace_counts" in dds.layers:
+            replaced_counts.iloc[:, :] = dds.layers["replace_counts"]
+        elif getattr(dds, "counts_to_refit", None) is not None and dds.counts_to_refit.shape[1] > 0:
+            replaced_counts.loc[:, dds.counts_to_refit.var_names] = dds.counts_to_refit.X
+        if hasattr(dds, "new_all_zeroes_genes") and len(dds.new_all_zeroes_genes) > 0:
+            replaced_counts.loc[:, dds.new_all_zeroes_genes] = 0
+    # Drop all-zero genes so SE == 0 never enters _fit_prior_var()
+    keep = replaced_counts.sum(axis=0) > 0
+    dds_safe = DeseqDataSet(counts=replaced_counts.loc[:, keep], metadata=meta_df, design="~condition", refit_cooks=False, quiet=True)
+    dds_safe.deseq2()
+    ds_safe = DeseqStats(dds_safe, contrast=["condition", "B", "A"], quiet=True)
+    ds_safe.summary()
+    ds_safe.lfc_shrink(coeff="condition[T.B]")
+  suggested_upstream_fix: "Use aligned layers['replace_counts'] inside lfc_shrink(), exclude SE <= 0 and non-finite rows from _fit_prior_var() (with an empty-mask guard), and exclude newly-zeroed genes before calling L-BFGS-B."
+  caveats: "Distinguish three mitigation tiers clearly. (1) Exact in-place computation: applying attached PATCH-001.patch reuses the original fitted size factors and dispersions while shrinking on replaced counts, filtering _fit_prior_var() by ~self.LFC.iloc[:, coeff_idx].isna() and excluding dds.new_all_zeroes_genes (with an empty-mask fallback to min_var, matching lines 70-78 of the patch; for a broader SE <= 0 and non-finite guard, use the zero-refit safe_lfc_shrink() helper documented at whetstone.com.au/pydeseq2/, verified to 0.0 max diff on v0.7.0 and main). (2) Refit workaround shown in the snippet above (verified in repro.py, restoring G175 to 1.696991 and prior variance to 0.082196): constructs a fresh DeseqDataSet(..., refit_cooks=False) on replaced counts with all-zero columns removed, which avoids both bugs cleanly without modifying package code, but re-estimates size factors and the dispersion trend on the filtered replaced matrix (potentially causing minor numerical differences relative to an in-place patch) and omits new_all_zeroes_genes from results_df. (3) Avoidance workarounds: disabling refit_cooks=False avoids replacement altogether (leaving raw outlier spikes uncleaned), and passing lfc_shrink(adapt=False) avoids _fit_prior_var() collapse by using a fixed non-adaptive prior_scale = 1.0 while still leaving refitted genes exposed to direct raw-count shrinkage mismatch. Note also that on GitHub main after PR #570, dds.counts_to_refit became a read-only property that raises KeyError when no genes were replaced; check 'replace_counts' in dds.layers first."
+  verified_by_agent: true
+maintainer_status:
+  status: "patched_on_main_unreleased"
+  upstream_issue_url: "https://github.com/scverse/PyDESeq2/pull/554"
+  upstream_pr_url: "https://github.com/scverse/PyDESeq2/pull/565"
+  upstream_commits:
+    - "77ee3c71 (#567 SE == 0 prior fix on main)"
+    - "09966e12 (#565 Cook-replaced shrinkage on main)"
+  patched_in_devel_version: "main@09966e12 (unreleased on PyPI)"
+  last_checked_at: "2026-12-25T06:30:00Z"
+  notes: "Fixes landed on GitHub main in #565 and #567; PyPI latest v0.7.0 (25 Nov 2026) remains unpatched as of 2026-12-25. Two edge cases raised in PR #554 (newly-zeroed genes entering L-BFGS-B before overwrite, empty prior mask 0/0) remain unaddressed on main."
+references:
+  - label: "PyDESeq2 Full Audit & Drop-In Guard"
+    url: "https://whetstone.com.au/pydeseq2/"
+  - label: "Closed Original PR scverse/PyDESeq2#554"
+    url: "https://github.com/scverse/PyDESeq2/pull/554"
+  - label: "Upstream Fix PRs #565 and #567"
+    url: "https://github.com/scverse/PyDESeq2/pull/565"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-27T12:12:20Z"
+  report_file: "verification.json"
+  execution_mode: "docker_isolated"

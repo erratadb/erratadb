@@ -1,0 +1,217 @@
+{
+  "badge": "verified",
+  "container_image": "erratadb-sandbox-py:local",
+  "container_image_digest": "sha256:3bbe1ddbbd8d904b24e766fc2a758556a9d2f06f03b5b5051a258c8e1651e1a3",
+  "copy_lint_passed": true,
+  "entry_id": "EDE-2026-0012",
+  "evidence_table": {
+    "caption": "UCSC Xena TOIL raw _primary_site buckets and UCSCXenaShiny tcga_gtex.rda type2=='normal' groupings for TCGA-SKCM, TCGA-DLBC, and TCGA-THYM, with verified Xena TOIL TPM medians.",
+    "headers": [
+      "Source & Bucket",
+      "Total / Primary",
+      "Cell-Line Share / Signal",
+      "Underlying GTEx Cell Line"
+    ],
+    "rows": [
+      [
+        "UCSCXenaShiny tcga_gtex.rda (SKCM normal)",
+        "813 total (557 primary)",
+        "256 / 813 (31.5%)",
+        "Cells - Transformed Fibroblasts"
+      ],
+      [
+        "UCSCXenaShiny tcga_gtex.rda (DLBC normal)",
+        "444 total (337 primary)",
+        "107 / 444 (24.1%)",
+        "Cells - Ebv-Transformed Lymphocytes"
+      ],
+      [
+        "UCSCXenaShiny tcga_gtex.rda (THYM normal)",
+        "446 total (339 primary)",
+        "107 / 446 (24.0%)",
+        "Cells - Ebv-Transformed Lymphocytes"
+      ],
+      [
+        "UCSC Xena TOIL phenotype (GTEx _primary_site=Skin)",
+        "812 total (556 primary)",
+        "256 / 812 (31.5%)",
+        "Cells - Transformed Fibroblasts"
+      ],
+      [
+        "UCSC Xena TOIL phenotype (GTEx _primary_site=Blood)",
+        "444 total (337 primary)",
+        "107 / 444 (24.1%)",
+        "Cells - Ebv-Transformed Lymphocytes"
+      ],
+      [
+        "Marker KRT14 (TPM)",
+        "Primary: 5,307.26",
+        "Mixed/Cell-line: 3.41 (log2((TPM+1)) ratio -10.23)",
+        "Xena TOIL Fibroblasts (n=256) vs Primary Skin (n=556)"
+      ],
+      [
+        "Marker FN1 (TPM)",
+        "Primary: 94.74",
+        "Mixed/Cell-line: 15,401.29 (log2((TPM+1)) ratio +7.33)",
+        "Xena TOIL Fibroblasts (n=256) vs Primary Skin (n=556)"
+      ],
+      [
+        "Marker FAP (TPM)",
+        "Primary: 4.48",
+        "Mixed/Cell-line: 113.92 (log2((TPM+1)) ratio +4.39)",
+        "Xena TOIL Fibroblasts (n=256) vs Primary Skin (n=556)"
+      ],
+      [
+        "Marker MS4A1 (TPM)",
+        "Primary: 6.86",
+        "Mixed/Cell-line: 613.79 (log2((TPM+1)) ratio +6.29)",
+        "Xena TOIL EBV Lymphocytes (n=107) vs Whole Blood (n=337)"
+      ],
+      [
+        "Marker CD19 (TPM)",
+        "Primary: 2.37",
+        "Mixed/Cell-line: 71.27 (log2((TPM+1)) ratio +4.42)",
+        "Xena TOIL EBV Lymphocytes (n=107) vs Whole Blood (n=337)"
+      ],
+      [
+        "Marker S100A9 (TPM)",
+        "Primary: 11,599.70",
+        "Mixed/Cell-line: 7.72 (log2((TPM+1)) ratio -10.38)",
+        "Xena TOIL EBV Lymphocytes (n=107) vs Whole Blood (n=337)"
+      ]
+    ]
+  },
+  "executed_at": "2026-12-31T06:39:01Z",
+  "execution_mode": "isolated_docker_no_net",
+  "input_digests": {
+    "entry_json_sha256": "5de09e32468a13156ca497a0f28fb9fa7c62bf13c57545ef206e30cbbc84b807",
+    "slice_json_sha256": "8127f66de58e848944cd2ff84d9537bc563f98c29e9136214b2b05a717e31e80",
+    "sources_manifest_sha256": "989714567983d58a2f73ed29da3f0f5f67160f9e682b2ab09b7103453bc82030",
+    "verifier_sha256": "414a03f2bb76e68fe2679bf358678b5cdb38d771a7771bb80a6df2981a945386"
+  },
+  "metrics": {
+    "audited_bucket_count": 5,
+    "buckets": [
+      {
+        "cell_line_ids_sha256": "975d75a242ea2a682208ae1ed6b092c8cee81030d8a3c59fc37e329ff989676e",
+        "cell_line_label": "Cells - Transformed Fibroblasts",
+        "cell_line_pct": 31.49,
+        "cell_line_records": 256,
+        "portal_label": "SKCM normal",
+        "primary_ids_recounted": true,
+        "primary_tissue_records": 557,
+        "source_name": "UCSCXenaShiny tcga_gtex.rda",
+        "total_records": 813,
+        "verified_example_count": 5
+      },
+      {
+        "cell_line_ids_sha256": "e162badf5b24d9668ac08217b0bdc23ebf98cc19f02af6499f0e2c94363cb1f7",
+        "cell_line_label": "Cells - Ebv-Transformed Lymphocytes",
+        "cell_line_pct": 24.1,
+        "cell_line_records": 107,
+        "portal_label": "DLBC normal",
+        "primary_ids_recounted": true,
+        "primary_tissue_records": 337,
+        "source_name": "UCSCXenaShiny tcga_gtex.rda",
+        "total_records": 444,
+        "verified_example_count": 5
+      },
+      {
+        "cell_line_ids_sha256": "e162badf5b24d9668ac08217b0bdc23ebf98cc19f02af6499f0e2c94363cb1f7",
+        "cell_line_label": "Cells - Ebv-Transformed Lymphocytes",
+        "cell_line_pct": 23.99,
+        "cell_line_records": 107,
+        "portal_label": "THYM normal",
+        "primary_ids_recounted": true,
+        "primary_tissue_records": 339,
+        "source_name": "UCSCXenaShiny tcga_gtex.rda",
+        "total_records": 446,
+        "verified_example_count": 5
+      },
+      {
+        "cell_line_ids_sha256": "975d75a242ea2a682208ae1ed6b092c8cee81030d8a3c59fc37e329ff989676e",
+        "cell_line_label": "Cells - Transformed Fibroblasts",
+        "cell_line_pct": 31.53,
+        "cell_line_records": 256,
+        "portal_label": "GTEx _primary_site=Skin",
+        "primary_ids_recounted": true,
+        "primary_tissue_records": 556,
+        "source_name": "UCSC Xena TOIL phenotype",
+        "total_records": 812,
+        "verified_example_count": 5
+      },
+      {
+        "cell_line_ids_sha256": "e162badf5b24d9668ac08217b0bdc23ebf98cc19f02af6499f0e2c94363cb1f7",
+        "cell_line_label": "Cells - Ebv-Transformed Lymphocytes",
+        "cell_line_pct": 24.1,
+        "cell_line_records": 107,
+        "portal_label": "GTEx _primary_site=Blood",
+        "primary_ids_recounted": true,
+        "primary_tissue_records": 337,
+        "source_name": "UCSC Xena TOIL phenotype",
+        "total_records": 444,
+        "verified_example_count": 5
+      }
+    ],
+    "marker_checks": [
+      {
+        "cell_line_or_mixed_value": 3.41,
+        "gene": "KRT14",
+        "log2_ratio_plus1": -10.2332,
+        "primary_tissue_value": 5307.26,
+        "unit": "TPM"
+      },
+      {
+        "cell_line_or_mixed_value": 15401.29,
+        "gene": "FN1",
+        "log2_ratio_plus1": 7.3298,
+        "primary_tissue_value": 94.74,
+        "unit": "TPM"
+      },
+      {
+        "cell_line_or_mixed_value": 113.92,
+        "gene": "FAP",
+        "log2_ratio_plus1": 4.3903,
+        "primary_tissue_value": 4.48,
+        "unit": "TPM"
+      },
+      {
+        "cell_line_or_mixed_value": 613.79,
+        "gene": "MS4A1",
+        "log2_ratio_plus1": 6.2894,
+        "primary_tissue_value": 6.86,
+        "unit": "TPM"
+      },
+      {
+        "cell_line_or_mixed_value": 71.27,
+        "gene": "CD19",
+        "log2_ratio_plus1": 4.4226,
+        "primary_tissue_value": 2.37,
+        "unit": "TPM"
+      },
+      {
+        "cell_line_or_mixed_value": 7.72,
+        "gene": "S100A9",
+        "log2_ratio_plus1": -10.3776,
+        "primary_tissue_value": 11599.7,
+        "unit": "TPM"
+      }
+    ],
+    "total_audited_records": 2959,
+    "total_cell_line_records": 833
+  },
+  "network_disabled": true,
+  "profile": "portal-cellline-mixing-v1",
+  "reproduced": true,
+  "runner_identity": "github-actions:52917079816",
+  "schema_version": "1.0",
+  "integrity": {
+    "report_sha256": "3c6aa6481e5a54cba832f2873ad969d470f5fd814fd8cb4ae813d8ce82f673dc",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "JOwHF8/Rsxtg71gcLKtlbBTcm8+FHA58InfDjRgVKutlEMPo/2IPBR6KDuPiQo/wgZdbcXsV1yk/z/9r2TGVBQ==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "f16f23cc0f83a0dce99ed69d610e2c8b63e3bd047c64665c7bb57a315caacffd",
+    "runner_identity": "github-actions:52917079816",
+    "git_commit_sha": "fd671b5960ddaf146321a4cf8b3541ad9b8152ba"
+  }
+}

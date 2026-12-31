@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0245",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3390/ijms27094132",
+  "pmcid": "PMC13163323",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE202805",
+  "source_data_accession": "GSE202805",
+  "input_sha256": "ff1556df803e4ff85abd0974f5ffb82add3d8aa26fa3be75e9b7084b191eec2e",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Ali MS, Haider W, Aziz S, et al. (2026). A Post-GWAS Analysis of the Shared Genetic Architecture Between COVID-19 and Coronary Artery Disease. International Journal of Molecular Sciences.",
+    "doi": "10.3390/ijms27094132",
+    "pmcid": "PMC13163323",
+    "data_accession": "GSE202805",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13163323_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "ff1556df803e4ff85abd0974f5ffb82add3d8aa26fa3be75e9b7084b191eec2e",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13163323.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42123708",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13163323/replay_PMC13163323.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "UNAFFECTED_WORKFLOW_CONTROL",
+    "design_formula": "~ condition (COVID-19 acute n=36 vs Healthy+convalescent n=37 after removing 6 COVID-19 [PC1>0] and 1 Healthy [PC1<0] VST PCA outliers; prefilter >=5 counts in >=5 samples; no batch correction)",
+    "primary_contrast": "condition_COVID19_vs_Healthy",
+    "n_genes_tested": 27014,
+    "n_replaced": 772,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 73
+  },
+  "replay_finding": {
+    "published_status": "safe",
+    "mechanism": "Methods cite lfcShrink(type = 'apeglm') for plotting and ranking, but direct comparison against published DEG tables confirmed unshrunk DESeq2::results() MLEs were exported."
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0135",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41467-025-66590-2",
+  "pmcid": "PMC12749967",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC12749967)",
+  "input_sha256": "a522d2c1779dc91f039280704195ccc69e720b069150db5297d79b210f57fab5",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Papagiannis A, Majjaj S, Duhoux FP, et al. (2025). Palbociclib and endocrine therapy diminish adaptive anti-tumor immunity in early breast cancer: The NeoRHEA phase 2 study. Nature Communications.",
+    "doi": "10.1038/s41467-025-66590-2",
+    "pmcid": "PMC12749967",
+    "data_accession": "Open-data supplement (PMC12749967)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12749967_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "a522d2c1779dc91f039280704195ccc69e720b069150db5297d79b210f57fab5",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12749967.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "41298425"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ time (N=104 breast cancer: 31 vs 73)",
+    "primary_contrast": "Surgery vs Baseline",
+    "n_genes_tested": 27065,
+    "n_replaced": 1315,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 104
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 7326,
+    "n_sig_delta_ge_1": 98,
+    "n_sig_same_sign": 80,
+    "n_sig_flips": 34,
+    "n_hidden_degs_gained": 74,
+    "n_overstated_degs_lost": 35,
+    "max_abs_delta_sig": 7.7331,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.129,
+      "voom_med_err_fixed": 0.697,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "58/98 (59.2%)",
+          "flip_agree": "33/34 (97.1%)",
+          "spearman_bug_vs_fix": "0.4297 -> 0.768"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "53/98 (54.1%)",
+          "flip_agree": "33/34 (97.1%)",
+          "spearman_bug_vs_fix": "0.5205 -> 0.8025"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "58/98 (59.2%)",
+          "flip_agree": "30/34 (88.2%)",
+          "spearman_bug_vs_fix": "0.2865 -> 0.6161"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "93/98 (94.9%)",
+          "flip_agree": "34/34 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "MUC2",
+        "symbol": "MUC2",
+        "baseMean": 6.7,
+        "padj": 0.01794,
+        "original_lfc": -9.0433,
+        "patched_lfc": -1.3102,
+        "delta_lfc": 7.7331,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "CYP2A7",
+        "symbol": "CYP2A7",
+        "baseMean": 2.2,
+        "padj": 0.02619,
+        "original_lfc": -8.2717,
+        "patched_lfc": -1.3524,
+        "delta_lfc": 6.9193,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LCAL1",
+        "symbol": "LCAL1",
+        "baseMean": 3.4,
+        "padj": 0.01314,
+        "original_lfc": -5.127,
+        "patched_lfc": -0.3491,
+        "delta_lfc": 4.7779,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ARHGAP36",
+        "symbol": "ARHGAP36",
+        "baseMean": 4.1,
+        "padj": 7.675e-05,
+        "original_lfc": -0.1761,
+        "patched_lfc": -4.9382,
+        "delta_lfc": -4.7622,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "AC021134.1",
+        "symbol": "AC021134.1",
+        "baseMean": 2.5,
+        "padj": 0.0002378,
+        "original_lfc": -0.0805,
+        "patched_lfc": -4.745,
+        "delta_lfc": -4.6645,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "AL023754.1",
+        "symbol": "AL023754.1",
+        "baseMean": 1.1,
+        "padj": 0.01353,
+        "original_lfc": 0.0462,
+        "patched_lfc": -4.3957,
+        "delta_lfc": -4.4418,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "CYP2A6",
+        "symbol": "CYP2A6",
+        "baseMean": 27.8,
+        "padj": 0.0001275,
+        "original_lfc": -6.8163,
+        "patched_lfc": -2.9515,
+        "delta_lfc": 3.8647,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "CGA",
+        "symbol": "CGA",
+        "baseMean": 17.1,
+        "padj": 2.023e-05,
+        "original_lfc": -7.8068,
+        "patched_lfc": -4.3519,
+        "delta_lfc": 3.4549,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "MCCD1",
+        "symbol": "MCCD1",
+        "baseMean": 1.9,
+        "padj": 0.02217,
+        "original_lfc": -5.0651,
+        "patched_lfc": -1.6346,
+        "delta_lfc": 3.4305,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "TUBA3D",
+        "symbol": "TUBA3D",
+        "baseMean": 22.8,
+        "padj": 2.968e-07,
+        "original_lfc": -0.2835,
+        "patched_lfc": -3.2278,
+        "delta_lfc": -2.9442,
+        "sign_flip": false
+      }
+    ]
+  }
+}

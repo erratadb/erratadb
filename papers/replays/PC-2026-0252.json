@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0252",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s42003-022-04362-0",
+  "pmcid": "PMC9849269",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC9849269)",
+  "input_sha256": "f92b1a576763c2a35f4ae95113e1d9cf5106b722cce8b3fa8c290f2e56b13a5f",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Pei Y, Risal S, Jiang H, et al. (2023). Transcriptomic survey of key reproductive and metabolic tissues in mouse models of polycystic ovary syndrome. Communications Biology.",
+    "doi": "10.1038/s42003-022-04362-0",
+    "pmcid": "PMC9849269",
+    "data_accession": "Open-data supplement (PMC9849269)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9849269_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "f92b1a576763c2a35f4ae95113e1d9cf5106b722cce8b3fa8c290f2e56b13a5f",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9849269.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "36653487",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9849269/replay_PMC9849269.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "UNAFFECTED_WORKFLOW_CONTROL",
+    "design_formula": "~ group (4 separate MII oocyte models: PP 68v56, 17NF 16v16, HFHS 15v8, PNA 10v8; bulk tissues Fat/Hypothalamus/Ovary all n=2-4 < 7)",
+    "primary_contrast": "group_17NF_vs_17NFCtl",
+    "n_genes_tested": 11331,
+    "n_replaced": 142,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 32
+  },
+  "replay_finding": {
+    "published_status": "safe",
+    "mechanism": "Methods cite DESeq2 shrinkage, but direct comparison against published tables confirmed unshrunk DESeq2::results() MLEs were exported."
+  }
+}

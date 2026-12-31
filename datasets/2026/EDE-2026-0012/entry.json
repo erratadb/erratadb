@@ -1,0 +1,98 @@
+{
+  "credit": {
+    "discovered_by": [
+      "Ben Kamholtz (@bennybuoy)"
+    ],
+    "notes": "Cross-joined openbiox/UCSCXenaShiny tcga_gtex.rda directly against TcgaTargetGTEX_phenotype.txt.gz and TcgaTargetGtex_rsem_gene_tpm.gz."
+  },
+  "defect_class": "portal_comparator_mapping",
+  "domain": "bioinformatics",
+  "finding": "Exact ID cross-join of UCSCXenaShiny tcga_gtex.rda (18,102 rows) to TcgaTargetGTEX_phenotype.txt.gz shows that SKCM normal (n = 813) pools 556 primary GTEx skin samples and 1 TCGA solid-tissue normal with 256 Cells - Transformed Fibroblasts (31.5%); DLBC normal (n = 444) pools 337 GTEx Whole Blood samples with 107 Cells - Ebv-Transformed Lymphocytes (24.1%); and THYM normal (n = 446) pools 337 Whole Blood and 2 TCGA solid-tissue normals with the same 107 EBV-transformed lymphocytes (24.0%). In Xena TOIL RSEM TPMs, the 256 fibroblasts diverge sharply from the 556 primary skin samples (KRT14 median 3.41 vs 5,307.26 TPM; FN1 15,401.29 vs 94.74 TPM; FAP 113.92 vs 4.48 TPM), and the 107 EBV lymphocytes diverge from the 337 Whole Blood samples (MS4A1 613.79 vs 6.86 TPM; CD19 71.27 vs 2.37 TPM; S100A9 7.72 vs 11,599.70 TPM).",
+  "headline_metric": {
+    "expected": "0 cell-line samples in primary normal comparators",
+    "label": "Cell lines mapped as type2=='normal' in UCSCXenaShiny SKCM / DLBC / THYM",
+    "observed": "256/813 SKCM (31.5%); 107/444 DLBC (24.1%); 107/446 THYM (24.0%)",
+    "unit": "normal samples"
+  },
+  "id": "EDE-2026-0012",
+  "limitation": "The exact Xena TOIL and UCSCXenaShiny ID joins are deterministic from the archived files; GEPIA2 is not affected on SKCM, DLBC, or THYM because its dataset.html explicitly quarantined the 256 fibroblasts and 107 EBV lymphocytes (unlike K-562 in LAML, documented in EDE-2026-0001). Additionally, 1 GTEx lower-leg primary skin sample (GTEX-YFC4-0126-101855-SM-5CVLZ) carries a blank _primary_site in Xena TOIL and is absent from UCSCXenaShiny SKCM normals.",
+  "linked_papers": [
+    {
+      "citation": "Wang et al. (2022), Bioinformatics (UCSCXenaShiny)",
+      "doi": "10.1093/bioinformatics/btab561",
+      "note": "Primary paper introducing UCSCXenaShiny, which ships the tcga_gtex.rda TCGA+GTEx normal pairing table.",
+      "pmcid": "PMC8717901",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8717901/",
+      "year": 2022
+    },
+    {
+      "citation": "Li et al. (2024), iMeta (UCSCXenaShiny v2)",
+      "doi": "10.1002/imt2.238",
+      "note": "UCSCXenaShiny v2 update continuing to expose the TCGA+GTEx pan-cancer comparison modules.",
+      "pmcid": "PMC11418716",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11418716/",
+      "year": 2024
+    }
+  ],
+  "profile": "portal-cellline-mixing-v1",
+  "recommended_action": "Whenever subsetting UCSC Xena TOIL or UCSCXenaShiny tcga_gtex.rda for tumour-versus-normal differential expression, explicitly exclude _sample_type == 'Cell Line' (and detailed_category starting with 'Cells - ') before grouping normal comparators for SKCM, DLBC, and THYM. Verify that clean SKCM normals exclude all 256 fibroblasts (leaving 557 primary normals) and clean DLBC/THYM normals exclude all 107 EBV-transformed lymphocytes.",
+  "schema_version": "1.0",
+  "slice_sha256": "8127f66de58e848944cd2ff84d9537bc563f98c29e9136214b2b05a717e31e80",
+  "sources": [
+    {
+      "name": "TcgaTargetGTEX_phenotype.txt.gz",
+      "retrieved_utc": "2026-12-22",
+      "sha256": "ba4d4461cff0fe5e91cc3e58f793aa47ff3c5d6fbf77d65ccff5a07231aaf2db",
+      "size_bytes": 135753,
+      "url": "https://toil.xenahubs.net/download/TcgaTargetGTEX_phenotype.txt.gz"
+    },
+    {
+      "name": "TcgaTargetGtex_rsem_gene_tpm.gz",
+      "retrieved_utc": "2026-12-22",
+      "sha256": "a8c36cb16ef82eccb0b6e1e62a2af3ab9d54c1f56735bc59dfac4cbbe2391d4d",
+      "size_bytes": 1323254426,
+      "url": "https://toil.xenahubs.net/download/TcgaTargetGtex_rsem_gene_tpm.gz"
+    },
+    {
+      "name": "gencode.v23.annotation.gene.probemap",
+      "retrieved_utc": "2026-12-22",
+      "sha256": "6783ea58791ae876efb697889a042cc7be8e32e40fc01191c622ef25d9416931",
+      "size_bytes": 3244244,
+      "url": "https://toil.xenahubs.net/download/probeMap/gencode.v23.annotation.gene.probemap"
+    },
+    {
+      "name": "tcga_gtex.rda",
+      "retrieved_utc": "2026-12-22",
+      "sha256": "4d337bba65ca1fb342ba9d7137bd499380ef85566036335401138a77915da787",
+      "size_bytes": 112723,
+      "url": "https://raw.githubusercontent.com/openbiox/UCSCXenaShiny/master/data/tcga_gtex.rda"
+    }
+  ],
+  "submitted_at": "2026-12-26T09:05:00Z",
+  "submitted_by": {
+    "handle": "@bennybuoy",
+    "name": "Ben Kamholtz"
+  },
+  "summary": "In UCSC Xena TOIL's combined TCGA-TARGET-GTEx phenotype table, filtering GTEx by coarse _primary_site without excluding _sample_type == 'Cell Line' mixes 256 transformed dermal fibroblasts into Skin (256 of 812, 31.5%) and 107 EBV-transformed lymphocytes into Blood (107 of 444, 24.1%). While GEPIA2 quarantined both groups into its unmatched list, UCSCXenaShiny's bundled tcga_gtex.rda table leaves all three GTEx cell-line groups mapped to type2 == 'normal' across SKCM, DLBC, THYM, and LAML.",
+  "target": {
+    "accession": "TCGA-SKCM",
+    "component": "TcgaTargetGTEX_phenotype.txt.gz (_primary_site Blood/Skin) and UCSCXenaShiny tcga_gtex.rda (SKCM, DLBC, THYM normal groups)",
+    "modality": "portal_aggregate",
+    "portal": "UCSC Xena",
+    "related_accessions": [
+      "TCGA-DLBC",
+      "TCGA-THYM",
+      "GTEX",
+      "UCSCXenaShiny"
+    ],
+    "species": "Homo sapiens"
+  },
+  "title": "UCSC Xena TOIL primary-site buckets and UCSCXenaShiny bundle 256 transformed fibroblasts into SKCM normals (31.5%) and 107 EBV lymphocytes into DLBC and THYM normals (24%)",
+  "upstream_status": {
+    "last_checked_utc": "2026-12-26",
+    "notes": "Verified directly on archived TcgaTargetGTEX_phenotype.txt.gz, TcgaTargetGtex_rsem_gene_tpm.gz, and openbiox/UCSCXenaShiny tcga_gtex.rda.",
+    "status": "active"
+  },
+  "severity": "high",
+  "discovered_at": "2026-12-26"
+}

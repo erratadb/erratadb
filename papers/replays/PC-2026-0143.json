@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0143",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3390/bioengineering13080853",
+  "pmcid": "PMC13510167",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE77938",
+  "source_data_accession": "GSE77938",
+  "input_sha256": "f3b89301b93f08591c2106d0483f5143c5db31d9819ced1c84a9bbd0fd05ffb8",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Chao CC, Shen HE, Zhang BB, et al. (2026). An Integrative Bioinformatics Framework Nominates Candidate Limbal Stem-Cell Exosome Cargo for Keratoconus by Coupling Corneal Transcriptomics, Disease-Gene Evidence and Extracellular-Vesicle Repositories. Bioengineering.",
+    "doi": "10.3390/bioengineering13080853",
+    "pmcid": "PMC13510167",
+    "data_accession": "GSE77938",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13510167_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "f3b89301b93f08591c2106d0483f5143c5db31d9819ced1c84a9bbd0fd05ffb8",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13510167.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42649743",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13510167/replay_PMC13510167.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group (KTCN vs control) run independently in Discovery (8 vs 8; filter >=10 counts in >=8 samples) and Replication (17 vs 17; filter >=10 counts in >=17 samples), each with lfcShrink(type='apeglm')",
+    "primary_contrast": "discovery_8v8",
+    "n_genes_tested": 27830,
+    "n_replaced": 201,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 16
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 4977,
+    "n_sig_delta_ge_1": 54,
+    "n_sig_same_sign": 51,
+    "n_sig_flips": 3,
+    "n_hidden_degs_gained": 4,
+    "n_overstated_degs_lost": 16,
+    "max_abs_delta_sig": 8.6912,
+    "claim_audit_tier": "TIER_2_NAMED_FINDING_DISTORTED",
+    "comparators": {
+      "voom_med_err_buggy": 1.364,
+      "voom_med_err_fixed": 0.662,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "47/54 (87.0%)",
+          "flip_agree": "3/3 (100.0%)",
+          "spearman_bug_vs_fix": "0.8387 -> 0.8999"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "47/54 (87.0%)",
+          "flip_agree": "3/3 (100.0%)",
+          "spearman_bug_vs_fix": "0.8575 -> 0.9155"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "50/54 (92.6%)",
+          "flip_agree": "3/3 (100.0%)",
+          "spearman_bug_vs_fix": "0.7275 -> 0.9005"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "54/54 (100.0%)",
+          "flip_agree": "3/3 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000211592",
+        "symbol": "IGKC",
+        "baseMean": 61.0,
+        "padj": 0.01181,
+        "original_lfc": -10.1751,
+        "patched_lfc": -1.4839,
+        "delta_lfc": 8.6912,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000226777",
+        "symbol": "FAM30A",
+        "baseMean": 12.0,
+        "padj": 0.02723,
+        "original_lfc": -5.2128,
+        "patched_lfc": -0.7175,
+        "delta_lfc": 4.4953,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000166670",
+        "symbol": "MMP10",
+        "baseMean": 97.0,
+        "padj": 0.0001011,
+        "original_lfc": -6.0795,
+        "patched_lfc": -2.0226,
+        "delta_lfc": 4.0569,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000090382",
+        "symbol": "LYZ",
+        "baseMean": 244.7,
+        "padj": 5.848e-07,
+        "original_lfc": -6.2418,
+        "patched_lfc": -2.5186,
+        "delta_lfc": 3.7232,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000138755",
+        "symbol": "CXCL9",
+        "baseMean": 61.3,
+        "padj": 0.003489,
+        "original_lfc": -6.2207,
+        "patched_lfc": -2.6127,
+        "delta_lfc": 3.608,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000185873",
+        "symbol": "TMPRSS11B",
+        "baseMean": 22.4,
+        "padj": 0.01678,
+        "original_lfc": -4.7174,
+        "patched_lfc": -1.3497,
+        "delta_lfc": 3.3677,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000161798",
+        "symbol": "AQP5",
+        "baseMean": 458.5,
+        "padj": 0.0004026,
+        "original_lfc": -0.0302,
+        "patched_lfc": -3.3802,
+        "delta_lfc": -3.3501,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000041982",
+        "symbol": "TNC",
+        "baseMean": 1338.4,
+        "padj": 4.506e-05,
+        "original_lfc": -5.311,
+        "patched_lfc": -2.4862,
+        "delta_lfc": 2.8247,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000173546",
+        "symbol": "CSPG4",
+        "baseMean": 64.2,
+        "padj": 0.01866,
+        "original_lfc": -4.0375,
+        "patched_lfc": -1.2404,
+        "delta_lfc": 2.797,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000185664",
+        "symbol": "PMEL",
+        "baseMean": 210.7,
+        "padj": 2.403e-05,
+        "original_lfc": -5.0645,
+        "patched_lfc": -2.3634,
+        "delta_lfc": 2.7011,
+        "sign_flip": false
+      }
+    ]
+  }
+}

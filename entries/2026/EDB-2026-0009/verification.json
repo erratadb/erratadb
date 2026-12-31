@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "entry_id": "EDB-2026-0009",
+  "executed_at": "2026-12-27T12:28:31Z",
+  "execution_mode": "docker_isolated",
+  "network_disabled": true,
+  "dependency_prep_network": true,
+  "mre_execution_network": false,
+  "container_image": "erratadb-sandbox-r:bioc-3.20",
+  "container_image_digest": "sha256:86f9896cb9ef1ec5dffd44f15f8b56043350530295f40b80329a0fc3a16661e4",
+  "runner_identity": "erratadb/erratadb/.github/workflows/verify-submission.yml@refs/pull/40/merge",
+  "target_package_verified": true,
+  "observed_target_version": "3.54.0",
+  "sandbox_execution_status": "passed",
+  "scientific_audit_status": "audited_passed",
+  "audited_by": null,
+  "proposed_badge": "workaround_verified",
+  "input_digests": {
+    "entry.yaml#scientific_spec": "3341541cbeecb968de714a829fc0e60bf6672b5e4f21e7d81553c7f5a7245419",
+    "repro.R": "d754ee1da39b6c7472a866e40390db2283077f454e8f122bf0ee1878dbd328d7",
+    "env.yaml": "94129c0df7b12826adc950b470d455ceef5b68f67a63560ac1b4d168a87e7185",
+    "manifest_files": {
+      "entry.scientific.json": "3341541cbeecb968de714a829fc0e60bf6672b5e4f21e7d81553c7f5a7245419",
+      "env.yaml": "94129c0df7b12826adc950b470d455ceef5b68f67a63560ac1b4d168a87e7185",
+      "repro.R": "d754ee1da39b6c7472a866e40390db2283077f454e8f122bf0ee1878dbd328d7"
+    },
+    "policy_text_sha256": "91a629484f7ef9ed5efcc94a3f33a53a02ea7987e41b969a2a73d98481788599",
+    "version_matrix_sha256": "680261ff7ba2edeb4f7f24d9d2458b81a8b226f70cc5e60dd351f3c65edd4ee4"
+  },
+  "installed_packages": {
+    "edgeR": "4.4.2",
+    "jsonlite": "1.8.9",
+    "limma": "3.62.2",
+    "sva": "3.54.0"
+  },
+  "runtime_info": "R version 4.4.2 (2024-10-31)",
+  "repro_execution": {
+    "exit_code": 0,
+    "runtime_ms": 4679,
+    "timed_out": false,
+    "reproduced": true,
+    "metric_name": "it_sol_zero_division_crash",
+    "expected_value": "converged_finite",
+    "actual_value": "BiocParallel errors\n  1 remote errors, element index: 1\n  1 unevaluated and other errors\n  first remote error:\nError in while (change > conv) {: missing value where TRUE/FALSE needed\n",
+    "max_abs_diff": null,
+    "discrepancy_resolved": true,
+    "workaround_value": "converged_finite",
+    "details": {
+      "sva_version": "3.54.0",
+      "error_message_bug": "BiocParallel errors\n  1 remote errors, element index: 1\n  1 unevaluated and other errors\n  first remote error:\nError in while (change > conv) {: missing value where TRUE/FALSE needed\n",
+      "error_message_fix": "NO_ERROR",
+      "patched_combat_all_finite": true,
+      "patched_combat_dim": [
+        10,
+        4
+      ]
+    },
+    "stdout_excerpt": "---ERRATADB_RESULT_JSON_BEGIN---\n{\"schema_version\":\"1.0\",\"reproduced\":true,\"metric_name\":\"it_sol_zero_division_crash\",\"expected_value\":\"converged_finite\",\"actual_value\":\"BiocParallel errors\\n  1 remote errors, element index: 1\\n  1 unevaluated and other errors\\n  first remote error:\\nError in while (change > conv) {: missing value where TRUE/FALSE needed\\n\",\"max_abs_diff\":null,\"workaround_tested\":true,\"discrepancy_resolved\":true,\"workaround_value\":\"converged_finite\",\"details\":{\"sva_version\":\"3.54.0\",\"error_message_bug\":\"BiocParallel errors\\n  1 remote errors, element index: 1\\n  1 unevaluated and other errors\\n  first remote error:\\nError in while (change > conv) {: missing value where TRUE/FALSE needed\\n\",\"error_message_fix\":\"NO_ERROR\",\"patched_combat_all_finite\":true,\"patched_combat_dim\":[10,4]}} \n---ERRATADB_RESULT_JSON_END---\n---ERRATADB_WRAPPER_SENTINEL:647220b0713a47c3b7793c4121ab3389---\n---ERRATADB_RESULT_JSON_BEGIN---\n{\n  \"schema_version\": \"1.0\",\n  \"reproduced\": true,\n  \"metric_name\": \"it_sol_zero_division_crash\",\n  \"expected_value\": \"converged_finite\",\n  \"actual_value\": \"BiocParallel errors\\n  1 remote errors, element index: 1\\n  1 unevaluated and other errors\\n  first remote error:\\nError in while (change > conv) {: missing value where TRUE/FALSE needed\\n\",\n  \"max_abs_diff\": null,\n  \"workaround_tested\": true,\n  \"discrepancy_resolved\": true,\n  \"workaround_value\": \"converged_finite\",\n  \"details\": {\n    \"sva_version\": \"3.54.0\",\n    \"error_message_bug\": \"BiocParallel errors\\n  1 remote errors, element index: 1\\n  1 unevaluated and other errors\\n  first remote error:\\nError in while (change > conv) {: missing value where TRUE/FALSE needed\\n\",\n    \"error_message_fix\": \"NO_ERROR\",\n    \"patched_combat_all_finite\": true,\n    \"patched_combat_dim\": [10, 4]\n  }\n}\n\n---ERRATADB_RESULT_JSON_END---\n---ERRATADB_RUNTIME_BEGIN---\nR version 4.4.2 (2024-10-31) \n---ERRATADB_RUNTIME_END---",
+    "stderr_excerpt": ""
+  },
+  "workaround_execution": {
+    "tested": true,
+    "mode": "inline_paired",
+    "exit_code": null,
+    "runtime_ms": null,
+    "discrepancy_resolved": true,
+    "workaround_value": "converged_finite",
+    "stdout_excerpt": "",
+    "stderr_excerpt": ""
+  },
+  "auditor_verdict": {
+    "agent_model": "maintainer:bennybuoy",
+    "auditor_mode": "human_verified_audit",
+    "reviewer": "bennybuoy",
+    "audited_at": "2026-12-27T12:31:01Z",
+    "bound_execution_report_sha256": "fde9d58898cbb269d048e6202e8ffdb3d9224d2c56b6aaeca00a7a149edb8c50",
+    "bound_scientific_spec_sha256": "3341541cbeecb968de714a829fc0e60bf6672b5e4f21e7d81553c7f5a7245419",
+    "badge": "workaround_verified",
+    "severity_validated": true,
+    "validated_severity": "low",
+    "severity_rationale": "Triple-blind launch audit fixes verified.",
+    "workaround_verified": true,
+    "upstream_vs_misuse": "genuine_upstream_defect",
+    "honesty_check_passed": true,
+    "technical_honest": true,
+    "verdict": "verified",
+    "confidence": 1.0,
+    "policy_safe": true,
+    "policy_flags": [],
+    "auto_publish_eligible": true,
+    "concise_audit_summary": "Triple-blind launch audit fixes verified.",
+    "dossier_sha256": "ccd56c8592b404760a81f0e8b5401775559d6a8a553581e96b02f521272c37d9"
+  },
+  "badge": "workaround_verified",
+  "integrity": {
+    "report_sha256": "dcda75f9c40e2e8b4ea487b05e1abf83e54284395638eb7fd130c497f40b01a8",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "24ZH58bJ181gugs02cdplkf3RXx7TBqzedGsjiwOlVGujz5L5kixFMYwqUDcNLRAoJ9uzgYo6DyGgkl3H4OHBQ==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "b29ee81650331605794fc758a8af74d7fce4031f1d64953c8c47a0dcb98626dc",
+    "runner_identity": "erratadb/erratadb-platform/.github/workflows/promote-remote-db.yml@refs/heads/main (db-run:52106510543)",
+    "git_commit_sha": "4b910ac0c70a1665a24f6c2f55d968cb9d1e2afc"
+  }
+}

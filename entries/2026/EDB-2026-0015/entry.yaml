@@ -1,0 +1,104 @@
+id: EDB-2026-0015
+domain: "bioinformatics"
+title: "edgeR::predFC.DGEList() ignores y$weights when weights = NULL after estimateGLMRobustDisp()"
+discovered_at: "2026-12-02"
+submitted_at: "2026-12-11T09:10:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Ben Kamholtz (@bennybuoy): diagnosed missing y$weights extraction, TCGA PAAD/BRCA robust-dispersion audit, and 1-line patch edgeR-bioc-fixes#1"
+  notes: "Privately emailed to Gordon Smyth (WEHI) on 2 Dec 2026, merged into Bioconductor devel edgeR 5.1.2 (commit 0da069f) within ~31 hours, and backported to Bioconductor 3.24 release edgeR 5.0.1 (commit ddaa820, 18 Dec 2026)."
+target:
+  package: "edgeR"
+  ecosystem: "bioconductor"
+  affected_versions: "<5.0.1 (Docker-verified reproduced across Bioc 3.17-3.20: edgeR 3.42.4, 4.0.16, 4.2.2, and 4.4.2; 4.6.3-5.0.1 require R >= 4.5 outside the bioc-3.20 R 4.4 container; fixed upstream in Bioconductor 3.24 release edgeR 5.0.1 and devel >=5.1.2; early devel 5.1.0-5.1.1 also affected)"
+  affected_version_ranges:
+    - "<5.0.1"
+    - ">=5.1.0, <5.1.2"
+  default_affected_in_latest: false
+  component: "predFC() / predFC.DGEList()"
+  source_locations:
+    - "R/predFC.R :: predFC.DGEList (edgeR 5.0.0:4-13; fixed in 5.0.1/5.1.2)"
+  repo_url: "https://git.bioconductor.org/packages/edgeR"
+defect_kind: "code_defect"
+failure_mode: "data_drop_or_misalignment"
+summary: |
+  In edgeR < 5.0.1 (and devel 5.1.0-5.1.1), calling standalone predFC(y, design, prior.count = ...) on a DGEList carrying observation weights (such as from estimateGLMRobustDisp() or zinbwave) silently ignores y$weights and returns unweighted shrunken log2 fold changes with severe outlier distortions and sign flips, emitting zero warning.
+
+  In R/predFC.R :: predFC.DGEList (edgeR 5.0.0:4-13; commit e62579726fbf, edgeR 3.5.8, 22 Nov 2013), the method extracts offset and dispersion when NULL but omits if (is.null(weights)) weights <- y$weights before calling predFC.default(), unlike sibling DGEList methods. Standard DE pipelines (glmFit(), glmQLFit(), glmLRT(), glmQLFTest(), glmTreat(), estimateDisp()) are immune.
+
+  Fixed upstream in Bioconductor devel edgeR 5.1.2 (commit 0da069f, 3 Dec 2026) and backported to Bioconductor 3.24 release edgeR 5.0.1 (commit ddaa820, 18 Dec 2026; R >= 4.5 builds 4.6.3-5.0.1 are install_unavailable in the R 4.4 bioc-3.20 container). Pinned < 5.0.1 environments remain exposed unless upgraded or weights = y$weights is passed explicitly.
+severity:
+  level: "moderate"
+  trigger_conditions: "Calling standalone predFC(y, design) on a DGEList carrying observation weights (such as output from estimateGLMRobustDisp() or zinbwave) on edgeR < 5.0.1 (or early devel 5.1.0-5.1.1) without explicitly passing weights = y$weights."
+  downstream_impact: "Shrunken log2 fold changes from standalone predFC() disagree severely with glmFit() and flip sign on outlier-containing genes without any warning."
+  estimated_prevalence: "edge_case"
+  evidence_level: "real_cohort_verified"
+  empirical_impact: >
+    Across TCGA PAAD and BRCA cohorts after estimateGLMRobustDisp(), standalone predFC(y, design) shifted
+    1,206-2,788 genes by |delta logFC| > 0.5 and caused 368-765 sign flips (with |logFC| > 0.5 in at least one
+    arm; max error 8.71 log2). Passing weights = y$weights reduced max error to 0.0. In isolated Docker sandbox
+    verification across Bioconductor 3.17-3.20 (edgeR 3.42.4, 4.0.16, 4.2.2, and 4.4.2; newer releases
+    4.6.3-5.0.1 require R >= 4.5 outside the bioc-3.20 R 4.4 container), a null gene with a single down-weighted
+    outlier (y$weights[1, 1] = 0.0004) returned predFC = -6.5581 vs glmFit = +0.1011 (6.6592 log2 error), while
+    passing weights = y$weights reduced error to 0.0 (matching the upstream fix in Bioconductor 3.24 release
+    edgeR 5.0.1, commit ddaa820, and devel 5.1.2, commit 0da069f). Wild
+    literature queries found 0 Europe PMC / 0 NCBI PMC full-text hits for edgeR + predFC.DGEList (and 0 papers
+    combining predFC() with estimateGLMRobustDisp()) alongside 7 GitHub code/documentation hits.
+  unaffected_regimes:
+    - "Standard edgeR DE pipelines (glmFit(), glmQLFit(), glmLRT(), glmQLFTest(), glmTreat(), estimateDisp(), topTags()), which extract y$weights in their DGEList methods."
+    - "Unweighted DGEList objects (y$weights is NULL)."
+    - "Calling predFC(y, design, weights = y$weights) explicitly."
+    - "Bioconductor 3.24 release edgeR >= 5.0.1 (commit ddaa820) and Bioconductor devel edgeR >= 5.1.2 (commit 0da069f)."
+breakage_scenarios:
+  - scenario: "Robust edgeR pipeline produces unweighted outlier-flipped predFC() fold changes"
+    workflow: "y <- estimateGLMRobustDisp(y, design); pfc <- predFC(y, design)"
+    expected_outcome: "predFC() down-weights the outlier sample via y$weights and returns log2FC near +0.10 on a null gene, matching glmFit()."
+    broken_outcome: "predFC.DGEList() ignores y$weights, returning log2FC = -6.5581 (6.6592 log2 error, >100-fold distortion in the wrong direction) while glmFit() returns +0.1011."
+    real_world_example: "TCGA PAAD & BRCA cohorts after estimateGLMRobustDisp(): 1,206-2,788 genes shifted > 0.5 log2, 368-765 sign flips, max error 8.71 log2; reproduced identically in the bioc-3.20 Docker sandbox across Bioconductor 3.17-3.20 (edgeR 3.42.4, 4.0.16, 4.2.2, and 4.4.2)."
+  - scenario: "Custom prior.count predictive fold changes for heatmaps or ranking disagree with DE test tables"
+    workflow: "y <- estimateGLMRobustDisp(y, design); fit <- glmFit(y, design); lrt <- glmLRT(fit); pfc <- predFC(y, design, prior.count = 2) on edgeR < 5.0.1 (or with zinbwave observation weights stored in y$weights)."
+    expected_outcome: "Predictive log2 fold changes shrunk with prior.count = 2 respect y$weights consistently with glmFit() and glmLRT()."
+    broken_outcome: "While glmFit() and glmLRT() down-weight outlier observations via y$weights, standalone predFC() fits unweighted raw counts, creating silent sign and magnitude contradictions between plotted/ranked logFCs and significance tables."
+    real_world_example: "TCGA PAAD & BRCA robust dispersion audit (368-765 sign flips between unweighted predFC() and weighted fold changes); fixed in Bioconductor release edgeR 5.0.1 / devel 5.1.2."
+reproduction:
+  language: "r"
+  runtime_version: "4.4"
+  script_file: "repro.R"
+  env_file: "env.yaml"
+  expected_behavior: "predFC(y_rob, design) honors y_rob$weights, matching glmFit(y_rob, design)$coefficients / log(2)."
+  actual_behavior: "predFC(y_rob, design) ignores y_rob$weights and deviates by > 6 log2 units on the outlier gene."
+workaround:
+  available: true
+  summary: "Upgrade to edgeR >= 5.0.1 (Bioconductor 3.24 release) or >= 5.1.2 (devel), or pass weights = y$weights explicitly to predFC() on older versions."
+  snippet: |
+    # Exact one-argument workaround for edgeR < 5.0.1:
+    pfc <- edgeR::predFC(y_rob, design, weights = y_rob$weights)
+  suggested_upstream_fix: "Add `if (is.null(weights)) weights <- y$weights` to R/predFC.R :: predFC.DGEList() (merged by Gordon Smyth in edgeR devel 5.1.2 commit 0da069f and backported to Bioconductor 3.24 release edgeR 5.0.1 commit ddaa820)."
+  caveats: "Passing weights = y$weights explicitly is an exact bug-free computation on edgeR < 5.0.1 that matches edgeR >= 5.0.1 and glmFit(y_rob, design, prior.count = 0.125)$coefficients / log(2) to 0.0 max difference in sandbox testing, and is harmless when y$weights is NULL (unweighted DGEList). Two behavior details apply: (1) on edgeR >= 5.0.1, leaving weights = NULL now automatically loads y$weights, so callers who deliberately want unweighted predictive fold changes from a weighted DGEList must pass an explicit unit-weight matrix weights = matrix(1, nrow(y), ncol(y)) rather than weights = NULL; and (2) predFC.SummarizedExperiment() converts its input via SE2DGEList(), which extracts counts, colData, and rowData but does not copy a 'weights' assay into y$weights, so SummarizedExperiment callers with observation weights must pass weights explicitly on all edgeR versions."
+  verified_by_agent: true
+maintainer_status:
+  status: "patched_in_release"
+  upstream_commit_url: "https://code.bioconductor.org/browse/edgeR/commit/0da069f"
+  staging_pr_url: "https://github.com/bennybuoy/edgeR-bioc-fixes/pull/1"
+  upstream_commits:
+    - "0da069f (Bioconductor edgeR devel 5.1.2, 3 Dec 2026)"
+    - "ddaa820 (Bioconductor 3.24 release edgeR 5.0.1 backport, 18 Dec 2026)"
+  patched_in_version: "5.0.1"
+  patched_in_devel_version: "5.1.2"
+  last_checked_at: "2026-12-25T13:00:00Z"
+  notes: "Fast maintainer turnaround (~31h) by Gordon Smyth (WEHI) in Bioconductor devel 5.1.2 (commit 0da069f), subsequently backported to Bioconductor 3.24 release edgeR 5.0.1 (commit ddaa820, 18 Dec 2026). Docker sandbox verification reproduced the bug across Bioconductor 3.17-3.20 (edgeR 3.42.4, 4.0.16, 4.2.2, and 4.4.2), while edgeR 4.6.3-5.0.1 require R >= 4.5 outside the bioc-3.20 R 4.4 container. Older pinned release/Bioconductor environments running edgeR < 5.0.1 remain exposed unless upgraded or weights = y$weights is passed."
+references:
+  - label: "Patch PR bennybuoy/edgeR-bioc-fixes#1"
+    url: "https://github.com/bennybuoy/edgeR-bioc-fixes/pull/1"
+  - label: "Bioconductor edgeR Repository"
+    url: "https://git.bioconductor.org/packages/edgeR"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-27T12:12:53Z"
+  report_file: "verification.json"
+  execution_mode: "docker_isolated"

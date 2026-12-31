@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0249",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.chom.2020.10.001",
+  "pmcid": "PMC7855995",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC7855995)",
+  "input_sha256": "8db2c765a0f6b785acf10b9948375f73634c93f6545f8e45227410b3fa4263a5",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Liu X, Kimmey JM, Matarazzo L, et al. (2020). Exploration of bacterial bottlenecks and Streptococcus pneumoniae pathogenesis by CRISPRi-seq. Cell Host & Microbe.",
+    "doi": "10.1016/j.chom.2020.10.001",
+    "pmcid": "PMC7855995",
+    "data_accession": "Open-data supplement (PMC7855995)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC7855995_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "8db2c765a0f6b785acf10b9948375f73634c93f6545f8e45227410b3fa4263a5",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC7855995.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "33120116",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC7855995/replay_PMC7855995.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "UNAFFECTED_WORKFLOW_CONTROL",
+    "design_formula": "~ env + condition + env:condition (Table S5: 24 hpi pneumonia Mice_plusDox n=10 vs Mice_noDox n=9 [excl. mice 7 & 9] + C+Y 3v3; Table S6: IAV raw lung 4v3 + C+Y 3v3)",
+    "primary_contrast": "condition_Dox_vs_noDox",
+    "n_genes_tested": 1499,
+    "n_replaced": 40,
+    "feature_type": "CRISPRi sgRNAs",
+    "n_samples": 25
+  },
+  "replay_finding": {
+    "published_status": "safe",
+    "mechanism": "Published DEG tables exported non-buggy ashr-invariant results rather than default apeglm shrinkage output."
+  }
+}

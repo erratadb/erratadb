@@ -1,0 +1,225 @@
+diff --git a/R/lmQCM.R b/R/lmQCM.R
+index 567e413..5564a34 100644
+--- a/R/lmQCM.R
++++ b/R/lmQCM.R
+@@ -12,6 +12,9 @@ setClass("QCMObject", representation(clusters.id = "list", clusters.names = "lis
+ #' @param CCmethod Methods for correlation coefficient calculation (default = "pearson"). Users can also pick "spearman".
+ #' @param positiveCorrelation This determines if correlation matrix should convert to positive (with abs function) or not.
+ #' @param normalization Determine if normalization is needed on massive correlation coefficient matrix.
++#' @param edgeCoverage Logical; forwarded to \code{localMaximumQCM}. If TRUE, apply
++#'   Algorithm 1 Line 3 edge coverage (skip seed edge only when both endpoints are in
++#'   the same prior module); default FALSE preserves legacy vertex-coverage behavior.
+ #' @return QCMObject - An S4 Class with lmQCM results
+ #'
+ #' @examples
+@@ -27,7 +30,7 @@ setClass("QCMObject", representation(clusters.id = "list", clusters.names = "lis
+ #' @import stats
+ #' @import methods
+ #' @export
+-lmQCM <- function(data_in,gamma=0.55,t=1,lambda=1,beta=0.4,minClusterSize=10,CCmethod="pearson",positiveCorrelation=F,normalization=F) {
++lmQCM <- function(data_in,gamma=0.55,t=1,lambda=1,beta=0.4,minClusterSize=10,CCmethod="pearson",positiveCorrelation=F,normalization=F,edgeCoverage=F) {
+   message("Calculating massive correlation coefficient ...")
+   cMatrix <- cor(t(data_in), method = CCmethod)
+   diag(cMatrix) <- 0
+@@ -45,7 +48,7 @@ lmQCM <- function(data_in,gamma=0.55,t=1,lambda=1,beta=0.4,minClusterSize=10,CCm
+     cMatrix <- t(apply(cMatrix, 1, function(x) x*D.half ))
+   }
+ 
+-  C <- localMaximumQCM(cMatrix, gamma, t, lambda)
++  C <- localMaximumQCM(cMatrix, gamma, t, lambda, edgeCoverage = edgeCoverage)
+ 
+   clusters <- merging_lmQCM(C, beta, minClusterSize)
+   # map rownames to clusters
+diff --git a/R/localMaximumQCM.R b/R/localMaximumQCM.R
+index 0052a7b..f4dae73 100644
+--- a/R/localMaximumQCM.R
++++ b/R/localMaximumQCM.R
+@@ -5,13 +5,20 @@
+ #' @param gamma gamma value (default = 0.55)
+ #' @param t t value (default = 1)
+ #' @param lambda lambda value (default = 1)
++#' @param edgeCoverage logical; if TRUE, skip a local-maximal seed edge only when
++#'   both endpoints belong to the same previously identified module (Zhang & Huang
++#'   2014, Algorithm 1 Line 3). If FALSE (default), preserve legacy vertex-coverage
++#'   behavior (skip if either endpoint appeared in any previous module).
+ #' @return An unmerged clusters group 'C'
+ #' @import genefilter
+ #' @import Biobase
+ #' @import progress
+ #' @import stats
+ #' @export
+-localMaximumQCM <- function (cMatrix, gamma = 0.55, t = 1, lambda = 1){
++localMaximumQCM <- function (cMatrix, gamma = 0.55, t = 1, lambda = 1, edgeCoverage = FALSE){
++  if (!is.logical(edgeCoverage) || length(edgeCoverage) != 1L || is.na(edgeCoverage)) {
++    stop("edgeCoverage must be a single non-NA logical value (TRUE or FALSE).")
++  }
+   C <- list()
+   nRow <- nrow(cMatrix)
+   maxV <- apply(cMatrix, 2, max)
+@@ -41,6 +48,7 @@ localMaximumQCM <- function (cMatrix, gamma = 0.55, t = 1, lambda = 1){
+   noNewInit <- 0
+ 
+   nodesInCluster <- matrix(0, nrow = 0, ncol = 1)
++  nodeClusters <- if (edgeCoverage) vector("list", nRow) else NULL
+ 
+   pb <- progress_bar$new(format = " Calculating [:bar] :percent eta: :eta",
+                          total = length(sortMaxInd), clear = F, width=60)
+@@ -52,7 +60,14 @@ localMaximumQCM <- function (cMatrix, gamma = 0.55, t = 1, lambda = 1){
+       noNewInit <- 1
+     }
+     else {
+-      if ( (is.element(sortMaxEdges[currentInit, 1], nodesInCluster) == FALSE) & is.element(sortMaxEdges[currentInit, 2], nodesInCluster) == FALSE) {
++      u <- sortMaxEdges[currentInit, 1]
++      v <- sortMaxEdges[currentInit, 2]
++      shouldStart <- if (edgeCoverage) {
++        (u != v) && !any(nodeClusters[[u]] %in% nodeClusters[[v]])
++      } else {
++        (is.element(u, nodesInCluster) == FALSE) & (is.element(v, nodesInCluster) == FALSE)
++      }
++      if (shouldStart) {
+         newCluster <- sortMaxEdges[currentInit, ]
+         addingMode <- 1
+         currentDensity <- sortMaxV[currentInit]
+@@ -79,6 +94,12 @@ localMaximumQCM <- function (cMatrix, gamma = 0.55, t = 1, lambda = 1){
+         }
+         nodesInCluster <- c(nodesInCluster, newCluster)
+         C <- c(C, list(newCluster))
++        if (edgeCoverage) {
++          cid <- length(C)
++          for (nd in newCluster) {
++            nodeClusters[[nd]] <- c(nodeClusters[[nd]], cid)
++          }
++        }
+       }
+     }
+     currentInit <- currentInit + 1
+diff --git a/man/lmQCM.Rd b/man/lmQCM.Rd
+index 24554f7..b43f629 100644
+--- a/man/lmQCM.Rd
++++ b/man/lmQCM.Rd
+@@ -13,7 +13,8 @@ lmQCM(
+   minClusterSize = 10,
+   CCmethod = "pearson",
+   positiveCorrelation = F,
+-  normalization = F
++  normalization = F,
++  edgeCoverage = F
+ )
+ }
+ \arguments{
+@@ -34,6 +35,10 @@ lmQCM(
+ \item{positiveCorrelation}{This determines if correlation matrix should convert to positive (with abs function) or not.}
+ 
+ \item{normalization}{Determine if normalization is needed on massive correlation coefficient matrix.}
++
++\item{edgeCoverage}{Logical; forwarded to \code{localMaximumQCM}. If TRUE, apply
++Algorithm 1 Line 3 edge coverage (skip seed edge only when both endpoints are in
++the same prior module); default FALSE preserves legacy vertex-coverage behavior.}
+ }
+ \value{
+ QCMObject - An S4 Class with lmQCM results
+diff --git a/man/localMaximumQCM.Rd b/man/localMaximumQCM.Rd
+index 4d2d40e..ff723c9 100644
+--- a/man/localMaximumQCM.Rd
++++ b/man/localMaximumQCM.Rd
+@@ -4,7 +4,7 @@
+ \alias{localMaximumQCM}
+ \title{localMaximumQCM: Subroutine for Creating Gene Clusters}
+ \usage{
+-localMaximumQCM(cMatrix, gamma = 0.55, t = 1, lambda = 1)
++localMaximumQCM(cMatrix, gamma = 0.55, t = 1, lambda = 1, edgeCoverage = FALSE)
+ }
+ \arguments{
+ \item{cMatrix}{a correlation matirx}
+@@ -14,6 +14,11 @@ localMaximumQCM(cMatrix, gamma = 0.55, t = 1, lambda = 1)
+ \item{t}{t value (default = 1)}
+ 
+ \item{lambda}{lambda value (default = 1)}
++
++\item{edgeCoverage}{logical; if TRUE, skip a local-maximal seed edge only when
++both endpoints belong to the same previously identified module (Zhang & Huang
++2014, Algorithm 1 Line 3). If FALSE (default), preserve legacy vertex-coverage
++behavior (skip if either endpoint appeared in any previous module).}
+ }
+ \value{
+ An unmerged clusters group 'C'
+diff --git a/tests/test_edge_coverage.R b/tests/test_edge_coverage.R
+new file mode 100644
+index 0000000..b464789
+--- /dev/null
++++ b/tests/test_edge_coverage.R
+@@ -0,0 +1,74 @@
++library(lmQCM)
++library(Biobase)
++
++# 1. Two overlapping cliques sharing 1 hub gene (node 5)
++# Module 1: {1..5}, seed (1, 2) = 0.95; Module 2: {5..10}, unique seed (5, 6) = 0.88
++W <- matrix(0, nrow = 10, ncol = 10)
++W[1:4, 1:4] <- 0.90
++W[1, 2] <- W[2, 1] <- 0.95
++W[5, 1:4] <- W[1:4, 5] <- 0.84
++W[5:10, 5:10] <- 0.78
++W[6, 7:10] <- W[7:10, 6] <- 0.82
++W[5, 6] <- W[6, 5] <- 0.88
++diag(W) <- 0
++
++C_legacy <- localMaximumQCM(W, gamma = 0.55, t = 1, lambda = 1)
++C_edge   <- localMaximumQCM(W, gamma = 0.55, t = 1, lambda = 1, edgeCoverage = TRUE)
++stopifnot(length(C_legacy) == 1L, identical(sort(unname(C_legacy[[1]])), 1:5))
++stopifnot(length(C_edge) == 2L,
++          identical(sort(unname(C_edge[[1]])), 1:5),
++          identical(sort(unname(C_edge[[2]])), 5:10))
++
++# 2. Seed edge (5, 6) bridging two different earlier modules {1..5} and {6..10}
++W2 <- matrix(0, nrow = 13, ncol = 13)
++W2[1:4, 1:4] <- 0.91; W2[1, 2] <- W2[2, 1] <- 0.96
++W2[5, 1:4] <- W2[1:4, 5] <- 0.86
++W2[7:10, 7:10] <- 0.90; W2[9, 10] <- W2[10, 9] <- 0.94
++W2[6, 7:10] <- W2[7:10, 6] <- 0.85
++W2[c(5, 6, 11, 12, 13), c(5, 6, 11, 12, 13)] <- 0.80
++W2[5, 11:13] <- W2[11:13, 5] <- 0.83
++W2[6, 11:13] <- W2[11:13, 6] <- 0.83
++W2[5, 6] <- W2[6, 5] <- 0.89
++diag(W2) <- 0
++
++C2_legacy <- localMaximumQCM(W2, gamma = 0.55, t = 1, lambda = 1)
++C2_edge   <- localMaximumQCM(W2, gamma = 0.55, t = 1, lambda = 1, edgeCoverage = TRUE)
++stopifnot(length(C2_legacy) == 2L, length(C2_edge) == 3L)
++stopifnot(identical(sort(unname(C2_edge[[3]])), c(5L, 6L, 11L, 12L, 13L)))
++
++# 3. Invalid edgeCoverage values raise an explicit error
++err_na <- tryCatch(localMaximumQCM(W, edgeCoverage = NA), error = function(e) e)
++stopifnot(inherits(err_na, "error"))
++err_num <- tryCatch(localMaximumQCM(W, edgeCoverage = 1), error = function(e) e)
++stopifnot(inherits(err_num, "error"))
++
++# 4. Top-level lmQCM() preserves default output when edgeCoverage = FALSE
++#    and forwards edgeCoverage = TRUE end-to-end on a real expression matrix
++data(sample.ExpressionSet)
++expr <- fastFilter(assayData(sample.ExpressionSet)$exprs, 0.2, 0.2)
++res_default <- lmQCM(expr)
++res_false   <- lmQCM(expr, edgeCoverage = FALSE)
++stopifnot(identical(res_default@clusters.id, res_false@clusters.id))
++
++H <- qr.Q(qr(diag(12) - 1/12))[, 1:11]
++f1 <- H[, 1]
++f2 <- 0.55 * H[, 1] + sqrt(1 - 0.55^2) * H[, 2]
++g5 <- 0.62 * f1 + 0.55 * f2; g5 <- g5 / sqrt(sum(g5^2))
++E <- rbind(
++  g1  = 0.96 * f1 + 0.28 * H[, 3],
++  g2  = 0.96 * f1 + 0.27 * H[, 3] + 0.07 * H[, 4],
++  g3  = 0.94 * f1 + 0.34 * H[, 5],
++  g4  = 0.94 * f1 + 0.34 * H[, 6],
++  g5  = g5,
++  g6  = 0.45 * g5 + 0.89 * f2,
++  g7  = 0.88 * f2 + 0.47 * H[, 7],
++  g8  = 0.88 * f2 + 0.47 * H[, 8],
++  g9  = 0.88 * f2 + 0.47 * H[, 9],
++  g10 = 0.88 * f2 + 0.47 * H[, 10]
++)
++colnames(E) <- paste0("S", 1:12)
++res_E_false <- lmQCM(E, gamma = 0.55, minClusterSize = 4, positiveCorrelation = TRUE, edgeCoverage = FALSE)
++res_E_true  <- lmQCM(E, gamma = 0.55, minClusterSize = 4, positiveCorrelation = TRUE, edgeCoverage = TRUE)
++stopifnot(length(res_E_false@clusters.id) == 1L,
++          length(res_E_true@clusters.id) == 2L,
++          nrow(res_E_true@eigengene.matrix) == 2L)

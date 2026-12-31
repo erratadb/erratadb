@@ -1,0 +1,114 @@
+id: EDB-2026-0013
+domain: "bioinformatics"
+title: "limma::contrasts.fit() uses a shared unweighted covariance approximation under gene-varying precision weights"
+discovered_at: "2026-12-02"
+submitted_at: "2026-12-11T09:00:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Gordon Smyth & Lizhong Chen (WEHI): documented the cov.coefficients approximation on ?contrasts.fit and introduced exact one-step lmFit(..., contrasts = cm) for least-squares in limma 4.0.0 (Nov 2026)"
+    - "Ben Kamholtz (@bennybuoy): closed-form balanced-orthogonal and batch-relevel MRE verification, method='robust' gap documentation, and contrastAsCoef() workaround verification"
+target:
+  package: "limma"
+  ecosystem: "bioconductor"
+  affected_versions: "* (post-hoc contrasts.fit() on gene-weighted fits or lmFit(method='robust'); verified through Bioconductor 3.24 release 4.0.1 and devel 4.1.5; limma >=4.0.0 adds opt-in one-step lmFit(..., contrasts=cm) for method='ls')"
+  affected_version_ranges:
+    - "*"
+  default_affected_in_latest: true
+  component: "contrasts.fit()"
+  source_locations:
+    - "R/contrasts.R :: contrasts.fit (limma 4.0.1:55-60,100-125)"
+    - "R/lmfit.R :: lmFit (limma 4.0.1:67)"
+  repo_url: "https://git.bioconductor.org/packages/limma"
+  downstream_exposure:
+    - name: "Galaxy tools-iuc (limma_voom.R)"
+      ecosystem: "bioconda"
+      note: "Calls post-hoc contrasts.fit() on weighted voom/voomQW fits."
+    - name: "Degust (voom-weights.R)"
+      ecosystem: "github"
+      note: "Calls post-hoc contrasts.fit() on voom fits."
+    - name: "Bioconductor scran::pseudoBulkDGE() (R/pseudoBulkDGE.R)"
+      ecosystem: "bioconductor"
+      note: "Calls post-hoc contrasts.fit() on weighted fits."
+    - name: "Official RNAseq123 workflow (F1000Research)"
+      ecosystem: "bioconductor"
+      note: "Demonstrates ~0+group+lane -> voom/voomQW -> lmFit -> contrasts.fit -> eBayes."
+defect_kind: "default_or_approximation_trap"
+failure_mode: "statistical_miscalibration"
+summary: |
+  As documented in ?contrasts.fit and ?MArrayLM, storing one unweighted cov.coefficients matrix reflects limma's 2002-2004 computation-time and memory design from when gene-varying weights were uncommon. Under gene-weighted lmFit() (voom() / voomWithQualityWeights()) on multi-factor, covariate, or blocked designs, post-hoc contrasts.fit() builds a shared cormatrix from (X'X)^(-1) instead of per-gene (X' W_g X)^(-1).
+
+  In the self-contained 500-gene synthetic MRE, this approximation breaks batch-relevel invariance (85 vs 0 BH < 0.05 calls vs exact 44 == 44; max |delta t| = 4.3699) and inflates null FPR under heterogeneous batch weights. Unweighted fits, 1D sample weights tagged via asMatrixWeights() with zero NAs, disjoint one-way ~ 0 + group designs, and direct coefficient testing without contrasts.fit() are unaffected.
+
+  Bioconductor 3.24 limma >= 4.0.0 added opt-in one-step lmFit()/voomLmFit(..., contrasts = cm) for exact 1-df moderated t-tests under method = 'ls'. Through release 4.0.1 and devel 4.1.5, post-hoc contrasts.fit() runs without warning, method = 'robust' with contrasts= errors at R/lmfit.R:67, and omnibus F-tests remain unweighted (EDB-2026-0014). Literature replays are deferred pending a follow-up write-up.
+severity:
+  level: "moderate"
+  trigger_conditions: "Weighted lmFit() (voom / voomWithQualityWeights / arrayWeights with NAs) + multi-factor, covariate, or crossed-block design + post-hoc contrasts.fit() (or lmFit(method = 'robust') in any limma version, where one-step contrasts= errors)."
+  downstream_impact: "Reference-batch-dependent moderated t-statistics and significance calls under post-hoc contrasts.fit() (85 vs 0 vs exact 44 == 44 BH < 0.05 calls in the 500-gene sandbox MRE; max |delta t| = 4.3699) and inflated null FPR on balanced 2x2 weighted designs (16.5% at nominal 5% in synthetic checks)."
+  estimated_prevalence: "default_usage"
+  evidence_level: "synthetic_mre"
+  empirical_impact: >
+    Self-contained synthetic sandbox MRE verification only (literature replays temporarily withheld from this
+    record pending a dedicated write-up): on a 500-gene additive ~ 0 + group + batch fixture with heterogeneous
+    batch weights, changing the reference batch level via relevel() shifts post-hoc contrasts.fit() BH < 0.05
+    calls from 85 to 0 (max |delta t| = 4.3699), whereas direct re-parameterization (contrastAsCoef()) and
+    limma >= 4.0.0 one-step lmFit(..., contrasts = cm) return exact 44 == 44 calls identically across reference
+    levels.
+  unaffected_regimes:
+    - "Unweighted fits or 1D sample-only weights (constant across genes, tagged via asMatrixWeights(w, dim(E)) with zero missing values)."
+    - "Disjoint one-way cell-means designs (~ 0 + group with zero covariates or blocking factors)."
+    - "Direct coefficient testing via topTable(fit, coef = ...) without post-hoc contrasts.fit()."
+    - "limma >= 4.0.0 one-step lmFit(..., contrasts = cm) or voomLmFit(..., contrasts = cm) under method = 'ls' for single-contrast moderated t-tests (see EDB-2026-0014 for omnibus F-tests)."
+breakage_scenarios:
+  - scenario: "Changing reference batch level via relevel() shifts DEGs on identical weighted data"
+    workflow: "Additive ~ 0 + group + batch design with heterogeneous batch weights fitted via lmFit() -> post-hoc contrasts.fit() -> eBayes()."
+    expected_outcome: "Biological contrast B - A is mathematically invariant to which batch level is coded as reference."
+    broken_outcome: "Post-hoc contrasts.fit() scales the contrast SE by a batch-reference-dependent factor (for a balanced 2x2 additive design with uniform batch weights w_ref and w_other, sqrt(2/3 + w_other/(3*w_ref))), shifting BH < 0.05 calls from 85 to 0 vs exact 44 == 44 (max |delta t| = 4.3699) in the 500-gene sandbox MRE."
+    real_world_example: "Reproduced in isolated Docker on the self-contained 500-gene synthetic fixture (repro.R)."
+  - scenario: "Robust regression (lmFit(method = 'robust')) cannot use limma 4.0+ one-step contrasts="
+    workflow: "Calling lmFit(v, design, method = 'robust', contrasts = cm) in limma >= 4.0.0 to obtain exact weighted contrast SEs alongside MASS::rlm() outlier-resistant regression."
+    expected_outcome: "One-step exact weighted contrast SEs work for method = 'robust' just as for method = 'ls'."
+    broken_outcome: "R/lmfit.R:67 explicitly aborts with 'the contrasts argument is not supported for robust regression.', requiring direct design re-parameterization via contrastAsCoef() for exact per-gene SEs."
+    real_world_example: "Verified from R/lmfit.R:67 in Bioconductor 3.24 release limma 4.0.1 and devel 4.1.5."
+reproduction:
+  language: "r"
+  runtime_version: "4.4"
+  script_file: "repro.R"
+  env_file: "env.yaml"
+  expected_behavior: "Re-parameterizing the design directly (putting the target contrast in the design matrix, or using lmFit(..., contrasts = cm) in limma >= 4.0.0) gives identical moderated t-statistics regardless of batch reference level."
+  actual_behavior: "Post-hoc contrasts.fit() changes t-statistics and significant gene counts when relevel(batch) changes the reference batch."
+workaround:
+  available: true
+  summary: "On limma >= 4.0.0 with method = 'ls', use one-step lmFit(..., contrasts = cm) or voomLmFit(..., contrasts = cm); on limma 3.x or with method = 'robust', re-parameterize the design matrix directly via contrastAsCoef() so the target contrast is a fitted model coefficient."
+  snippet: |
+    # Works identically on ALL limma versions (3.x and 4.x) and method = "robust":
+    # Re-parameterize design directly so the contrast is a fitted coefficient (no post-hoc contrasts.fit):
+    # For a single contrast vector c_vec (length ncol(design)):
+    dc <- limma::contrastAsCoef(design, contrast = c_vec, first = TRUE)
+    # If passing a plain matrix E rather than a voom EList `v`, also pass `weights = W`:
+    fit_exact <- limma::eBayes(limma::lmFit(v, dc$design))
+    res_exact <- limma::topTable(fit_exact, coef = 1, number = Inf)
+    # On limma >= 4.0.0 (method = "ls"), you can also pass contrasts directly:
+    # fit_exact <- limma::eBayes(limma::lmFit(v, design, contrasts = cm))
+  suggested_upstream_fix: "Emit an explicit console warning in R/contrasts.R :: contrasts.fit() whenever gene-varying weights are present on a non-disjoint design, update workflow examples to one-step lmFit(..., contrasts = cm), and extend exact one-step contrasts to method = 'robust'."
+  caveats: "Both contrastAsCoef() (all versions, including method = 'robust') and one-step lmFit(..., contrasts = cm) (limma >= 4.0.0, method = 'ls') compute exact single-contrast moderated t-statistics, eliminating batch-relevel shift to machine precision (max |delta t| = 1.776e-15 and 44 == 44 calls in sandbox verification). Because contrastAsCoef() requires a linearly independent set of contrasts (at most ncol(design) columns), testing multiple linearly dependent pairwise contrasts on limma 3.x or under method = 'robust' requires separate contrastAsCoef() fits per contrast (whereas limma >= 4.0.0 lmFit(..., contrasts = cm) handles arbitrary pairwise contrast matrices in a single pass for method = 'ls'). Neither workaround fixes multi-coefficient moderated omnibus F-tests (eBayes()$F, topTable(coef = 1:k), or decideTests(method = 'nestedF' | 'hierarchical')), which remain unweighted under 2D weights and are tracked separately in EDB-2026-0014."
+  verified_by_agent: true
+maintainer_status:
+  status: "documented_limitation"
+  upstream_commits:
+    - "limma 4.0.0 (Nov 2026): added one-step lmFit(..., contrasts = cm) and voomLmFit(..., contrasts = cm) for method='ls'"
+  patched_in_version: "4.0.0 (opt-in one-step lmFit(contrasts=) for method='ls'; post-hoc contrasts.fit() and method='robust' remain subject to the documented approximation)"
+  last_checked_at: "2026-12-25T13:00:00Z"
+  notes: "Known limitation documented in ?contrasts.fit reflecting limma's 2002-2004 computation-time and memory design when gene-varying weights were uncommon. Gordon Smyth & Lizhong Chen shipped exact one-step lmFit(..., contrasts=cm) in limma 4.0.0 (Bioc 3.24, Nov 2026) for method='ls'. Post-hoc contrasts.fit() still runs without warning (verified through release 4.0.1 and devel 4.1.5) and method='robust' with contrasts= errors at R/lmfit.R:67. Published-literature replays are held pending a separate follow-up write-up."
+references:
+  - label: "Bioconductor limma Package"
+    url: "https://bioconductor.org/packages/limma"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-31T06:39:23Z"
+  report_file: "verification.json"
+  execution_mode: "docker_isolated"

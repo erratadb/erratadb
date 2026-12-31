@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0164",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1007/s12035-026-06169-0",
+  "pmcid": "PMC13759453",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC13759453)",
+  "input_sha256": "83522498fd16f61942a0861b8040ecabfcb87b9141511a80fb285c11ce459e0b",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Alsamman AM, Ibrahim MS, Mousa KH, et al. (2026). NeuroBase: A Web-Based Transcriptomic Resource and R Package for Cross-Disorder Analysis of Neurodegenerative and Neuropsychiatric Diseases. Molecular Neurobiology.",
+    "doi": "10.1007/s12035-026-06169-0",
+    "pmcid": "PMC13759453",
+    "data_accession": "Open-data supplement (PMC13759453)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13759453_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "83522498fd16f61942a0861b8040ecabfcb87b9141511a80fb285c11ce459e0b",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13759453.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "43018819"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition (9 brain cohorts, N=210)",
+    "primary_contrast": "9 cohorts pooled",
+    "n_genes_tested": 10588,
+    "n_replaced": 199,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 22
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 5018,
+    "n_sig_delta_ge_1": 17,
+    "n_sig_same_sign": 8,
+    "n_sig_flips": 35,
+    "n_hidden_degs_gained": 31,
+    "n_overstated_degs_lost": 2,
+    "max_abs_delta_sig": 5.2861,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.457,
+      "voom_med_err_fixed": 0.545,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "13/17 (76.5%)",
+          "flip_agree": "35/35 (100.0%)",
+          "spearman_bug_vs_fix": "0.665 -> 0.891"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "14/17 (82.4%)",
+          "flip_agree": "34/35 (97.1%)",
+          "spearman_bug_vs_fix": "0.7404 -> 0.8709"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "14/17 (82.4%)",
+          "flip_agree": "35/35 (100.0%)",
+          "spearman_bug_vs_fix": "0.5658 -> 0.9409"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "17/17 (100.0%)",
+          "flip_agree": "35/35 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "LOC124901736",
+        "symbol": "LOC124901736",
+        "baseMean": 1.9,
+        "padj": 0.005631,
+        "original_lfc": 3.4096,
+        "patched_lfc": -1.8765,
+        "delta_lfc": -5.2861,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "CHRM2",
+        "symbol": "CHRM2",
+        "baseMean": 4.8,
+        "padj": 0.008652,
+        "original_lfc": 1.8509,
+        "patched_lfc": -1.2344,
+        "delta_lfc": -3.0853,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "LOC107987078",
+        "symbol": "LOC107987078",
+        "baseMean": 15.4,
+        "padj": 0.0002273,
+        "original_lfc": 0.4295,
+        "patched_lfc": -2.406,
+        "delta_lfc": -2.8355,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "LOC105375435",
+        "symbol": "LOC105375435",
+        "baseMean": 2.6,
+        "padj": 0.04012,
+        "original_lfc": 1.1638,
+        "patched_lfc": -1.2631,
+        "delta_lfc": -2.4269,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "INTS6",
+        "symbol": "INTS6",
+        "baseMean": 14.1,
+        "padj": 8.772e-08,
+        "original_lfc": 0.2396,
+        "patched_lfc": -2.1173,
+        "delta_lfc": -2.3569,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "LOC105375521",
+        "symbol": "LOC105375521",
+        "baseMean": 14.0,
+        "padj": 0.002097,
+        "original_lfc": -0.4026,
+        "patched_lfc": -2.5569,
+        "delta_lfc": -2.1543,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "MYEF2",
+        "symbol": "MYEF2",
+        "baseMean": 5.6,
+        "padj": 0.01225,
+        "original_lfc": 0.225,
+        "patched_lfc": -1.7446,
+        "delta_lfc": -1.9696,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "LOC124902144",
+        "symbol": "LOC124902144",
+        "baseMean": 10.1,
+        "padj": 9.924e-08,
+        "original_lfc": -4.6685,
+        "patched_lfc": -2.9079,
+        "delta_lfc": 1.7607,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "THBS4-AS1",
+        "symbol": "THBS4-AS1",
+        "baseMean": 15.2,
+        "padj": 0.0008136,
+        "original_lfc": -3.098,
+        "patched_lfc": -1.4184,
+        "delta_lfc": 1.6796,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LOC107984011",
+        "symbol": "LOC107984011",
+        "baseMean": 9.3,
+        "padj": 0.009623,
+        "original_lfc": 0.5256,
+        "patched_lfc": -1.0122,
+        "delta_lfc": -1.5378,
+        "sign_flip": true
+      }
+    ]
+  }
+}

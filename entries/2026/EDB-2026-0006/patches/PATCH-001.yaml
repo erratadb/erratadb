@@ -1,0 +1,21 @@
+id: PATCH-001
+entry_id: EDB-2026-0006
+title: Warn on > INT_MAX quantile-mapping blow-ups and guard non-finite outputs in
+  ComBat_seq match_quantiles()
+kind: unified_diff
+target_versions: <=3.63.1 (all current Bioconductor release and devel versions)
+patch_file: PATCH-001.patch
+apply_command: git apply PATCH-001.patch && R CMD INSTALL .
+author:
+  name: Ben Kamholtz
+  handle: bennybuoy
+  orcid: 0009-0002-7144-2239
+submitted_at: '2026-12-11T10:06:00Z'
+verification_status: patch_attached
+summary: Single unified diff against Bioconductor sva devel warning when ComBat_seq()
+  match_quantiles() extrapolates past 32-bit INT_MAX, guarding non-finite quantile
+  outputs, and handling the phi == 0 Poisson limit.
+notes: 'Staged in bennybuoy/sva-bioc-fixes PR #4 because jtleek/sva-devel has had
+  zero commits since 2020.'
+tested_baseline_commit: f0d3b1f
+staging_pr_url: https://github.com/bennybuoy/sva-bioc-fixes/pull/4

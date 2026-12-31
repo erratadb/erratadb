@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0137",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.7554/eLife.88895",
+  "pmcid": "PMC11186631",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC11186631)",
+  "input_sha256": "a8dc43a85c143e2ad1fe0b5bfcf83682b8551d195bdef7bdda86696d392b12f2",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Lin MS, Jo SY, Luebeck J, et al. (2024). Transcriptional immune suppression and up-regulation of double-stranded DNA damage and repair repertoires in ecDNA-containing tumors. eLife.",
+    "doi": "10.7554/eLife.88895",
+    "pmcid": "PMC11186631",
+    "data_accession": "Open-data supplement (PMC11186631)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11186631_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "a8dc43a85c143e2ad1fe0b5bfcf83682b8551d195bdef7bdda86696d392b12f2",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11186631.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "38896472"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ batch + condition (N=866 main / 1,427 full; lfcThreshold=log2(1.1))",
+    "primary_contrast": "ecDNA vs Non-ecDNA",
+    "n_genes_tested": 19458,
+    "n_replaced": 2166,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 866
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 2693,
+    "n_sig_delta_ge_1": 81,
+    "n_sig_same_sign": 57,
+    "n_sig_flips": 42,
+    "n_hidden_degs_gained": 99,
+    "n_overstated_degs_lost": 87,
+    "max_abs_delta_sig": 3.7705,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.027,
+      "voom_med_err_fixed": 0.911,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "51/81 (63.0%)",
+          "flip_agree": "37/42 (88.1%)",
+          "spearman_bug_vs_fix": "0.3733 -> 0.5618"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "49/81 (60.5%)",
+          "flip_agree": "37/42 (88.1%)",
+          "spearman_bug_vs_fix": "0.4665 -> 0.6743"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "50/81 (61.7%)",
+          "flip_agree": "29/42 (69.0%)",
+          "spearman_bug_vs_fix": "0.1654 -> 0.3134"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "68/81 (84.0%)",
+          "flip_agree": "36/42 (85.7%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000109132.7",
+        "symbol": "PHOX2B",
+        "baseMean": 2.1,
+        "padj": 0.007118,
+        "original_lfc": 2.6596,
+        "patched_lfc": -1.1109,
+        "delta_lfc": -3.7705,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000175646.4",
+        "symbol": "PRM1",
+        "baseMean": 0.3,
+        "padj": 0.0288,
+        "original_lfc": 6.8258,
+        "patched_lfc": 3.0941,
+        "delta_lfc": -3.7317,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000118702.9",
+        "symbol": "GHRH",
+        "baseMean": 2.5,
+        "padj": 0.0003355,
+        "original_lfc": -4.8639,
+        "patched_lfc": -1.2527,
+        "delta_lfc": 3.6112,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000187533.14",
+        "symbol": "PRR27",
+        "baseMean": 2.9,
+        "padj": 0.0144,
+        "original_lfc": 4.4369,
+        "patched_lfc": 1.0094,
+        "delta_lfc": -3.4274,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000204687.4",
+        "symbol": "MAS1L",
+        "baseMean": 1.1,
+        "padj": 0.01422,
+        "original_lfc": 2.2545,
+        "patched_lfc": -0.7413,
+        "delta_lfc": -2.9958,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000135346.9",
+        "symbol": "CGA",
+        "baseMean": 8.9,
+        "padj": 0.00785,
+        "original_lfc": -1.9832,
+        "patched_lfc": 0.8238,
+        "delta_lfc": 2.807,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000075388.4",
+        "symbol": "FGF4",
+        "baseMean": 54.1,
+        "padj": 1.015e-13,
+        "original_lfc": 0.4703,
+        "patched_lfc": 3.2561,
+        "delta_lfc": 2.7858,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000170044.8",
+        "symbol": "ZPLD1",
+        "baseMean": 24.2,
+        "padj": 0.0228,
+        "original_lfc": 3.141,
+        "patched_lfc": 0.5453,
+        "delta_lfc": -2.5957,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000157005.4",
+        "symbol": "SST",
+        "baseMean": 311.8,
+        "padj": 0.0007965,
+        "original_lfc": 3.8193,
+        "patched_lfc": 1.2276,
+        "delta_lfc": -2.5917,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000140465.14",
+        "symbol": "CYP1A1",
+        "baseMean": 24.7,
+        "padj": 0.007478,
+        "original_lfc": 3.0611,
+        "patched_lfc": 0.7126,
+        "delta_lfc": -2.3485,
+        "sign_flip": false
+      }
+    ]
+  }
+}

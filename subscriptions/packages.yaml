@@ -1,0 +1,48 @@
+schema_version: "1.0"
+# Opt-in maintainer notification preferences.
+# Every package automatically has free Atom/RSS and JSON feeds under /feeds/packages/<pkg>.{xml,json}
+# and every domain has /feeds/domains/<domain>.{xml,json}.
+# ErrataDB NEVER opens automated issues or emails maintainers unless `maintainer_opted_in: true` is set by PR.
+packages:
+  DESeq2:
+    ecosystem: bioconductor
+    preferred_mode: rss_only
+    min_severity: low
+    maintainer_opted_in: false
+    notes: "Upstream GitHub issues/PRs locked to collaborators; subscribe via /feeds/packages/deseq2.xml or .json."
+  pydeseq2:
+    ecosystem: pypi
+    preferred_mode: rss_only
+    min_severity: low
+    maintainer_opted_in: false
+    notes: "Subscribe via /feeds/packages/pydeseq2.xml or open a PR to opt in to webhook/issue notifications."
+  sva:
+    ecosystem: bioconductor
+    preferred_mode: rss_only
+    min_severity: low
+    maintainer_opted_in: false
+    notes: "Subscribe via /feeds/packages/sva.xml or .json."
+  limma:
+    ecosystem: bioconductor
+    preferred_mode: rss_only
+    min_severity: low
+    maintainer_opted_in: false
+    notes: "Subscribe via /feeds/packages/limma.xml or .json; WEHI maintainers may opt in to private email digests by PR."
+  edgeR:
+    ecosystem: bioconductor
+    preferred_mode: rss_only
+    min_severity: low
+    maintainer_opted_in: false
+    notes: "Subscribe via /feeds/packages/edger.xml or .json."
+  lmQCM:
+    ecosystem: cran
+    preferred_mode: rss_only
+    min_severity: low
+    maintainer_opted_in: false
+    notes: "Subscribe via /feeds/packages/lmqcm.xml or .json."
+  apeglm:
+    ecosystem: bioconductor
+    preferred_mode: rss_only
+    min_severity: low
+    maintainer_opted_in: false
+    notes: "Subscribe via /feeds/packages/apeglm.xml or .json."

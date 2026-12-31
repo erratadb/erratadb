@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0149",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s44161-025-00626-0",
+  "pmcid": "PMC11994452",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC11994452)",
+  "input_sha256": "25a2c0ea9c7e56a8d00314d24d053166e37e06d5fbcadde3711a0084cea45ec6",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Leblanc FJA, Yiu CHK, Moreira LM, et al. (2025). Single-nucleus multi-omics implicates androgen receptor signaling in cardiomyocytes and NR4A1 regulation in fibroblasts during atrial fibrillation. Nature Cardiovascular Research.",
+    "doi": "10.1038/s44161-025-00626-0",
+    "pmcid": "PMC11994452",
+    "data_accession": "Open-data supplement (PMC11994452)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11994452_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "25a2c0ea9c7e56a8d00314d24d053166e37e06d5fbcadde3711a0084cea45ec6",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11994452.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "40133651"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ SEX + condition (N=62 AFib vs SR)",
+    "primary_contrast": "AFib vs SR",
+    "n_genes_tested": 35780,
+    "n_replaced": 787,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 62
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 4171,
+    "n_sig_delta_ge_1": 38,
+    "n_sig_same_sign": 35,
+    "n_sig_flips": 8,
+    "n_hidden_degs_gained": 28,
+    "n_overstated_degs_lost": 7,
+    "max_abs_delta_sig": 3.008,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.167,
+      "voom_med_err_fixed": 0.381,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "28/38 (73.7%)",
+          "flip_agree": "8/8 (100.0%)",
+          "spearman_bug_vs_fix": "0.6263 -> 0.8001"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "28/38 (73.7%)",
+          "flip_agree": "8/8 (100.0%)",
+          "spearman_bug_vs_fix": "0.7256 -> 0.7828"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "28/38 (73.7%)",
+          "flip_agree": "8/8 (100.0%)",
+          "spearman_bug_vs_fix": "0.5247 -> 0.6885"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "37/38 (97.4%)",
+          "flip_agree": "8/8 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000123454.12",
+        "symbol": "DBH",
+        "baseMean": 2.9,
+        "padj": 0.03938,
+        "original_lfc": -3.1166,
+        "patched_lfc": -0.1086,
+        "delta_lfc": 3.008,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000270225.1",
+        "symbol": "MTCO2P22",
+        "baseMean": 32.5,
+        "padj": 1.655e-06,
+        "original_lfc": -0.0331,
+        "patched_lfc": -2.9603,
+        "delta_lfc": -2.9272,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000184995.7",
+        "symbol": "IFNE",
+        "baseMean": 4.5,
+        "padj": 0.0488,
+        "original_lfc": 2.8047,
+        "patched_lfc": 0.032,
+        "delta_lfc": -2.7727,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000248713.1",
+        "symbol": "C4orf54",
+        "baseMean": 328.2,
+        "padj": 7.668e-05,
+        "original_lfc": -3.5652,
+        "patched_lfc": -1.2421,
+        "delta_lfc": 2.3231,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000103888.17",
+        "symbol": "CEMIP",
+        "baseMean": 413.8,
+        "padj": 1.014e-09,
+        "original_lfc": 1.2589,
+        "patched_lfc": 3.4826,
+        "delta_lfc": 2.2237,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000242472.1",
+        "symbol": "IGHJ5",
+        "baseMean": 16.9,
+        "padj": 2.551e-05,
+        "original_lfc": 0.0248,
+        "patched_lfc": 2.2069,
+        "delta_lfc": 2.1821,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000287478.1",
+        "symbol": "ENSG00000287478",
+        "baseMean": 6.7,
+        "padj": 2.011e-07,
+        "original_lfc": 1.7801,
+        "patched_lfc": 3.8148,
+        "delta_lfc": 2.0347,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000205420.11",
+        "symbol": "KRT6A",
+        "baseMean": 3.3,
+        "padj": 0.003475,
+        "original_lfc": 0.0373,
+        "patched_lfc": 2.034,
+        "delta_lfc": 1.9967,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000224373.3",
+        "symbol": "IGHV4-59",
+        "baseMean": 20.4,
+        "padj": 0.001954,
+        "original_lfc": 0.018,
+        "patched_lfc": 1.9183,
+        "delta_lfc": 1.9003,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000241351.3",
+        "symbol": "IGKV3-11",
+        "baseMean": 42.3,
+        "padj": 0.00162,
+        "original_lfc": -0.0045,
+        "patched_lfc": 1.818,
+        "delta_lfc": 1.8226,
+        "sign_flip": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+id: PATCH-001
+entry_id: EDB-2026-0001
+title: Non-mutating safe_lfcShrink() wrapper pairing replaceCounts with zero-SE masking
+kind: runtime_hotfix
+target_versions: <=1.54.2 (release) and <1.55.6 (devel; all DESeq2 versions with default useReplaced = FALSE)
+tested_baseline_version: 1.46.0
+patch_file: PATCH-001.R
+apply_command: '# Inspect EDB-2026-0001-PATCH-001.R before sourcing in your R session'
+author:
+  name: Ben Kamholtz
+  handle: bennybuoy
+  orcid: 0009-0002-7144-2239
+submitted_at: '2026-12-14T10:45:00Z'
+verification_status: patch_attached
+summary: Drop-in non-mutating safe_lfcShrink() R wrapper that swaps Cook-replaced
+  counts into a local copy of dds and masks replaced all-zero rows (lfcSE == 0) before
+  calling DESeq2::lfcShrink().
+notes: Grounded directly in the sandbox-verified EDB-2026-0001 workaround. Compatible
+  with DESeq2 <=1.54.2 (release) and <1.55.6 (devel); devel >=1.55.6 removed Cook's replacement.

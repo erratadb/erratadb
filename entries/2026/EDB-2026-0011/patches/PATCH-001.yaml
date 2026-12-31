@@ -1,0 +1,23 @@
+id: PATCH-001
+entry_id: EDB-2026-0011
+title: Forward custom span and recompute FStat/RightP after pass-2 refit in fitFDistUnequalDF1()
+kind: unified_diff
+target_versions: '>=3.62.0, <4.0.1 (pinned Bioconductor 3.20-3.23 / limma 4.0.0; fixed
+  in release 4.0.1 and devel 4.1.1)'
+patch_file: PATCH-001.patch
+apply_command: git apply PATCH-001.patch && R CMD INSTALL .
+author:
+  name: Ben Kamholtz
+  handle: bennybuoy
+  orcid: 0009-0002-7144-2239
+submitted_at: '2026-12-11T10:11:00Z'
+verification_status: upstream_merged
+summary: Forwards custom span into the Recall() pass-2 weighted refit and recomputes
+  FStat and RightP in R/fitFDistUnequalDF1.R under robust = TRUE.
+notes: 'Updated 2026-12-19: Merged upstream by Gordon Smyth in Bioconductor limma devel
+  4.1.1 (commit 147368d, 2 Dec 2026) and backported to Bioconductor 3.24 release limma
+  4.0.1 (commit f71c462, 17 Dec 2026). Useful as a backport patch for pinned limma
+  3.62.0-4.0.0 environments.'
+verified_digest: 2853fede5847b9992f0fd11fedf4b28a848e2a9642ff6caf3a4f5151ef197274
+staging_pr_url: https://github.com/bennybuoy/limma-bioc-fixes/pull/1
+upstream_commit_url: https://code.bioconductor.org/browse/limma/commit/147368d

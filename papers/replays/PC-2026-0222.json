@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0222",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s42255-021-00378-8",
+  "pmcid": "PMC9304985",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA",
+  "input_sha256": "5e99771613f58c9a2e93e19c8105f81e1ae6559e6cd9313e8f9700dd85ab2419",
+  "input_sha256_scope": "paired_replay_detail_json",
+  "input_sha256_description": "SHA-256 of the archived paired-replay detail artifact (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Gorelick AN, Kim M, Chatila WK, et al. (2021). Respiratory complex and tissue lineage drive recurrent mutations in tumour mtDNA. Nature Metabolism.",
+    "doi": "10.1038/s42255-021-00378-8",
+    "pmcid": "PMC9304985",
+    "data_accession": "TCGA",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "data/paper_details/PMID33833465.json",
+    "replay_artifact_sha256": "5e99771613f58c9a2e93e19c8105f81e1ae6559e6cd9313e8f9700dd85ab2419",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMID33833465.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "33833465"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "16 TCGA mtDNA vs WT contrasts (N=13-345)",
+    "primary_contrast": "16 TCGA mtDNA vs WT",
+    "n_genes_tested": 8745,
+    "n_replaced": 110,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 247
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 3820,
+    "n_sig_delta_ge_1": 1,
+    "n_sig_same_sign": 0,
+    "n_sig_flips": 2,
+    "n_hidden_degs_gained": 4,
+    "n_overstated_degs_lost": 1,
+    "max_abs_delta_sig": 1.0899,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.335,
+      "voom_med_err_fixed": 0.245,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.5651 -> 0.8929"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.6315 -> 0.9409"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.5001 -> 0.8668"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "2/2 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "RAPGEFL1|51195",
+        "symbol": "RAPGEFL1|51195",
+        "baseMean": 140.2,
+        "padj": 0.002611,
+        "original_lfc": 0.6874,
+        "patched_lfc": -0.4026,
+        "delta_lfc": -1.0899,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "CAPN3|825",
+        "symbol": "CAPN3|825",
+        "baseMean": 682.9,
+        "padj": 2.526e-24,
+        "original_lfc": 1.5609,
+        "patched_lfc": 2.3201,
+        "delta_lfc": 0.7593,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "CTSK|1513",
+        "symbol": "CTSK|1513",
+        "baseMean": 1691.5,
+        "padj": 0.0006804,
+        "original_lfc": 0.0667,
+        "patched_lfc": 0.8119,
+        "delta_lfc": 0.7452,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "SEMA7A|8482",
+        "symbol": "SEMA7A|8482",
+        "baseMean": 122.8,
+        "padj": 3.672e-07,
+        "original_lfc": -0.1577,
+        "patched_lfc": -0.8759,
+        "delta_lfc": -0.7182,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "MRC2|9902",
+        "symbol": "MRC2|9902",
+        "baseMean": 1040.3,
+        "padj": 6.017e-09,
+        "original_lfc": -0.5816,
+        "patched_lfc": -1.12,
+        "delta_lfc": -0.5384,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "FOSB|2354",
+        "symbol": "FOSB|2354",
+        "baseMean": 1914.1,
+        "padj": 8.995e-05,
+        "original_lfc": -0.7071,
+        "patched_lfc": -1.2111,
+        "delta_lfc": -0.5041,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "CCDC28B|79140",
+        "symbol": "CCDC28B|79140",
+        "baseMean": 384.0,
+        "padj": 0.03705,
+        "original_lfc": 0.8683,
+        "patched_lfc": 0.3692,
+        "delta_lfc": -0.4991,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "COL6A2|1292",
+        "symbol": "COL6A2|1292",
+        "baseMean": 6695.9,
+        "padj": 4.948e-10,
+        "original_lfc": -0.7438,
+        "patched_lfc": -1.2408,
+        "delta_lfc": -0.4971,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "MFGE8|4240",
+        "symbol": "MFGE8|4240",
+        "baseMean": 1393.2,
+        "padj": 1.389e-08,
+        "original_lfc": -0.449,
+        "patched_lfc": -0.9365,
+        "delta_lfc": -0.4876,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "SERPINE1|5054",
+        "symbol": "SERPINE1|5054",
+        "baseMean": 4018.9,
+        "padj": 1.943e-10,
+        "original_lfc": -1.3753,
+        "patched_lfc": -1.8595,
+        "delta_lfc": -0.4842,
+        "sign_flip": false
+      }
+    ]
+  }
+}

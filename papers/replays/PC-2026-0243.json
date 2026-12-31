@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0243",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.64898/2026.03.10.710544",
+  "pmcid": "PMC13061046",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE324044",
+  "source_data_accession": "GSE324044, GSE324265",
+  "input_sha256": "e9ab0c15966b5ff917ab91c0e1b5395159e30014827f6d64522864533d4914e6",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Barnacle JR, Bangani N, Slawinski H, et al. (2026). Contribution of cytotoxic CD8 T cells, neutrophils and type 1 interferon signaling to hyperinflammation in HIV-associated TB meningitis. bioRxiv.",
+    "doi": "10.64898/2026.03.10.710544",
+    "pmcid": "PMC13061046",
+    "data_accession": "GSE324044, GSE324265",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13061046_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "e9ab0c15966b5ff917ab91c0e1b5395159e30014827f6d64522864533d4914e6",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13061046.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "41959528",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13061046/replay_PMC13061046.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Blood bulk RNA-seq (GSE324265, n=125): ~ timepoint (unpaired D0 n=40, D7 n=35, D14 n=28, D56 n=22; filter raw counts >=5 in >=5 samples; DESeq2 + apeglm, fgsea ranked by shrunken log2FC; paired ~ patient_id + timepoint sensitivity has max cell n=1 -> immune). CSF bulk RNA-seq (GSE324044, n=64): Fig 5C explicitly reports both unpaired ~ batch + tp_grp (Ear...",
+    "primary_contrast": "GSE324265_Blood_unpaired_D7_vs_D0",
+    "n_genes_tested": 16617,
+    "n_replaced": 89,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 125
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 150,
+    "n_sig_delta_ge_1": 0,
+    "n_sig_same_sign": 0,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 0,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 0.3249,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.179 -> 0.4158"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.2512 -> 0.5698"
+        },
+        {
+          "method": "Group Median Expression",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.1072 -> 0.4567"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000189221",
+        "symbol": "MAOA",
+        "baseMean": 28.8,
+        "padj": 0.02458,
+        "original_lfc": 1.0696,
+        "patched_lfc": 1.3945,
+        "delta_lfc": 0.3249,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000163958",
+        "symbol": "ZDHHC19",
+        "baseMean": 12.6,
+        "padj": 0.008156,
+        "original_lfc": 0.0105,
+        "patched_lfc": -0.0275,
+        "delta_lfc": -0.038,
+        "sign_flip": true
+      }
+    ]
+  }
+}

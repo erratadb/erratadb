@@ -1,0 +1,56 @@
+schema_version: '1.0'
+entry_id: EDB-2026-0004
+effective_affected_ranges:
+- '*'
+open_ended_until_fixed: true
+first_affected_version: 0.7.0
+latest_upstream_version: 0.7.0
+last_upstream_check_at: '2026-12-27T12:15:28Z'
+tested_versions:
+- version: 0.4.7
+  ecosystem: pypi
+  status: api_incompatible
+  checked_at: '2026-12-27T12:15:28Z'
+  method: backtest_bisect
+  container_image: erratadb-sandbox-py:local
+  notes: 'API incompatible (exit=1): [runner] Missing result JSON block'
+- version: 0.5.0
+  ecosystem: pypi
+  status: api_incompatible
+  checked_at: '2026-12-27T12:15:28Z'
+  method: backtest_bisect
+  container_image: erratadb-sandbox-py:local
+  notes: 'API incompatible (exit=1): [runner] Missing result JSON block'
+- version: 0.5.3
+  ecosystem: pypi
+  status: api_incompatible
+  checked_at: '2026-12-27T12:15:28Z'
+  method: backtest_bisect
+  container_image: erratadb-sandbox-py:local
+  notes: 'API incompatible (exit=1): [runner] Missing result JSON block'
+- version: 0.5.4
+  ecosystem: pypi
+  status: api_incompatible
+  checked_at: '2026-12-27T12:15:28Z'
+  method: backtest_bisect
+  container_image: erratadb-sandbox-py:local
+  notes: 'API incompatible (exit=1): [runner] Missing result JSON block'
+- version: 0.6.0
+  ecosystem: pypi
+  status: api_incompatible
+  checked_at: '2026-12-27T12:15:28Z'
+  method: backtest_bisect
+  container_image: erratadb-sandbox-py:local
+  notes: 'API incompatible (exit=1): [runner] Missing result JSON block'
+- version: 0.7.0
+  ecosystem: pypi
+  status: reproduced
+  checked_at: '2026-12-27T12:14:23Z'
+  method: sandbox_docker
+  expected_value: 3.333686
+  actual_value: -3.336981
+  metric_name: G0_ko_vs_wt_shrunk_lfc_sign_flip
+  max_abs_diff: 6.670667
+  workaround_value: 3.333686
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-py:local

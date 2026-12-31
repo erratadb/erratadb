@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0130",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3389/fcell.2026.1974822",
+  "pmcid": "PMC13713623",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA-THCA",
+  "input_sha256": "11a468b388a305a4832f7945f260d55ee93b17165c7850ccd595d0fd0a03eb32",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Fu T, Li Y, Huang G, et al. (2026). Methylation-associated downregulation of CRABP1 marks an aggressive malignant epithelial cell state in thyroid carcinoma. Frontiers in Cell and Developmental Biology.",
+    "doi": "10.3389/fcell.2026.1974822",
+    "pmcid": "PMC13713623",
+    "data_accession": "TCGA-THCA",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13713623_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "11a468b388a305a4832f7945f260d55ee93b17165c7850ccd595d0fd0a03eb32",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13713623.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42952974",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13713623/replay_PMC13713623.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ nodal_group (single-factor DESeq2 + lfcShrink(type='apeglm') on TCGA-THCA STAR primary tumor counts: N1 [N1/N1a/N1b, n=223] vs N0 [n=229])",
+    "primary_contrast": "TCGA-THCA primary tumors: N1 vs N0 (single-factor ~ nodal_group)",
+    "n_genes_tested": 38570,
+    "n_replaced": 2828,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 452
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 13814,
+    "n_sig_delta_ge_1": 152,
+    "n_sig_same_sign": 120,
+    "n_sig_flips": 75,
+    "n_hidden_degs_gained": 85,
+    "n_overstated_degs_lost": 215,
+    "max_abs_delta_sig": 6.9805,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.782,
+      "voom_med_err_fixed": 0.586,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "127/152 (83.6%)",
+          "flip_agree": "70/75 (93.3%)",
+          "spearman_bug_vs_fix": "0.5973 -> 0.8196"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "128/152 (84.2%)",
+          "flip_agree": "69/75 (92.0%)",
+          "spearman_bug_vs_fix": "0.6368 -> 0.8469"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "131/152 (86.2%)",
+          "flip_agree": "51/75 (68.0%)",
+          "spearman_bug_vs_fix": "0.4173 -> 0.6182"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "140/152 (92.1%)",
+          "flip_agree": "68/75 (90.7%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000165556.10",
+        "symbol": "CDX2",
+        "baseMean": 0.9,
+        "padj": 0.01609,
+        "original_lfc": -6.4234,
+        "patched_lfc": 0.5571,
+        "delta_lfc": 6.9805,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000167244.21",
+        "symbol": "IGF2",
+        "baseMean": 17.9,
+        "padj": 3.497e-08,
+        "original_lfc": -3.9697,
+        "patched_lfc": 0.9174,
+        "delta_lfc": 4.8871,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000263146.2",
+        "symbol": "LINC01896",
+        "baseMean": 0.8,
+        "padj": 0.0003835,
+        "original_lfc": -6.6102,
+        "patched_lfc": -2.0132,
+        "delta_lfc": 4.5971,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000163501.7",
+        "symbol": "IHH",
+        "baseMean": 2.1,
+        "padj": 0.0001314,
+        "original_lfc": -5.1864,
+        "patched_lfc": -0.8622,
+        "delta_lfc": 4.3242,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000104938.18",
+        "symbol": "CLEC4M",
+        "baseMean": 1.1,
+        "padj": 0.003341,
+        "original_lfc": 4.7931,
+        "patched_lfc": 0.6795,
+        "delta_lfc": -4.1136,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000084628.10",
+        "symbol": "NKAIN1",
+        "baseMean": 5.5,
+        "padj": 0.01434,
+        "original_lfc": -4.2058,
+        "patched_lfc": -0.3549,
+        "delta_lfc": 3.8509,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000270307.1",
+        "symbol": "MTATP6P2",
+        "baseMean": 13.4,
+        "padj": 5.334e-08,
+        "original_lfc": -4.2414,
+        "patched_lfc": -0.9818,
+        "delta_lfc": 3.2596,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000263483.1",
+        "symbol": "MTATP6P3",
+        "baseMean": 1.0,
+        "padj": 3.402e-05,
+        "original_lfc": -5.409,
+        "patched_lfc": -2.3729,
+        "delta_lfc": 3.0361,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000108849.8",
+        "symbol": "PPY",
+        "baseMean": 14.5,
+        "padj": 5.394e-29,
+        "original_lfc": -6.6839,
+        "patched_lfc": -3.6704,
+        "delta_lfc": 3.0134,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000067842.17",
+        "symbol": "ATP2B3",
+        "baseMean": 2.1,
+        "padj": 9.577e-15,
+        "original_lfc": -5.3063,
+        "patched_lfc": -2.3138,
+        "delta_lfc": 2.9925,
+        "sign_flip": false
+      }
+    ]
+  }
+}

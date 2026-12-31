@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0213",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s42003-024-06325-z",
+  "pmcid": "PMC11127974",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE115650",
+  "source_data_accession": "GSE115650",
+  "input_sha256": "74e10eb6a589fb54aef51534cd09251f23d334c01b27e19881e105f305e4d8da",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Schätzl T, Todorow V, Kaiser L, et al. (2024). Meta-analysis towards FSHD reveals misregulation of neuromuscular junction, nuclear envelope, and spliceosome. Communications Biology.",
+    "doi": "10.1038/s42003-024-06325-z",
+    "pmcid": "PMC11127974",
+    "data_accession": "GSE115650",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11127974_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "74e10eb6a589fb54aef51534cd09251f23d334c01b27e19881e105f305e4d8da",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11127974.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "38796645",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC11127974/replay_PMC11127974.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Pairwise two-group categorical DESeq2 + lfcShrink(type='apeglm') contrasts of Wang et al. MRI-informed FSHD skeletal muscle biopsies (GSE115650) vs healthy controls (~ group_bin): Group 4 vs Control (6 vs 9, published in Supplementary Data 1 Sheet 8_c and primary focus of nuclear-envelope/MAJIQ sub-analyses), Group 3 vs Control (13 vs 9, Sheet 8_b), Group...",
+    "primary_contrast": "Group4_vs_Control (6 vs 9, published in Supplementary Data 1 Sheet 8_c)",
+    "n_genes_tested": 25361,
+    "n_replaced": 44,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 15
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 12255,
+    "n_sig_delta_ge_1": 2,
+    "n_sig_same_sign": 1,
+    "n_sig_flips": 2,
+    "n_hidden_degs_gained": 0,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 3.9485,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.685,
+      "voom_med_err_fixed": 0.302,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "2/2 (100.0%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.4282 -> 0.8581"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "2/2 (100.0%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.3746 -> 0.9185"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "2/2 (100.0%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.5311 -> 0.7739"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "2/2 (100.0%)",
+          "flip_agree": "2/2 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000103316",
+        "symbol": "CRYM",
+        "baseMean": 23.9,
+        "padj": 9.074e-06,
+        "original_lfc": -6.9515,
+        "patched_lfc": -3.003,
+        "delta_lfc": 3.9485,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000165312",
+        "symbol": "OTUD1",
+        "baseMean": 1269.9,
+        "padj": 0.04873,
+        "original_lfc": -0.2892,
+        "patched_lfc": 0.8457,
+        "delta_lfc": 1.1349,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000279092",
+        "symbol": "ENSG00000279092",
+        "baseMean": 8.2,
+        "padj": 0.0409,
+        "original_lfc": -0.1564,
+        "patched_lfc": 0.8212,
+        "delta_lfc": 0.9776,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000133055",
+        "symbol": "MYBPH",
+        "baseMean": 4529.5,
+        "padj": 1.879e-07,
+        "original_lfc": 3.675,
+        "patched_lfc": 4.2578,
+        "delta_lfc": 0.5828,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000139998",
+        "symbol": "RAB15",
+        "baseMean": 462.3,
+        "padj": 2.323e-10,
+        "original_lfc": 1.1019,
+        "patched_lfc": 1.4751,
+        "delta_lfc": 0.3732,
+        "sign_flip": false
+      }
+    ]
+  }
+}

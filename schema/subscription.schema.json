@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://erratadb.org/api/v1/schemas/subscription.schema.json",
+  "title": "ErrataDBSubscriptions",
+  "description": "Opt-in per-package notification routing for maintainers and research groups.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "packages"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "packages": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ecosystem", "preferred_mode"],
+        "properties": {
+          "ecosystem": {
+            "type": "string",
+            "enum": ["bioconductor", "cran", "pypi", "bioconda", "github", "cli"]
+          },
+          "preferred_mode": {
+            "type": "string",
+            "enum": ["rss_only", "github_issue", "email_digest", "webhook", "none"]
+          },
+          "min_severity": {
+            "type": "string",
+            "enum": ["critical", "high", "moderate", "low"],
+            "default": "low"
+          },
+          "maintainer_opted_in": { "type": "boolean", "default": false },
+          "target": {
+            "type": "string",
+            "description": "Optional repo (owner/name), webhook env key name, or public contact email when maintainer_opted_in is true."
+          },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

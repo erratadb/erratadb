@@ -1,0 +1,111 @@
+{
+  "credit": {
+    "discovered_by": [
+      "Ben Kamholtz (@bennybuoy)"
+    ],
+    "notes": "Verified directly against E-GTEX-8-configuration.xml, E-GTEX-8.condensed-sdrf.tsv, E-GTEX-8-tpms.tsv, E-GTEX-8-tpms-markers.tsv, and GTEx v8 SampleAttributesDS.txt on 26 December 2026 UTC."
+  },
+  "defect_class": "portal_comparator_mapping",
+  "domain": "bioinformatics",
+  "finding": "Cross-joining all 17,350 assays in E-GTEX-8-configuration.xml and E-GTEX-8.condensed-sdrf.tsv against GTEx v8 SampleAttributesDS.txt confirms that every assay in g40 ('skin', 504 of 504) is Cells - Cultured fibroblasts (with primary skin placed separately in g25 'lower leg skin', n = 698, and g45 'suprapubic skin', n = 604), while g6 ('blood', n = 929) combines 755 Whole Blood and 174 Cells - EBV-transformed lymphocytes. Across 20,119 expressed skin genes in E-GTEX-8-tpms.tsv, 8,431 (41.9%) differ by at least 2-fold and 1,060 (5.3%) by at least 10-fold on the log2((TPM + 1)) ratio between g40 'skin' and primary skin medians (e.g. KRT1 3 vs 19,701.5 TPM; KRT14 5 vs 7,254.5 TPM; FLG 0.9 vs 406.5 TPM; FN1 17,087 vs 32.5 TPM; FAP 74 vs 2 TPM). In E-GTEX-8-tpms-markers.tsv, g40 'skin' receives 127 ranked tissue markers (versus 12 for suprapubic and 1 for lower leg skin), while g6 'blood' top-15 markers include EBV-induced lymphoblastoid transcripts CD70 (rank 4) and MIR155HG (rank 15).",
+  "headline_metric": {
+    "expected": "0 cell-line assays in normal organ columns",
+    "label": "Cell-line assays in E-GTEX-8 generic 'skin' (g40) and 'blood' (g6)",
+    "observed": "504/504 'skin' (100%); 174/929 'blood' (18.7%)",
+    "unit": "GTEx v8 RNA-seq assays"
+  },
+  "id": "EDE-2026-0013",
+  "limitation": "The underlying SDRF file records cell type annotations ('skin fibroblast' and 'lymphocyte') alongside organism part, and the two primary skin biopsy sites remain available as separate columns ('lower leg skin' and 'suprapubic skin'). This record audits only the default organism-part summary groups and marker tables in E-GTEX-8, not E-MTAB-5214 or downstream studies.",
+  "linked_papers": [
+    {
+      "citation": "Madrigal et al. (2026), Nucleic Acids Research (Expression Atlas update)",
+      "doi": "10.1093/nar/gkaf1238",
+      "note": "Flagship 2026 Expression Atlas update presenting the E-GTEX-8 baseline marker heatmap across 40 tissues without separating the g40 fibroblast and g6 EBV-lymphocyte groups.",
+      "pmcid": "PMC12807774",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12807774/",
+      "year": 2026
+    },
+    {
+      "citation": "Moreno et al. (2022), Nucleic Acids Research (Expression Atlas update)",
+      "doi": "10.1093/nar/gkab1030",
+      "note": "Expression Atlas release documentation describing baseline GTEx tissue expression integration.",
+      "pmcid": "PMC8728219",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8728219/",
+      "year": 2022
+    }
+  ],
+  "profile": "portal-cellline-mixing-v1",
+  "recommended_action": "Do not use E-GTEX-8 group g40 ('skin') as intact human skin; select 'lower leg skin' (g25) and 'suprapubic skin' (g45) instead, and treat g40 explicitly as cultured dermal fibroblasts. For primary human whole blood, do not use the pooled g6 ('blood', n = 929) summary TPMs; filter out the 174 assays with SDRF cell type = 'lymphocyte' (GTEx SMTSD = 'Cells - EBV-transformed lymphocytes') from raw counts.",
+  "schema_version": "1.0",
+  "slice_sha256": "27eb736630a0fdb49be2b7a4a08049f506dcec6ab4e365fcd16210bcc8ed53db",
+  "sources": [
+    {
+      "name": "E-GTEX-8.condensed-sdrf.tsv",
+      "retrieved_utc": "2026-12-26",
+      "sha256": "7aa3d942bed0a596f6013e4ff07ead9b06e3721f8f42010f85755269a3f607b1",
+      "size_bytes": 21103659,
+      "url": "https://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/experiments/E-GTEX-8/E-GTEX-8.condensed-sdrf.tsv"
+    },
+    {
+      "name": "E-GTEX-8-configuration.xml",
+      "retrieved_utc": "2026-12-26",
+      "sha256": "e706b6de59741de7a3ee49f24177b0d6a228e91b2e48e3e8cafb005784d88622",
+      "size_bytes": 980167,
+      "url": "https://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/experiments/E-GTEX-8/E-GTEX-8-configuration.xml"
+    },
+    {
+      "name": "E-GTEX-8-factors.xml",
+      "retrieved_utc": "2026-12-26",
+      "sha256": "cd40a79aecfe09f427bb11ca40cab28fb89429f728568ab78f60f85b9bca13c3",
+      "size_bytes": 1196,
+      "url": "https://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/experiments/E-GTEX-8/E-GTEX-8-factors.xml"
+    },
+    {
+      "name": "E-GTEX-8-tpms.tsv",
+      "retrieved_utc": "2026-12-26",
+      "sha256": "eb76e7df045fcb89f3fb5141238102ebdf67d799a8b596834a50673ecb09226c",
+      "size_bytes": 44114700,
+      "url": "https://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/experiments/E-GTEX-8/E-GTEX-8-tpms.tsv"
+    },
+    {
+      "name": "E-GTEX-8-tpms-markers.tsv",
+      "retrieved_utc": "2026-12-26",
+      "sha256": "b90e8f1a2c98d2c82c863f68f56ec6597de1a1eff146cf8591ca0534dd355717",
+      "size_bytes": 27003716,
+      "url": "https://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/experiments/E-GTEX-8/E-GTEX-8-tpms-markers.tsv"
+    },
+    {
+      "name": "GTEx_Analysis_v8_Annotations_SampleAttributesDS.txt",
+      "retrieved_utc": "2026-12-26",
+      "sha256": "74f6ab4c34ed2648d708a0ae6e6dff324f6c86ea723ae7d1c37d76f5221148f0",
+      "size_bytes": 11512258,
+      "url": "https://storage.googleapis.com/adult-gtex/annotations/v8/metadata-files/GTEx_Analysis_v8_Annotations_SampleAttributesDS.txt"
+    }
+  ],
+  "submitted_at": "2026-12-26T09:10:00Z",
+  "submitted_by": {
+    "handle": "@bennybuoy",
+    "name": "Ben Kamholtz"
+  },
+  "summary": "Although EBI Expression Atlas E-GTEX-8 uses the official GTEx v8 RNASEQ freeze (containing zero K-562 bone marrow runs), its default organism-part grouping collapses GTEx's two cell-line cohorts into generic normal organ columns: group g40 labelled simply 'skin' (n = 504, UBERON_0000014) consists 100% of cultured dermal fibroblasts, and group g6 labelled 'blood' (n = 929, UBERON_0000178) merges 755 primary Whole Blood samples with 174 EBV-transformed lymphocyte cell lines (18.7%).",
+  "target": {
+    "accession": "E-GTEX-8",
+    "component": "Baseline expression groups g40 ('skin', n = 504) and g6 ('blood', n = 929) plus marker table",
+    "modality": "bulk_rnaseq",
+    "portal": "EBI Expression Atlas",
+    "related_accessions": [
+      "GTEX",
+      "UBERON_0000014",
+      "UBERON_0000178"
+    ],
+    "species": "Homo sapiens"
+  },
+  "title": "EBI Expression Atlas E-GTEX-8 labels 504/504 cultured fibroblasts as generic 'skin' and pools 174 EBV-transformed lymphocytes into 'blood' (n = 929)",
+  "upstream_status": {
+    "last_checked_utc": "2026-12-26",
+    "notes": "Verified live FTP files for E-GTEX-8 on ftp.ebi.ac.uk and GTEx v8 SampleAttributesDS.txt on 26 December 2026 UTC.",
+    "status": "active"
+  },
+  "severity": "high",
+  "discovered_at": "2026-12-26"
+}

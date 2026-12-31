@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0205",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1093/molbev/msaf189",
+  "pmcid": "PMC12410989",
+  "source_repo_url": "https://github.com/astarr97/Cell_Type_Evolution",
+  "source_data_accession": "Open-data supplement (PMC12410989)",
+  "input_sha256": "930c0907b911389c6c090943a816bb39d99e18293d3c064078fa68c35137887c",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Starr AL, Fraser HB (2025). A General Principle of Neuronal Evolution Reveals a Human-Accelerated Neuron Type Potentially Underlying the High Prevalence of Autism in Humans. Molecular Biology and Evolution.",
+    "doi": "10.1093/molbev/msaf189",
+    "pmcid": "PMC12410989",
+    "data_accession": "Open-data supplement (PMC12410989)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12410989_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "930c0907b911389c6c090943a816bb39d99e18293d3c064078fa68c35137887c",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12410989.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "40907986",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC12410989/replay_PMC12410989.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ cond (pairwise species DESeq LRT full=~cond, reduced=~1, betaPrior=FALSE, followed by lfcShrink(dds, coef=coef, res=res) [default type=\"apeglm\"]) in Allen MTG 10Xv3 subclass pseudobulk (Human n=5 [4 in Astro/Sncg/VLMC] vs Chimp n=7 across all 24 cortical subclasses)",
+    "primary_contrast": "Allen MTG L2/3 IT (Human n=5 vs Chimp n=7)",
+    "n_genes_tested": 24025,
+    "n_replaced": 17,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 12
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 14610,
+    "n_sig_delta_ge_1": 3,
+    "n_sig_same_sign": 2,
+    "n_sig_flips": 2,
+    "n_hidden_degs_gained": 2,
+    "n_overstated_degs_lost": 1,
+    "max_abs_delta_sig": 2.7439,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 0.745,
+      "voom_med_err_fixed": 0.611,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/3 (33.3%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.6029 -> 0.8853"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "2/3 (66.7%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.8 -> 0.9706"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "2/3 (66.7%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.7906 -> 0.9233"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "3/3 (100.0%)",
+          "flip_agree": "2/2 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "USH1C",
+        "symbol": "USH1C",
+        "baseMean": 44.8,
+        "padj": 1.335e-07,
+        "original_lfc": -0.5595,
+        "patched_lfc": 2.1844,
+        "delta_lfc": 2.7439,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "HIST1H2BG",
+        "symbol": "HIST1H2BG",
+        "baseMean": 5.9,
+        "padj": 0.01399,
+        "original_lfc": -3.2377,
+        "patched_lfc": -1.7688,
+        "delta_lfc": 1.4688,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "GRK1",
+        "symbol": "GRK1",
+        "baseMean": 14.1,
+        "padj": 7.764e-05,
+        "original_lfc": -3.2623,
+        "patched_lfc": -1.9062,
+        "delta_lfc": 1.3562,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LINC01495",
+        "symbol": "LINC01495",
+        "baseMean": 35.3,
+        "padj": 5.028e-07,
+        "original_lfc": 1.7204,
+        "patched_lfc": 2.6843,
+        "delta_lfc": 0.9639,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LINC01405",
+        "symbol": "LINC01405",
+        "baseMean": 9.6,
+        "padj": 1.626e-08,
+        "original_lfc": -3.5975,
+        "patched_lfc": -2.6452,
+        "delta_lfc": 0.9524,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LINC01517",
+        "symbol": "LINC01517",
+        "baseMean": 28.1,
+        "padj": 2.129e-06,
+        "original_lfc": 0.6863,
+        "patched_lfc": 1.6275,
+        "delta_lfc": 0.9412,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "TYW1B",
+        "symbol": "TYW1B",
+        "baseMean": 6036.9,
+        "padj": 0.0002857,
+        "original_lfc": -0.3284,
+        "patched_lfc": 0.4909,
+        "delta_lfc": 0.8193,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "RAD51B",
+        "symbol": "RAD51B",
+        "baseMean": 2789.0,
+        "padj": 0.0055,
+        "original_lfc": -1.0075,
+        "patched_lfc": -0.3317,
+        "delta_lfc": 0.6758,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "PLD6",
+        "symbol": "PLD6",
+        "baseMean": 372.1,
+        "padj": 1.529e-11,
+        "original_lfc": 1.6105,
+        "patched_lfc": 1.8525,
+        "delta_lfc": 0.2419,
+        "sign_flip": false
+      }
+    ]
+  }
+}

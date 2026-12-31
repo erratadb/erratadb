@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0111",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1002/2211-5463.13796",
+  "pmcid": "PMC11073506",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC11073506)",
+  "input_sha256": "c94490f29a37f5e56e18d1301831c9ecf03c76ac1f460cef4b714abdd56fc24f",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Fisher JL, Wilk EJ, Oza VH, et al. (2024). Signature reversion of three disease‐associated gene signatures prioritizes cancer drug repurposing candidates. FEBS Open Bio.",
+    "doi": "10.1002/2211-5463.13796",
+    "pmcid": "PMC11073506",
+    "data_accession": "Open-data supplement (PMC11073506)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11073506_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "c94490f29a37f5e56e18d1301831c9ecf03c76ac1f460cef4b714abdd56fc24f",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11073506.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "38531616",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC11073506/replay_PMC11073506.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ database + status",
+    "primary_contrast": "LIHC_TCGA_vs_TCGA_GTEx",
+    "n_genes_tested": 38895,
+    "n_replaced": 4216,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 671
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 23431,
+    "n_sig_delta_ge_1": 541,
+    "n_sig_same_sign": 495,
+    "n_sig_flips": 60,
+    "n_hidden_degs_gained": 93,
+    "n_overstated_degs_lost": 204,
+    "max_abs_delta_sig": 8.1335,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 3.335,
+      "voom_med_err_fixed": 1.739,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "494/541 (91.3%)",
+          "flip_agree": "52/60 (86.7%)",
+          "spearman_bug_vs_fix": "0.6766 -> 0.7822"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "495/541 (91.5%)",
+          "flip_agree": "52/60 (86.7%)",
+          "spearman_bug_vs_fix": "0.7027 -> 0.8038"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "494/541 (91.3%)",
+          "flip_agree": "45/60 (75.0%)",
+          "spearman_bug_vs_fix": "0.3395 -> 0.4014"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "330/541 (61.0%)",
+          "flip_agree": "51/60 (85.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000279484.1",
+        "symbol": "KLHL30-AS1",
+        "baseMean": 1.5,
+        "padj": 0.0003095,
+        "original_lfc": -6.5046,
+        "patched_lfc": 1.629,
+        "delta_lfc": 8.1335,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000124232.10",
+        "symbol": "RBPJL",
+        "baseMean": 3.4,
+        "padj": 0.0004387,
+        "original_lfc": 7.7986,
+        "patched_lfc": 1.6155,
+        "delta_lfc": -6.183,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000175426.10",
+        "symbol": "PCSK1",
+        "baseMean": 7.5,
+        "padj": 6.292e-06,
+        "original_lfc": 7.373,
+        "patched_lfc": 1.2428,
+        "delta_lfc": -6.1302,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000118245.2",
+        "symbol": "TNP1",
+        "baseMean": 3.3,
+        "padj": 1.077e-05,
+        "original_lfc": 9.6995,
+        "patched_lfc": 3.6232,
+        "delta_lfc": -6.0763,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000137392.9",
+        "symbol": "CLPS",
+        "baseMean": 40.0,
+        "padj": 5.351e-09,
+        "original_lfc": 12.4391,
+        "patched_lfc": 6.5637,
+        "delta_lfc": -5.8754,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000143954.12",
+        "symbol": "REG3G",
+        "baseMean": 7.2,
+        "padj": 5.449e-13,
+        "original_lfc": 16.0464,
+        "patched_lfc": 10.2121,
+        "delta_lfc": -5.8343,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000102195.9",
+        "symbol": "GPR50",
+        "baseMean": 1.1,
+        "padj": 0.02934,
+        "original_lfc": 7.0042,
+        "patched_lfc": 1.31,
+        "delta_lfc": -5.6942,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000010282.14",
+        "symbol": "HHATL",
+        "baseMean": 10.0,
+        "padj": 0.001749,
+        "original_lfc": 6.346,
+        "patched_lfc": 0.9104,
+        "delta_lfc": -5.4356,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000157005.3",
+        "symbol": "SST",
+        "baseMean": 3.0,
+        "padj": 4.434e-07,
+        "original_lfc": 8.8956,
+        "patched_lfc": 3.6364,
+        "delta_lfc": -5.2591,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000204983.13",
+        "symbol": "PRSS1",
+        "baseMean": 116.6,
+        "padj": 3.29e-15,
+        "original_lfc": 9.8449,
+        "patched_lfc": 4.8107,
+        "delta_lfc": -5.0342,
+        "sign_flip": false
+      }
+    ]
+  }
+}

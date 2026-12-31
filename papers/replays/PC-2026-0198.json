@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0198",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3390/foods11030249",
+  "pmcid": "PMC8834493",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC8834493)",
+  "input_sha256": "a8293d87bc89d9218fca00a369b31f0da97f81f4b43db7e973156400cbdaec4b",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "De Cesare A, Oliveri C, Lucchi A, et al. (2022). Pilot Study on Poultry Meat from Antibiotic Free and Conventional Farms: Can Metagenomics Detect Any Difference?. Foods.",
+    "doi": "10.3390/foods11030249",
+    "pmcid": "PMC8834493",
+    "data_accession": "Open-data supplement (PMC8834493)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC8834493_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "a8293d87bc89d9218fca00a369b31f0da97f81f4b43db7e973156400cbdaec4b",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC8834493.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "35159402",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC8834493/replay_PMC8834493.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ farm (Conventional vs Antibiotic_free, estimateSizeFactors type='poscounts', Wald test, apeglm shrinkage, Bacterial domain genera present in >=4 samples and >=4 reads)",
+    "primary_contrast": "primary_caeca_conv_vs_abf",
+    "n_genes_tested": 871,
+    "n_replaced": 16,
+    "feature_type": "Microbiome / 16S taxa",
+    "n_samples": 29
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 565,
+    "n_sig_delta_ge_1": 4,
+    "n_sig_same_sign": 4,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 0,
+    "n_overstated_degs_lost": 1,
+    "max_abs_delta_sig": 3.1998,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.059,
+      "voom_med_err_fixed": 1.442,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "4/4 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.7821 -> 0.9571"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "2/4 (50.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.775 -> 0.9536"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "2/4 (50.0%)",
+          "flip_agree": "0/1 (0.0%)",
+          "spearman_bug_vs_fix": "0.7 -> 0.9393"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "4/4 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "Lawsonia",
+        "symbol": "Lawsonia",
+        "baseMean": 1711.8,
+        "padj": 0.0008625,
+        "original_lfc": -4.5375,
+        "patched_lfc": -1.3377,
+        "delta_lfc": 3.1998,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Escherichia",
+        "symbol": "Escherichia",
+        "baseMean": 568300.0,
+        "padj": 2.983e-08,
+        "original_lfc": -2.1232,
+        "patched_lfc": -4.2635,
+        "delta_lfc": -2.1403,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Shigella",
+        "symbol": "Shigella",
+        "baseMean": 46483.5,
+        "padj": 5.793e-13,
+        "original_lfc": -2.3286,
+        "patched_lfc": -4.2009,
+        "delta_lfc": -1.8723,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Akkermansia",
+        "symbol": "Akkermansia",
+        "baseMean": 33823.1,
+        "padj": 7.244e-24,
+        "original_lfc": -2.0082,
+        "patched_lfc": -0.9582,
+        "delta_lfc": 1.0499,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Yersinia",
+        "symbol": "Yersinia",
+        "baseMean": 7118.3,
+        "padj": 0.01184,
+        "original_lfc": 0.3472,
+        "patched_lfc": -0.4875,
+        "delta_lfc": -0.8348,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "Albidiferax",
+        "symbol": "Albidiferax",
+        "baseMean": 63.5,
+        "padj": 4.126e-14,
+        "original_lfc": 2.6135,
+        "patched_lfc": 3.1901,
+        "delta_lfc": 0.5767,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Nocardioides",
+        "symbol": "Nocardioides",
+        "baseMean": 243.3,
+        "padj": 0.008999,
+        "original_lfc": 0.2473,
+        "patched_lfc": 0.7635,
+        "delta_lfc": 0.5162,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Sodalis",
+        "symbol": "Sodalis",
+        "baseMean": 188.6,
+        "padj": 0.01401,
+        "original_lfc": 0.3573,
+        "patched_lfc": 0.7747,
+        "delta_lfc": 0.4173,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Chelativorans",
+        "symbol": "Chelativorans",
+        "baseMean": 179.7,
+        "padj": 5.049e-22,
+        "original_lfc": 1.7577,
+        "patched_lfc": 1.9739,
+        "delta_lfc": 0.2162,
+        "sign_flip": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,332 @@
+name: Verify Community Patch PR
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "entries/**/patches/**"
+      - "schema/patch.schema.json"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: verify-patch-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify-patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout trusted base branch tooling
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.base_ref }}
+          fetch-depth: 0
+      - name: Overlay PR patch files only (fail-closed blob materialization)
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REPO_URL: ${{ github.event.pull_request.head.repo.clone_url }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if ! git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags origin "pull/${PR_NUMBER}/head" || git fetch --no-tags "${HEAD_REPO_URL}" "${HEAD_SHA}" || git fetch --no-tags origin "${HEAD_SHA}"
+          fi
+          git merge-base "origin/${BASE_REF}" "${HEAD_SHA}" >/dev/null
+          python3 - <<'PY'
+          import os, pathlib, subprocess
+
+          root = pathlib.Path(".").resolve()
+          base_ref = os.environ["BASE_REF"]
+          head_sha = os.environ["HEAD_SHA"]
+
+          def is_patch_path(rel: str) -> bool:
+              parts = pathlib.PurePosixPath(rel).parts
+              return len(parts) >= 4 and parts[0] == "entries" and "patches" in parts[1:-1]
+
+          def list_patches(ref: str) -> dict[str, tuple[str, str]]:
+              out = subprocess.check_output(["git", "ls-tree", "-r", "-z", ref, "--", "entries/"])
+              entries: dict[str, tuple[str, str]] = {}
+              for rec in out.split(b"\0"):
+                  if not rec:
+                      continue
+                  meta, rel_b = rec.split(b"\t", 1)
+                  rel = rel_b.decode("utf-8")
+                  if not is_patch_path(rel):
+                      continue
+                  mode, obj_type, _oid = meta.decode("ascii").split(" ", 2)
+                  entries[rel] = (mode, obj_type)
+              return entries
+
+          head_entries = list_patches(head_sha)
+          for rel, (mode, obj_type) in sorted(head_entries.items()):
+              if mode == "120000" or obj_type != "blob":
+                  raise SystemExit(f"Disallowed non-blob or symlink entry in patches overlay: {rel} ({mode} {obj_type})")
+
+          diff_out = subprocess.check_output(
+              ["git", "diff", "-z", "--name-status", f"origin/{base_ref}...{head_sha}", "--", "entries/"]
+          )
+          tokens = [t.decode("utf-8", errors="strict") for t in diff_out.split(b"\0") if t]
+          to_delete, to_write = [], []
+          idx = 0
+          while idx < len(tokens):
+              status = tokens[idx]
+              idx += 1
+              if status.startswith(("R", "C")):
+                  if idx + 1 >= len(tokens):
+                      break
+                  old_rel, new_rel = tokens[idx], tokens[idx + 1]
+                  idx += 2
+                  if status.startswith("R") and is_patch_path(old_rel):
+                      to_delete.append(old_rel)
+                  if is_patch_path(new_rel):
+                      to_write.append(new_rel)
+              else:
+                  if idx >= len(tokens):
+                      break
+                  rel = tokens[idx]
+                  idx += 1
+                  if not is_patch_path(rel):
+                      continue
+                  if status == "D":
+                      to_delete.append(rel)
+                  else:
+                      to_write.append(rel)
+
+          for rel in sorted(set(to_delete)):
+              target = (root / rel).resolve()
+              if root not in target.parents:
+                  raise SystemExit(f"Path traversal outside repository root in patches overlay: {rel}")
+              if target.is_symlink() or target.exists():
+                  target.unlink()
+
+          for rel in sorted(set(to_write)):
+              if rel not in head_entries:
+                  raise SystemExit(f"Expected patch blob missing from PR head tree: {rel}")
+              dest = (root / rel).resolve()
+              if root not in dest.parents:
+                  raise SystemExit(f"Path traversal outside repository root in patches overlay: {rel}")
+              blob = subprocess.check_output(["git", "cat-file", "blob", f"{head_sha}:{rel}"])
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              dest.write_bytes(blob)
+          print(f"Materialized {len(set(to_write))} changed patch blob(s) and pruned {len(set(to_delete))} deletion(s) from {head_sha[:12]}.")
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install validation dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyyaml "jsonschema[format-nongpl]" packaging
+      - name: Validate patch schema, hunk integrity, static safety, and containment
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          AUTHOR_ASSOC: ${{ github.event.pull_request.author_association }}
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import pathlib
+          import re
+          import subprocess
+          import sys
+          import urllib.parse
+          import yaml
+          from jsonschema import Draft202012Validator, FormatChecker
+
+          ROOT = pathlib.Path(".").resolve()
+          sys.path.insert(0, str(ROOT))
+          from agents.path_safety import assert_no_symlinks_between, resolve_contained_path
+          from agents.static_scan import strip_quote_aware_hash_comment
+          from scripts.validate_db import ALLOWED_FORK_HOSTS, PATCH_UNSAFE_CODE_RULES, _validate_unified_diff_text
+
+          schema = json.loads((ROOT / "schema" / "patch.schema.json").read_text(encoding="utf-8"))
+          Draft202012Validator.check_schema(schema)
+          validator = Draft202012Validator(schema, format_checker=FormatChecker())
+
+          assoc = os.environ.get("AUTHOR_ASSOC", "")
+          head_ref = os.environ.get("HEAD_REF", "")
+          head_repo = os.environ.get("HEAD_REPO", "").strip()
+          base_repo = os.environ.get("BASE_REPO", "").strip()
+          pr_author = os.environ.get("PR_AUTHOR", "").strip()
+          pr_labels = json.loads(os.environ.get("PR_LABELS", "[]"))
+          is_same_repo_writer = bool(
+              head_repo
+              and base_repo
+              and head_repo == base_repo
+              and not head_ref.startswith("web-submit/")
+              and "web-submission" not in pr_labels
+              and not pr_author.endswith("[bot]")
+          )
+          is_external_or_web = (
+              head_ref.startswith("web-submit/")
+              or "web-submission" in pr_labels
+              or (assoc not in ("OWNER", "MEMBER", "COLLABORATOR") and not is_same_repo_writer)
+          )
+          base_ref = os.environ.get("BASE_REF", "main")
+          head_sha = os.environ["HEAD_SHA"]
+          raw_diff = subprocess.check_output(
+              ["git", "diff", "-z", "--name-status", f"origin/{base_ref}...{head_sha}", "--", "entries"]
+          )
+          diff_tokens = [t.decode("utf-8") for t in raw_diff.split(b"\0") if t]
+          changed_rel: set[str] = set()
+          idx = 0
+          while idx < len(diff_tokens):
+              status = diff_tokens[idx]
+              idx += 1
+              if status.startswith(("R", "C")):
+                  if idx + 1 < len(diff_tokens):
+                      changed_rel.add(diff_tokens[idx])
+                      changed_rel.add(diff_tokens[idx + 1])
+                  idx += 2
+              else:
+                  if idx < len(diff_tokens):
+                      changed_rel.add(diff_tokens[idx])
+                  idx += 1
+
+          errors = []
+          checked = []
+
+          for yaml_path in sorted((ROOT / "entries").glob("*/*/patches/*.yaml")):
+              rel_yaml = yaml_path.relative_to(ROOT).as_posix()
+              try:
+                  assert_no_symlinks_between(ROOT / "entries", yaml_path, field_name="patch_metadata_yaml")
+              except ValueError as exc:
+                  errors.append(f"{rel_yaml}: {exc}")
+                  continue
+
+              patches_dir = yaml_path.parent
+              entry_dir = patches_dir.parent
+              expected_entry_id = entry_dir.name
+
+              try:
+                  meta = yaml.safe_load(yaml_path.read_text(encoding="utf-8"))
+              except Exception as exc:
+                  errors.append(f"{rel_yaml}: YAML parse error: {exc}")
+                  continue
+
+              if not isinstance(meta, dict) or "patch_file" not in meta:
+                  errors.append(f"{rel_yaml}: expected a PatchRecord YAML with patch_file.")
+                  continue
+
+              for err in sorted(validator.iter_errors(meta), key=lambda e: list(e.path)):
+                  loc = ".".join(str(x) for x in err.path) or "<root>"
+                  errors.append(f"{rel_yaml} [{loc}]: {err.message}")
+
+              if meta.get("entry_id") != expected_entry_id:
+                  errors.append(f"{rel_yaml}: entry_id '{meta.get('entry_id')}' does not match parent directory '{expected_entry_id}'.")
+
+              rel_name = str(meta.get("patch_file") or "")
+              try:
+                  resolved_patch = resolve_contained_path(
+                      patches_dir, rel_name, allow_subdirs=False, must_exist=True, field_name="patch_file"
+                  )
+              except (ValueError, FileNotFoundError) as exc:
+                  errors.append(f"{rel_yaml}: {exc}")
+                  continue
+
+              rel_patch = resolved_patch.relative_to(ROOT).as_posix()
+              raw_bytes = resolved_patch.read_bytes()
+              if len(raw_bytes) == 0 or len(raw_bytes) > 256 * 1024:
+                  errors.append(f"{resolved_patch}: patch size {len(raw_bytes)} bytes outside allowed 1..262144 byte range.")
+                  continue
+
+              digest = hashlib.sha256(raw_bytes).hexdigest()
+              vstatus = str(meta.get("verification_status") or "")
+              if vstatus == "sandbox_verified":
+                  if meta.get("verified_digest") != digest:
+                      errors.append(f"{rel_yaml}: sandbox_verified requires verified_digest matching actual SHA-256 ({digest}).")
+                  if not re.match(r"^https://[^\s]+$", str(meta.get("verification_receipt_url") or "")):
+                      errors.append(f"{rel_yaml}: sandbox_verified requires https:// verification_receipt_url.")
+              if vstatus == "upstream_merged":
+                  if meta.get("verified_digest") != digest:
+                      errors.append(f"{rel_yaml}: upstream_merged requires verified_digest matching actual SHA-256 ({digest}).")
+                  has_upstream_ref = bool(
+                      re.match(r"^https://[^\s]+$", str(meta.get("upstream_pr_url") or ""))
+                      or re.match(r"^https://[^\s]+$", str(meta.get("upstream_commit_url") or ""))
+                  )
+                  if not has_upstream_ref:
+                      errors.append(f"{rel_yaml}: upstream_merged requires https:// upstream_pr_url or upstream_commit_url.")
+              # Trigger elevated-status rejection if EITHER the metadata YAML OR the referenced patch file changed (H5)
+              if (rel_yaml in changed_rel or rel_patch in changed_rel) and is_external_or_web and vstatus in ("sandbox_verified", "upstream_merged"):
+                  errors.append(
+                      f"{rel_yaml}: external/web PRs cannot self-stamp or mutate '{vstatus}' patches; submit 'pending' or 'patch_attached'."
+                  )
+
+              text = raw_bytes.decode("utf-8", errors="strict")
+              kind = meta.get("kind")
+
+              if kind == "unified_diff":
+                  errors.extend(_validate_unified_diff_text(text, rel_yaml))
+              elif kind == "runtime_hotfix":
+                  code_only = "\n".join(strip_quote_aware_hash_comment(ln) for ln in text.splitlines())
+                  for rule_name, pat in PATCH_UNSAFE_CODE_RULES:
+                      if pat.search(code_only):
+                          errors.append(f"{rel_yaml}: runtime_hotfix failed static safety rule '{rule_name}'.")
+              elif kind == "fork_branch":
+                  pr_url = str(meta.get("upstream_pr_url") or meta.get("staging_pr_url") or "").strip()
+                  parsed = urllib.parse.urlparse(pr_url)
+                  if parsed.scheme != "https" or (parsed.hostname or "").lower() not in ALLOWED_FORK_HOSTS:
+                      errors.append(
+                          f"{rel_yaml}: fork_branch upstream_pr_url or staging_pr_url must use https:// on an allowed git host ({sorted(ALLOWED_FORK_HOSTS)})."
+                      )
+                  code_only = "\n".join(strip_quote_aware_hash_comment(ln) for ln in text.splitlines())
+                  for rule_name, pat in PATCH_UNSAFE_CODE_RULES:
+                      if rule_name == "external_url":
+                          for u_match in re.findall(r"https?://[^\s'\"<>]+", code_only, flags=re.I):
+                              up = urllib.parse.urlparse(u_match)
+                              if up.scheme != "https" or (up.hostname or "").lower() not in ALLOWED_FORK_HOSTS:
+                                  errors.append(
+                                      f"{rel_yaml}: fork_branch contains disallowed URL '{u_match}'."
+                                  )
+                      elif pat.search(code_only):
+                          errors.append(f"{rel_yaml}: fork_branch patch_file failed static safety rule '{rule_name}'.")
+
+              checked.append(f"- `{expected_entry_id}/{meta.get('id')}` (`{kind}`, `{vstatus}`): `{rel_name}` (`sha256:{digest[:12]}...`)")
+
+          report_lines = ["### ErrataDB Automated Patch Verification", ""]
+          if errors:
+              report_lines.append(f"**Status:** FAILED ({len(errors)} error(s))")
+              report_lines.append("")
+              for err in errors:
+                  report_lines.append(f"- ERROR: {err}")
+          else:
+              report_lines.append(f"**Status:** PASSED ({len(checked)} patch(es) validated)")
+              report_lines.append("")
+              report_lines.extend(checked)
+
+          report_md = "\n".join(report_lines) + "\n"
+          pathlib.Path("_erratadb_patch_comment.md").write_text(report_md, encoding="utf-8")
+          if os.environ.get("GITHUB_STEP_SUMMARY"):
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+                  fh.write(report_md)
+          print(report_md)
+          if errors:
+              raise SystemExit(1)
+          PY
+      - name: Run full database schema validation check
+        run: python scripts/validate_db.py
+      - name: Post automated patch summary comment (non-fatal on forks)
+        if: always() && hashFiles('_erratadb_patch_comment.md') != ''
+        continue-on-error: true
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('_erratadb_patch_comment.md', 'utf8').trim();
+            if (!body) return;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });

@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0161",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41467-023-43573-9",
+  "pmcid": "PMC10709367",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE137351",
+  "source_data_accession": "GSE137351",
+  "input_sha256": "50f77f09cc533cf87f32d93256baf3061360054e3144133cfb1c2c03514741fe",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Hackert NS, Radtke FA, Exner T, et al. (2023). Human and mouse neutrophils share core transcriptional programs in both homeostatic and inflamed contexts. Nature Communications.",
+    "doi": "10.1038/s41467-023-43573-9",
+    "pmcid": "PMC10709367",
+    "data_accession": "GSE137351",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10709367_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "50f77f09cc533cf87f32d93256baf3061360054e3144133cfb1c2c03514741fe",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10709367.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "38065997",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10709367/replay_PMC10709367.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Per-study single-factor categorical design ~ condition (relevel ref = 'HC', keep <- rowSums(counts(dds)) > 1, DESeq(dds), lfcShrink(dds, coef = coef_str, type = 'apeglm')) across 11 inflammatory meta-analysis studies. Replayed eligible open raw-count study: Miralda I 2020 (GSE137351, n=16: 4 HC vs 12 F.alocis, coef = 'condition_F.alocis_vs_HC').",
+    "primary_contrast": "condition_F.alocis_vs_HC",
+    "n_genes_tested": 21059,
+    "n_replaced": 216,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 16
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 3579,
+    "n_sig_delta_ge_1": 21,
+    "n_sig_same_sign": 21,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 3,
+    "n_overstated_degs_lost": 2,
+    "max_abs_delta_sig": 7.0196,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.122,
+      "voom_med_err_fixed": 0.858,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "19/21 (90.5%)",
+          "spearman_bug_vs_fix": "0.8477 -> 0.9056"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "19/21 (90.5%)",
+          "spearman_bug_vs_fix": "0.8611 -> 0.9096"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "19/21 (90.5%)",
+          "spearman_bug_vs_fix": "0.8149 -> 0.8525"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "21/21 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000256030",
+        "symbol": "CBX3P4",
+        "baseMean": 5.0,
+        "padj": 0.006307,
+        "original_lfc": 7.7057,
+        "patched_lfc": 0.6861,
+        "delta_lfc": -7.0196,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000217236",
+        "symbol": "SP9",
+        "baseMean": 2.5,
+        "padj": 0.02584,
+        "original_lfc": 5.8169,
+        "patched_lfc": 0.7086,
+        "delta_lfc": -5.1083,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000104804",
+        "symbol": "TULP2",
+        "baseMean": 1.4,
+        "padj": 0.02708,
+        "original_lfc": 7.3791,
+        "patched_lfc": 3.4322,
+        "delta_lfc": -3.9469,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000270361",
+        "symbol": "ENSG00000270361",
+        "baseMean": 3.9,
+        "padj": 0.0194,
+        "original_lfc": 7.1265,
+        "patched_lfc": 3.4698,
+        "delta_lfc": -3.6567,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000273106",
+        "symbol": "PPM1B-DT",
+        "baseMean": 2.2,
+        "padj": 0.04533,
+        "original_lfc": 4.1933,
+        "patched_lfc": 1.7519,
+        "delta_lfc": -2.4414,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000244641",
+        "symbol": "RPS26P43",
+        "baseMean": 6.7,
+        "padj": 0.04582,
+        "original_lfc": 3.7518,
+        "patched_lfc": 1.6744,
+        "delta_lfc": -2.0774,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000160716",
+        "symbol": "CHRNB2",
+        "baseMean": 1.8,
+        "padj": 0.005157,
+        "original_lfc": 6.3227,
+        "patched_lfc": 4.4157,
+        "delta_lfc": -1.9071,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000004478",
+        "symbol": "FKBP4",
+        "baseMean": 107.5,
+        "padj": 0.02163,
+        "original_lfc": 3.4511,
+        "patched_lfc": 1.7477,
+        "delta_lfc": -1.7034,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000187642",
+        "symbol": "PERM1",
+        "baseMean": 7.5,
+        "padj": 0.03902,
+        "original_lfc": 3.5896,
+        "patched_lfc": 1.9858,
+        "delta_lfc": -1.6038,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000115541",
+        "symbol": "HSPE1",
+        "baseMean": 87.8,
+        "padj": 0.01255,
+        "original_lfc": 3.3566,
+        "patched_lfc": 1.7754,
+        "delta_lfc": -1.5813,
+        "sign_flip": false
+      }
+    ]
+  }
+}

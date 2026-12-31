@@ -1,0 +1,76 @@
+{
+  "credit": {
+    "discovered_by": [
+      "Ben Kamholtz (@bennybuoy)"
+    ],
+    "notes": "Detected during automated primary-matrix sex-concordance screening and verified directly against NCBI GEO FTP raw counts and series matrix."
+  },
+  "defect_class": "sex_label_mismatch",
+  "discovered_at": "2026-12-22",
+  "domain": "bioinformatics",
+  "finding": "Offline verification under profile sex-label-mismatch-v1 normalised all 149 matched libraries (library sizes 2.71M to 22.25M) from GSE196134_Raw_counts.csv.gz to log2(CPM + 1) across XIST and five Y-core markers (RPS4Y1, DDX3Y, KDM5D, UTY, EIF1AY) with default thresholds (xist_high=5.2, xist_low=5.0, y_high=3.2, y_low=1.8, min_axis_margin=2.0).\n\nAll 149 libraries separate cleanly with 0 ambiguous samples and a 12.026 log2(CPM + 1) empty gap on (XIST minus Y-core median) between 63 XX libraries (XIST 8.15 to 9.78, Y-core median 0.00 to 0.64) and 86 XY libraries (XIST 0.00 to 1.43, Y-core median 4.88 to 6.67). Term libraries are 74/74 concordant (25 infants; Term_22 has A22 and B22 only).\n\nAmong 75 Preterm libraries (25 infants), 51/75 match and 24/75 are strictly discordant across 8 infants in Preterm_41 to Preterm_53: 12 F libraries (Preterm_41, 44, 49, 52; 3 arms each) cluster as XY (XIST 0.00 to 1.43, Y-core 5.16 to 6.40) and 12 M libraries (Preterm_42, 46, 51, 53; 3 arms each) cluster as XX (XIST 8.29 to 9.27, Y-core 0.00 to 0.64). Primary linked paper: PMC10933467.",
+  "headline_metric": {
+    "expected": "75 / 75 concordant",
+    "label": "Preterm CBMC libraries concordant with deposited gender",
+    "observed": "51 / 75 concordant (24 discordant across 8 infants)",
+    "unit": "samples"
+  },
+  "id": "EDE-2026-0006",
+  "limitation": "This check compares deposited gender labels in GSE196134_series_matrix.txt.gz directly against measured XIST and 5-gene Y-core counts in GSE196134_Raw_counts.csv.gz.\n\nAlthough infant ID Preterm_39 is absent from the series and all 8 discordant infants occur in the trailing block Preterm_41 through Preterm_53, this check cannot establish whether the discrepancy arose during spreadsheet row alignment, clinical export, or GEO upload, nor can it test whether non-sex donor covariates (such as gestational age) are shifted for the same infants.\n\nAll 74 Term libraries and 51 of 75 Preterm libraries match their deposited gender, and within-infant paired stimulation contrasts blocking solely on donor ID without interacting with gender are unaffected by gender labels alone.",
+  "linked_papers": [
+    {
+      "citation": "EBioMedicine (2024)",
+      "doi": "10.1016/j.ebiom.2024.105044",
+      "note": "Primary study associated with NCBI GEO accession GSE196134.",
+      "pmcid": "PMC10933467",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10933467/",
+      "year": 2024
+    }
+  ],
+  "profile": "sex-label-mismatch-v1",
+  "recommended_action": "Infer biological sex directly from XIST and the 5-gene Y-core (RPS4Y1, DDX3Y, KDM5D, UTY, EIF1AY) on log2(CPM + 1) before fitting sex-adjusted or sex-stratified models on GSE196134, confirming that all three stimulation arms (A, B, M) per infant share identical marker sex.\n\nCorrect the 24 discordant Preterm libraries (Preterm_41, 44, 49, 52 from F to XY; Preterm_42, 46, 51, 53 from M to XX) for sex-covariate adjustment, and run sensitivity analyses excluding Preterm_40 through Preterm_53 whenever other donor-level clinical covariates are modelled.",
+  "references": [
+    {
+      "label": "NCBI GEO Series GSE196134",
+      "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE196134"
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "critical",
+  "slice_sha256": "12f89a6ab24a469e23d7c22d8e04143f20824d9a1dbe541591ed8eef357d2e0f",
+  "sources": [
+    {
+      "name": "GSE196134_Raw_counts.csv.gz",
+      "retrieved_utc": "2026-12-22",
+      "sha256": "7d16bfed9c7b297e78532ac7849e08bc781fe9f0727b205ad3d1502454c532c4",
+      "size_bytes": 5175431,
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE196nnn/GSE196134/suppl/GSE196134_Raw_counts.csv.gz"
+    },
+    {
+      "name": "GSE196134_series_matrix.txt.gz",
+      "retrieved_utc": "2026-12-22",
+      "sha256": "080bddf3eae3ea3cc8e22536c3a0e9729b2bd00e0ac19c902bee5fde9a53b827",
+      "size_bytes": 7890,
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE196nnn/GSE196134/matrix/GSE196134_series_matrix.txt.gz"
+    }
+  ],
+  "submitted_at": "2026-12-22T07:05:00Z",
+  "submitted_by": {
+    "handle": "@bennybuoy",
+    "name": "Ben Kamholtz"
+  },
+  "summary": "In NCBI GEO bulk RNA-seq series GSE196134 (n=149 human infant cord blood mononuclear cell libraries from 50 infants across RSVA, RSVB, and Unstimulated arms), deposited gender labels in GSE196134_series_matrix.txt.gz match XIST and five Y-chromosome markers (RPS4Y1, DDX3Y, KDM5D, UTY, EIF1AY) in all 74 of 74 Term libraries (25/25 infants), but are reciprocally discordant in 24 of 75 Preterm libraries (32.0% of Preterm; 16.11% overall) spanning 8 preterm infants (Preterm_41, 42, 44, 46, 49, 51, 52, and 53).\n\nEvery discordant infant disagrees identically across all three stimulation libraries (A, B, and M), and all 8 fall after omitted infant ID Preterm_39. Because all 24 errors are concentrated in Preterm infants, sex-adjusted Preterm-versus-Term models and sex-stratified immune contrasts absorb mislabelled sex variance and can alter sex-linked and autosomal differential expression calls.",
+  "target": {
+    "accession": "GSE196134",
+    "component": "GSE196134_series_matrix.txt.gz (gender) & GSE196134_Raw_counts.csv.gz",
+    "modality": "bulk_rnaseq",
+    "portal": "GEO",
+    "species": "Homo sapiens"
+  },
+  "title": "GEO GSE196134 deposited gender metadata is discordant with XIST/Y-chromosome markers across 24 of 75 preterm CBMC samples (8 infants, 74/74 term controls match)",
+  "upstream_status": {
+    "last_checked_utc": "2026-12-22",
+    "notes": "Verified live HTTP 200 byte-length matches on NCBI GEO FTP for both GSE196134_Raw_counts.csv.gz (5,175,431 bytes) and GSE196134_series_matrix.txt.gz (7,890 bytes) on 2026-12-22 UTC; both deposited files remain active and unchanged. NCBI GEO does not host a public errata issue tracker for series metadata, and upstream notification to the submitting group has not yet been logged.",
+    "status": "active"
+  }
+}

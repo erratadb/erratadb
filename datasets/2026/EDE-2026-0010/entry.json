@@ -1,0 +1,76 @@
+{
+  "credit": {
+    "discovered_by": [
+      "Ben Kamholtz (@bennybuoy)"
+    ],
+    "notes": "Detected during pre-flight count-matrix QC of GSE308624_gastric_cancer_smi.h5ad and confirmed identically against GSE308624_gastric_cancer_smi_processed.h5ad downloaded from NCBI GEO FTP on 2026-12-24."
+  },
+  "defect_class": "mechanical_file_defect",
+  "discovered_at": "2026-12-24",
+  "domain": "bioinformatics",
+  "finding": "Across all 200,182 cells and 16,000,070 nonzero entries of GSE308624_gastric_cancer_smi.h5ad:/X (bit-identical to GSE308624_gastric_cancer_smi_processed.h5ad:/X and :/layers/logcounts), every cell has constant sum(expm1(X)) = 36.052504354642295 (min 36.052504354642117, max 36.052504354642501).\n\nTreating /X as single-pass library-normalised log1p counts fails integer inversion (93.3% of full-matrix nonzeros deviate from integers by more than 0.05; offline 12-cell slice spanning nCount_RNA 51 to 339 and 914 nonzeros under profile double-log-normalization-v1 gives median single-pass error 0.4479, max 0.4986).\n\nApplying two sequential passes of library-normalisation and natural-log log1p (S0=52.0, then S1=36.052504354642295) to /raw/X reproduces /X to max absolute error 2.44e-15 across all 16,000,070 nonzeros (4.441e-16 on the 12-cell slice).\n\nSolving sum_j expm1(alpha_i * expm1(X_ij)) = 52.0 via Newton-Raphson recovers positive integers matching obs['nCount_RNA'] and /raw/X with zero integer discrepancy across 100% of cells (slice max float error 1.492e-13). Primary linked paper: PMC12590883.",
+  "headline_metric": {
+    "expected": "1 normalisation + log1p pass (or integer counts in /X)",
+    "label": "Double-normalised, double-log1p cells in /X and /layers/logcounts",
+    "observed": "200,182 / 200,182 cells (100%; S0=52, S1=36.0525)",
+    "unit": "cells"
+  },
+  "id": "EDE-2026-0010",
+  "limitation": "This check verifies only the mathematical transformation stored in /X and /layers/logcounts of the two deposited GEO AnnData files relative to obs['nCount_RNA'] and /raw/X, combining full-matrix diagnostics across 200,182 cells with offline deterministic replay of 12 complete cells (914 nonzero entries, nCount_RNA 51 to 339) in slice.json.\n\nIt cannot establish which upstream preprocessing or AnnData export step applied the second normalisation and log1p pass, does not audit spatial coordinates, segmentation, or cell-type annotations, and does not re-evaluate downstream biological conclusions of PMC12590883. Analyses that load unmodified integer counts from GSE308624_gastric_cancer_smi_processed.h5ad:/raw/X directly are unaffected.",
+  "linked_papers": [
+    {
+      "citation": "Chen et al. (2025), Molecular Cancer",
+      "doi": "10.1186/s12943-025-02490-9",
+      "note": "Primary study linked from NCBI GEO series GSE308624 (PMID 41194113).",
+      "pmcid": "PMC12590883",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12590883/",
+      "year": 2025
+    }
+  ],
+  "profile": "double-log-normalization-v1",
+  "recommended_action": "Do not pass GSE308624_gastric_cancer_smi.h5ad:/X, GSE308624_gastric_cancer_smi_processed.h5ad:/X, or :/layers/logcounts into single-log1p differential expression, log-fold-change, expm1 pseudobulk aggregation, or count-based spatial pipelines; note that GSE308624_gastric_cancer_smi.h5ad omits /raw and /layers slots entirely.\n\nInstead, download GSE308624_gastric_cancer_smi_processed.h5ad and load unmodified integer counts from /raw/X (verified equal to obs['nCount_RNA'] across all 200,182 cells) before applying a single normalisation pass. Where only GSE308624_gastric_cancer_smi.h5ad is available locally, invert /X per cell via Newton-Raphson with S0=52.0 and confirm recovered row sums match obs['nCount_RNA'].",
+  "references": [
+    {
+      "label": "NCBI GEO Series GSE308624",
+      "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE308624"
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "high",
+  "slice_sha256": "056cb15da962783c220cb28eed18dabf1b6701934fb755a187ef105665fc7767",
+  "sources": [
+    {
+      "name": "GSE308624_gastric_cancer_smi.h5ad",
+      "retrieved_utc": "2026-12-24",
+      "sha256": "dc65585f67738f506f170f75a535a9a99b12e9519c025330f4116f71182afb62",
+      "size_bytes": 255688174,
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE308nnn/GSE308624/suppl/GSE308624_gastric_cancer_smi.h5ad"
+    },
+    {
+      "name": "GSE308624_gastric_cancer_smi_processed.h5ad",
+      "retrieved_utc": "2026-12-24",
+      "sha256": "aa76594df43c9cea26ad739865262dbcadd700bf938b5d7db469f5942a92ea34",
+      "size_bytes": 796031140,
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE308nnn/GSE308624/suppl/GSE308624_gastric_cancer_smi_processed.h5ad"
+    }
+  ],
+  "submitted_at": "2026-12-24T13:00:00Z",
+  "submitted_by": {
+    "handle": "@bennybuoy",
+    "name": "Ben Kamholtz"
+  },
+  "summary": "In the public NanoString CosMx SMI gastric cancer spatial transcriptomics deposit GSE308624 (200,182 cells by 1,000 genes across 71 patients; 16,000,070 nonzero entries), the primary expression matrix /X in both GSE308624_gastric_cancer_smi.h5ad (which contains no /raw or /layers slots) and GSE308624_gastric_cancer_smi_processed.h5ad (plus its /layers/logcounts slot) is bit-identical and stores doubly library-size-normalised, doubly natural-log log1p-transformed values (pass 1 scale factor S0=52.0; pass 2 scale factor S1=36.052504354642295).\n\nPassing /X or /layers/logcounts into single-log1p differential expression, log-fold-change estimation, or expm1 pseudobulk count aggregation non-linearly compresses high-expression dynamic range and produces distorted non-integer pseudo-counts. True unmodified integer counts remain intact in GSE308624_gastric_cancer_smi_processed.h5ad:/raw/X, so workflows reading /raw/X directly are unaffected.",
+  "target": {
+    "accession": "GSE308624",
+    "component": "GSE308624_gastric_cancer_smi.h5ad (/X) & GSE308624_gastric_cancer_smi_processed.h5ad (/X, /layers/logcounts)",
+    "modality": "spatial_cosmx",
+    "portal": "GEO",
+    "species": "Homo sapiens"
+  },
+  "title": "GEO GSE308624 CosMx gastric cancer AnnData /X and /layers/logcounts matrices are doubly library-normalised and doubly log1p-transformed across all 200,182 cells",
+  "upstream_status": {
+    "last_checked_utc": "2026-12-24",
+    "notes": "Verified live HTTP 200 downloads and SHA-256 digests on NCBI GEO FTP for both GSE308624_gastric_cancer_smi.h5ad (255,688,174 bytes) and GSE308624_gastric_cancer_smi_processed.h5ad (796,031,140 bytes) on 2026-12-24 UTC; both deposited files remain active and unchanged. NCBI GEO provides no public errata tracker for supplementary AnnData files, and upstream notification to the submitting group has not yet been logged.",
+    "status": "active"
+  }
+}

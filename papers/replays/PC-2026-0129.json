@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0129",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3390/cancers14030846",
+  "pmcid": "PMC8834136",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA-UVM",
+  "input_sha256": "713169a5d3be515ead1bbbc1c2d6828ceea17cda62f4b9cbf99e9871de45a09a",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Drabarek W, van Riet J, Nguyen JQN, et al. (2022). Identification of Early-Onset Metastasis in SF3B1 Mutated Uveal Melanoma. Cancers.",
+    "doi": "10.3390/cancers14030846",
+    "pmcid": "PMC8834136",
+    "data_accession": "TCGA-UVM",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC8834136_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "713169a5d3be515ead1bbbc1c2d6828ceea17cda62f4b9cbf99e9871de45a09a",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC8834136.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "35159112",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC8834136/replay_PMC8834136.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ gender + sf3b1_status (independent TCGA-UVM Wald test: SF3B1mut-only vs SF3B1wt excluding SRSF2mut and SF3B1 double-mutants -> N=74: Female wt=25/mut=6, Male wt=34/mut=9; biotype filter excluding pseudogenes/mtRNA/rRNA/IG/TR + rowSums>=10)",
+    "primary_contrast": "sf3b1_status_SF3B1mut_vs_SF3B1wt",
+    "n_genes_tested": 24147,
+    "n_replaced": 1613,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 74
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 5794,
+    "n_sig_delta_ge_1": 175,
+    "n_sig_same_sign": 157,
+    "n_sig_flips": 19,
+    "n_hidden_degs_gained": 37,
+    "n_overstated_degs_lost": 59,
+    "max_abs_delta_sig": 7.4063,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.756,
+      "voom_med_err_fixed": 0.461,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "159/175 (90.9%)",
+          "flip_agree": "19/19 (100.0%)",
+          "spearman_bug_vs_fix": "0.6442 -> 0.8094"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "155/175 (88.6%)",
+          "flip_agree": "19/19 (100.0%)",
+          "spearman_bug_vs_fix": "0.7188 -> 0.8393"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "157/175 (89.7%)",
+          "flip_agree": "18/19 (94.7%)",
+          "spearman_bug_vs_fix": "0.5105 -> 0.682"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "174/175 (99.4%)",
+          "flip_agree": "19/19 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000163914.5",
+        "symbol": "RHO",
+        "baseMean": 66.1,
+        "padj": 0.000548,
+        "original_lfc": -7.9281,
+        "patched_lfc": -0.5218,
+        "delta_lfc": 7.4063,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000129221.16",
+        "symbol": "AIPL1",
+        "baseMean": 36.2,
+        "padj": 0.00397,
+        "original_lfc": -6.9674,
+        "patched_lfc": -0.3587,
+        "delta_lfc": 6.6087,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000145920.15",
+        "symbol": "CPLX2",
+        "baseMean": 20.6,
+        "padj": 0.000473,
+        "original_lfc": -5.4963,
+        "patched_lfc": -0.4451,
+        "delta_lfc": 5.0513,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000152954.12",
+        "symbol": "NRSN1",
+        "baseMean": 3.9,
+        "padj": 0.006539,
+        "original_lfc": -4.9962,
+        "patched_lfc": -0.4475,
+        "delta_lfc": 4.5487,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000166569.8",
+        "symbol": "CPLX4",
+        "baseMean": 11.2,
+        "padj": 0.006709,
+        "original_lfc": -4.8036,
+        "patched_lfc": -0.3947,
+        "delta_lfc": 4.4089,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000116703.14",
+        "symbol": "PDC",
+        "baseMean": 5.4,
+        "padj": 0.02996,
+        "original_lfc": -4.7487,
+        "patched_lfc": -0.3951,
+        "delta_lfc": 4.3536,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000130561.17",
+        "symbol": "SAG",
+        "baseMean": 30.2,
+        "padj": 0.000283,
+        "original_lfc": -7.8779,
+        "patched_lfc": -3.5502,
+        "delta_lfc": 4.3277,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000170324.21",
+        "symbol": "FRMPD2",
+        "baseMean": 4.2,
+        "padj": 0.02416,
+        "original_lfc": -4.562,
+        "patched_lfc": -0.3711,
+        "delta_lfc": 4.1909,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000166111.10",
+        "symbol": "SVOP",
+        "baseMean": 7.0,
+        "padj": 0.005818,
+        "original_lfc": -4.7172,
+        "patched_lfc": -0.5595,
+        "delta_lfc": 4.1577,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000186487.20",
+        "symbol": "MYT1L",
+        "baseMean": 2.8,
+        "padj": 0.008813,
+        "original_lfc": -4.576,
+        "patched_lfc": -0.4453,
+        "delta_lfc": 4.1307,
+        "sign_flip": false
+      }
+    ]
+  }
+}

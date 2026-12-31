@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0208",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1167/iovs.65.13.30",
+  "pmcid": "PMC11578155",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE273435",
+  "source_data_accession": "GSE273435",
+  "input_sha256": "8fd0ca72526afe84dedce241f5ad1b0f8d3c0574ea0b028eeada72460d944c4b",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Liukkonen M, Heloterä H, Siintamo L, et al. (2024). Oxidative Stress and Inflammation-Related mRNAs Are Elevated in Serum of a Finnish Wet AMD Cohort. Investigative Ophthalmology & Visual Science.",
+    "doi": "10.1167/iovs.65.13.30",
+    "pmcid": "PMC11578155",
+    "data_accession": "GSE273435",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11578155_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "8fd0ca72526afe84dedce241f5ad1b0f8d3c0574ea0b028eeada72460d944c4b",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11578155.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "39546296",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC11578155/replay_PMC11578155.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group (60 wAMD vs 64 cataract controls; 124/124 replaceable samples; filter >=10 reads in >=7 patients on protein-coding genes)",
+    "primary_contrast": "primary",
+    "n_genes_tested": 12425,
+    "n_replaced": 2178,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 124
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 284,
+    "n_sig_delta_ge_1": 2,
+    "n_sig_same_sign": 2,
+    "n_sig_flips": 22,
+    "n_hidden_degs_gained": 3,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 2.5753,
+    "claim_audit_tier": "TIER_3_SUPPRESSED_CENTRAL_BIOLOGY",
+    "comparators": {
+      "voom_med_err_buggy": 1.027,
+      "voom_med_err_fixed": 1.244,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "0/2 (0.0%)",
+          "flip_agree": "14/22 (63.6%)",
+          "spearman_bug_vs_fix": "0.6683 -> 0.7053"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/2 (50.0%)",
+          "flip_agree": "18/22 (81.8%)",
+          "spearman_bug_vs_fix": "0.7091 -> 0.7301"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1/2 (50.0%)",
+          "flip_agree": "0/22 (0.0%)",
+          "spearman_bug_vs_fix": "0.0098 -> 0.0833"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "2/2 (100.0%)",
+          "flip_agree": "19/22 (86.4%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000243716",
+        "symbol": "NPIPB5",
+        "baseMean": 51.8,
+        "padj": 0.0003417,
+        "original_lfc": -0.0011,
+        "patched_lfc": -2.5764,
+        "delta_lfc": -2.5753,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000142178",
+        "symbol": "SIK1",
+        "baseMean": 15.0,
+        "padj": 0.03398,
+        "original_lfc": 0.0007,
+        "patched_lfc": 1.9677,
+        "delta_lfc": 1.9669,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000273542",
+        "symbol": "H4C12",
+        "baseMean": 18.8,
+        "padj": 0.03649,
+        "original_lfc": 0.99,
+        "patched_lfc": 1.3499,
+        "delta_lfc": 0.3599,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000103226",
+        "symbol": "NOMO3",
+        "baseMean": 8.6,
+        "padj": 0.002324,
+        "original_lfc": -0.0011,
+        "patched_lfc": -0.0016,
+        "delta_lfc": -0.0006,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000196604",
+        "symbol": "POTEF",
+        "baseMean": 12.8,
+        "padj": 0.0001002,
+        "original_lfc": -0.0006,
+        "patched_lfc": -0.001,
+        "delta_lfc": -0.0004,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000118271",
+        "symbol": "TTR",
+        "baseMean": 11.3,
+        "padj": 0.04913,
+        "original_lfc": -0.0,
+        "patched_lfc": -0.0003,
+        "delta_lfc": -0.0003,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000144063",
+        "symbol": "MALL",
+        "baseMean": 16.6,
+        "padj": 0.002095,
+        "original_lfc": -0.0002,
+        "patched_lfc": -0.0005,
+        "delta_lfc": -0.0003,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000114378",
+        "symbol": "HYAL1",
+        "baseMean": 15.6,
+        "padj": 0.0007588,
+        "original_lfc": 0.0,
+        "patched_lfc": -0.0002,
+        "delta_lfc": -0.0003,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000145192",
+        "symbol": "AHSG",
+        "baseMean": 9.2,
+        "padj": 0.000986,
+        "original_lfc": -0.0,
+        "patched_lfc": -0.0003,
+        "delta_lfc": -0.0003,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000169439",
+        "symbol": "SDC2",
+        "baseMean": 31.7,
+        "padj": 4.369e-08,
+        "original_lfc": -0.0,
+        "patched_lfc": -0.0003,
+        "delta_lfc": -0.0003,
+        "sign_flip": false
+      }
+    ]
+  }
+}

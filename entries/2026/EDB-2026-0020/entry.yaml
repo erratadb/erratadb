@@ -1,0 +1,166 @@
+id: EDB-2026-0020
+domain: "bioinformatics"
+title: "DESeq2::estimateDispersions() overflows det(X'WX) in C++ Cox-Reid adjustment, collapsing dispersions to maxDisp on large paired cohorts"
+discovered_at: "2026-12-01"
+submitted_at: "2026-12-25T02:05:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Ben Kamholtz (@bennybuoy): C++ source audit of src/DESeq2.cpp :: log_posterior / dlog_posterior / d2log_posterior, synthetic Cox-Reid proof, and paired TCGA cohort blast-radius sweep"
+  notes: "Verified present across Bioconductor release DESeq2 1.40.2-1.54.2 and devel 1.55.19 (src/DESeq2.cpp :: log_posterior, dlog_posterior, d2log_posterior)."
+target:
+  package: "DESeq2"
+  ecosystem: "bioconductor"
+  affected_versions: "DESeq2 releases through 1.54.2 and devel through 1.55.19 (Docker-verified on 1.40.2, 1.46.0, 1.48.2, 1.50.2, 1.52.0, 1.54.2 release and 1.55.19 devel)"
+  affected_version_ranges:
+    - "*"
+  default_affected_in_latest: true
+  component: "estimateDispersions() / src/DESeq2.cpp"
+  source_locations:
+    - "src/DESeq2.cpp :: log_posterior (DESeq2 1.46.0-1.55.19:46)"
+    - "src/DESeq2.cpp :: dlog_posterior (DESeq2 1.46.0-1.55.19:85-86)"
+    - "src/DESeq2.cpp :: d2log_posterior (DESeq2 1.46.0-1.55.19:133-135)"
+    - "src/DESeq2.cpp :: fitDispGrid (DESeq2 1.46.0-1.55.19:496-510)"
+  repo_url: "https://github.com/thelovelab/DESeq2"
+defect_kind: "numerical_instability"
+failure_mode: "silent_corruption"
+summary: |
+  Through DESeq2 release 1.54.2 and devel 1.55.19, default DESeq() and estimateDispersions() silently overflow IEEE-754 doubles in the C++ Cox-Reid determinant on large paired or blocked cohorts (~ donor + condition, roughly p >= 80-150 columns), clamping dispersions to maxDisp = max(10, ncol(dds)) and erasing DE power with zero warnings.
+
+  In src/DESeq2.cpp :: log_posterior(), DESeq2 computes -0.5 * log(det(b)) (b = X' W X) instead of arma::log_det(); once det(b) > 1.797e308 hits Inf, dlog_posterior() yields NaN, fitDisp() hits maxit = 100, and fitDispGrid() clamps alpha to maxDisp. Designs with p < 80, fitType = "glmGamPoi", edgeR::estimateDisp(), and limma::voom() + duplicateCorrelation() are immune.
+
+  Standard DESeq(), estimateDispersions(), estimateDispersionsGeneEst(), and estimateDispersionsMAP() calls with default useCR = TRUE and fitType != "glmGamPoi" remain exposed and unfixed in both Bioconductor 3.24 release 1.54.2 and devel 1.55.19.
+severity:
+  level: "high"
+  trigger_conditions: "Default DESeq() / estimateDispersions() (with useCR = TRUE and fitType != 'glmGamPoi') on large paired or high-parameter blocked designs (such as ~ donor + condition with roughly 145+ paired donors, or ~80+ donors on high-count low-dispersion genes) where det(X'WX) overflows IEEE-754 double precision."
+  downstream_impact: "Gene-wise dispersions silently inflate by >10,000x to maxDisp = max(10, ncol(dds)), inflating Wald standard errors and wiping out genuine differential expression calls with zero warnings or errors."
+  estimated_prevalence: "common_option"
+  evidence_level: "real_cohort_verified"
+  empirical_impact: >
+    In a live paired TCGA breast + kidney cancer cohort (183 paired donors, p = 184, 1,000 expression-stratified
+    genes, tested on DESeq2 devel snapshot 1.55.3 vs log_det-patched DESeq2; the identical raw det(b) C++ code
+    persists through release 1.54.2 and devel 1.55.19), 320/1,000 genes (32.0%) suffered >10x dispersion
+    inflation and 234/748 patched DEGs (31.3%) were silently lost at padj < 0.05 (72 dropping from p < 1e-10 to
+    non-significant). Smaller paired cohorts up to 111 donors (standalone TCGA-BRCA) hit dispGeneIter = 100 on
+    388/2,000 genes (19.4%) before recovering via the grid fallback with 0 DEG loss. Wild prevalence queries
+    return 139 Europe PMC, 155 NCBI PMC, and 3,040 GitHub code hits for DESeq2 with estimateDispersions (plus
+    4,949 Europe PMC / 6,352 NCBI PMC hits for DESeq(), which invokes estimateDispersions() by default).
+  unaffected_regimes:
+    - "Standard two-group or small paired/blocked designs with fewer than ~80 design-matrix columns (det(X'WX) stays finite)."
+    - "Standalone single-cancer TCGA paired cohorts up to ~111 donors (where fitDisp() hits dispGeneIter = 100 on high-count genes but fitDispGrid() still finds finite det(b) near the true alpha with 0 DEG loss)."
+    - "DESeq(..., fitType = 'glmGamPoi') (bypasses DESeq2's C++ fitDisp/log_posterior in favor of glmGamPoi::overdispersion_mle())."
+    - "Workflows computing dispersions via edgeR::estimateDisp() (QR log-determinant Cox-Reid) or modeling donor as a random effect via limma::voom() with duplicateCorrelation()."
+breakage_scenarios:
+  - scenario: "150-donor paired cohort (~ donor + cond) collapses all dispersions to maxDisp = 300 and loses 100% of DE power"
+    workflow: "Standard DESeq2 paired analysis (n = 150 donors, 300 samples, p = 151 design columns, true dispersion = 0.01, 5 true 2-fold DE genes + 5 null genes) run with estimateDispersions() + nbinomWaldTest()."
+    expected_outcome: "Log-determinant Cox-Reid MLE dispersion stays near 0.010719 and nbinomWaldTest() detects all 5/5 true DE genes at padj < 0.05 with 0/5 false positives."
+    broken_outcome: "C++ det(b) overflows to Inf across all 10/10 genes (each exhausting dispGeneIter == 100), clamping median dispersion to 300.0 (27,986.6x inflated) and detecting 0/5 true DE genes with no warning."
+    real_world_example: "Live paired TCGA breast + kidney cancer cohort (183 paired donors, p = 184, 1,000 expression-stratified genes, unpatched vs log_det-patched DESeq2): 320/1,000 genes (32.0%) suffered >10x dispersion inflation and 234/748 patched DEGs (31.3%) were silently lost at padj < 0.05, including 72 genes dropping from p < 1e-10 to non-significant."
+  - scenario: "Moderately large paired cohort (~80-115 donors) silently stalls C++ Armijo line search at maxit = 100"
+    workflow: "Paired clinical RNA-seq cohort (~ donor + condition, ~100-115 donors) where high-count, low-dispersion genes push det(X'WX) above 1.797e308 at small alpha during fitDisp()."
+    expected_outcome: "Log-determinant Cox-Reid evaluation keeps log_posterior() and dlog_posterior() finite at all alpha, allowing fitDisp() to converge in a few iterations."
+    broken_outcome: "dlog_posterior() evaluates Inf / Inf = NaN, exhausting maxit = 100 (mcols(dds)$dispGeneIter == 100) and relying on the coarse grid search fitDispGrid(), which masks the overflow until cohort size crosses the cliff where finite grid points disappear and dispersions collapse to maxDisp."
+    real_world_example: "In a standalone paired TCGA-BRCA cohort (111 paired donors), default DESeq2 hit dispGeneIter == 100 on 388/2,000 genes (19.4%) due to det(b) overflow before recovering via fitDispGrid() with 0 DEG loss, illustrating the sharp onset threshold before full maxDisp collapse at 183 paired donors."
+reproduction:
+  language: "r"
+  runtime_version: "4.4"
+  script_file: "repro.R"
+  env_file: "env.yaml"
+  expected_behavior: "Computing the Cox-Reid adjustment via log-determinant recovers median dispersion 0.010719 and detects 5/5 true 2-fold DE genes (0/5 false positives)."
+  actual_behavior: "Default DESeq2::estimateDispersions() overflows det(b) on all 10/10 genes (dispGeneIter == 100), clamps median dispersion to 300.0 (maxDisp = ncol(dds); 27,986.6x inflation), and detects 0/5 DE genes."
+workaround:
+  available: true
+  summary: "Bypass DESeq2's overflowing C++ dispersion routines on large paired/blocked designs (p >= 80): as primary general production alternatives, run DESeq(dds, fitType = 'glmGamPoi') or a full standalone edgeR::estimateDisp() / glmQLFit() workflow (or limma::voom() with duplicateCorrelation()). For balanced two-arm paired designs (~ donor + cond), estimate_cr_disp_logdet() below provides an inline closed-form log-determinant Cox-Reid workaround using size-factor-adjusted Poisson pair means (explicitly aligned by donor ID) before nbinomWaldTest()."
+  snippet: |
+    # Inline closed-form log-det Cox-Reid workaround for balanced 2-arm paired designs (~ donor + cond, p >= 80):
+    # Matches pairs explicitly by donor ID, scales expected means by sizeFactors(dds_obj), and evaluates
+    # log|X'WX| = sum(log(w0 + w1)) + log(sum(w0 * w1 / (w0 + w1))) to avoid IEEE-754 det(X'WX) overflow:
+    estimate_cr_disp_logdet <- function(dds_obj, donor_col = "donor", cond_col = "cond",
+                                        lower = 1e-6, upper = 10.0) {
+      if (is.null(sizeFactors(dds_obj))) dds_obj <- estimateSizeFactors(dds_obj)
+      cd <- colData(dds_obj)
+      donors <- as.character(cd[[donor_col]])
+      cond_f <- as.factor(cd[[cond_col]])
+      stopifnot(nlevels(cond_f) == 2L)
+      idx_ctrl <- which(cond_f == levels(cond_f)[1L])
+      idx_trt <- which(cond_f == levels(cond_f)[2L])
+      stopifnot(
+        length(idx_ctrl) == length(idx_trt),
+        !anyDuplicated(donors[idx_ctrl]),
+        !anyDuplicated(donors[idx_trt])
+      )
+      ord_trt <- match(donors[idx_ctrl], donors[idx_trt])
+      stopifnot(!anyNA(ord_trt))
+      idx_trt <- idx_trt[ord_trt]
+      cts <- counts(dds_obj, normalized = FALSE)
+      sf <- sizeFactors(dds_obj)
+      s0 <- sf[idx_ctrl]; s1 <- sf[idx_trt]
+      disp_out <- numeric(nrow(cts))
+      for (i in seq_len(nrow(cts))) {
+        y0 <- as.numeric(cts[i, idx_ctrl])
+        y1 <- as.numeric(cts[i, idx_trt])
+        ratio <- sum(y1 / s1) / max(sum(y0 / s0), 1e-8)
+        base_rate <- (y0 + y1) / pmax(s0 + s1 * ratio, 1e-8)
+        mu0 <- pmax(s0 * base_rate, 1e-8)
+        mu1 <- pmax(s1 * base_rate * ratio, 1e-8)
+        neg_apl <- function(log_a) {
+          a <- exp(log_a)
+          w0 <- 1.0 / (1.0 / mu0 + a)
+          w1 <- 1.0 / (1.0 / mu1 + a)
+          s <- w0 + w1
+          ld <- sum(log(s)) + log(sum((w0 * w1) / s))
+          ll <- sum(dnbinom(y0, mu = mu0, size = 1.0 / a, log = TRUE)) +
+                sum(dnbinom(y1, mu = mu1, size = 1.0 / a, log = TRUE))
+          -(ll - 0.5 * ld)
+        }
+        disp_out[i] <- exp(optimize(neg_apl, interval = c(log(lower), log(upper)))$minimum)
+      }
+      disp_out
+    }
+    if (is.null(sizeFactors(dds))) dds <- estimateSizeFactors(dds)
+    dispersions(dds) <- estimate_cr_disp_logdet(dds, donor_col = "donor", cond_col = "cond")
+    dds <- nbinomWaldTest(dds)
+
+    # Primary general production alternatives (multi-factor, varying depth, or unbalanced blocked designs):
+    # Option A (stay inside DESeq2 via glmGamPoi):
+    # dds <- DESeq(dds, fitType = "glmGamPoi")
+    #
+    # Option B (full standalone edgeR workflow using QR log-det Cox-Reid and TMM normalization):
+    # library(edgeR)
+    # y <- calcNormFactors(DGEList(counts = counts(dds)))
+    # design_mat <- model.matrix(design(dds), colData(dds))
+    # y <- estimateDisp(y, design_mat)
+    # fit <- glmQLFit(y, design_mat)
+    # res <- glmQLFTest(fit, coef = ncol(design_mat))
+  suggested_upstream_fix: "Replace log(det(b)) with arma::log_det(val, sign, b) in src/DESeq2.cpp :: log_posterior() and cancel det(b) algebraically in dlog_posterior() (-0.5 * trace(b.i() * db)) and d2log_posterior() (0.5 * trace(b_i * db * b_i * db) - 0.5 * trace(b_i * d2b))."
+  caveats: "This closed-form log-det workaround uses size-factor-adjusted Poisson pair means (an exact log-determinant Cox-Reid approximation without empirical-Bayes MAP shrinkage) for strictly balanced 1:1 two-arm paired designs (verified workaround_value = 0.010719 == expected_value = 0.010719 in the equal-size-factor MRE, recovering 5/5 DEGs; do not call estimateDispersionsMAP() afterwards, as it invokes the same overflowing log_posterior() routine). For general production analyses (multi-factor, unbalanced, or non-paired blocked designs, or when empirical-Bayes dispersion shrinkage is desired), use DESeq(..., fitType = 'glmGamPoi') or a full standalone edgeR::estimateDisp() workflow (or limma::voom() with duplicateCorrelation()) as primary alternatives. Check whether dispersions(dds) hit maxDisp = ncol(dds) or mcols(dds)$dispGeneIter == 100 on any paired/blocked cohort with p >= 80."
+  verified_by_agent: true
+scan_rules:
+  trigger_patterns:
+    - "design\\s*=\\s*~[^\\n]*\\b(donor|patient|subject|individual|pair|participant)\\b[^\\n]*\\+"
+  safe_patterns:
+    - "estimate_cr_disp_logdet\\s*\\("
+    - "estimateDisp\\s*\\("
+    - "duplicateCorrelation\\s*\\("
+    - "fitType\\s*=\\s*['\"]glmGamPoi['\"]"
+  caveat: "Only triggers when the design matrix reaches roughly 80-150+ columns (large paired or blocked cohorts); inspect dispersions(dds) for clamping at maxDisp = ncol(dds)."
+maintainer_status:
+  status: "tracker_locked"
+  last_checked_at: "2026-12-25T13:00:00Z"
+  notes: "Public GitHub issues and pull requests on thelovelab/DESeq2 remain restricted to collaborators (policy notice updated 1 Nov 2026). Source inspection of thelovelab/DESeq2 devel (version 1.55.19) confirms src/DESeq2.cpp :: log_posterior(), dlog_posterior(), and d2log_posterior() still evaluate raw det(b)."
+references:
+  - label: "Staged Patch PR bennybuoy/DESeq2#1"
+    url: "https://github.com/bennybuoy/DESeq2/pull/1"
+  - label: "DESeq2 src/DESeq2.cpp (Cox-Reid log_posterior / dlog_posterior)"
+    url: "https://github.com/thelovelab/DESeq2/blob/devel/src/DESeq2.cpp"
+  - label: "DESeq2 collaborator-only issue & PR policy notice (thelovelab/DESeq2#1)"
+    url: "https://github.com/thelovelab/DESeq2/issues/1"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-29T03:43:16Z"
+  execution_mode: "docker_isolated"
+  report_file: "verification.json"

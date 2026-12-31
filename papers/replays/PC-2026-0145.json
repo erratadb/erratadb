@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0145",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41467-026-73230-w",
+  "pmcid": "PMC13198548",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE213233",
+  "source_data_accession": "GSE213233, GSE249925",
+  "input_sha256": "b419cea88d061befb55ded0fbfe18cbca8177066b397065e51e710c57c44c699",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Radke MH, Badillo Lisakowski V, Meinke S, et al. (2026). RBM20 isoform regulation by independent transcription start sites adapts alternative splicing in development and disease. Nature Communications.",
+    "doi": "10.1038/s41467-026-73230-w",
+    "pmcid": "PMC13198548",
+    "data_accession": "GSE213233, GSE249925",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13198548_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "b419cea88d061befb55ded0fbfe18cbca8177066b397065e51e710c57c44c699",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13198548.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42177204",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13198548/replay_PMC13198548.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ status",
+    "primary_contrast": "HCM vs NF (~status)",
+    "n_genes_tested": 19421,
+    "n_replaced": 296,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 120
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 11000,
+    "n_sig_delta_ge_1": 49,
+    "n_sig_same_sign": 40,
+    "n_sig_flips": 33,
+    "n_hidden_degs_gained": 11,
+    "n_overstated_degs_lost": 39,
+    "max_abs_delta_sig": 5.9712,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.507,
+      "voom_med_err_fixed": 0.267,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "49/49 (100.0%)",
+          "flip_agree": "33/33 (100.0%)",
+          "spearman_bug_vs_fix": "0.6422 -> 0.9289"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "48/49 (98.0%)",
+          "flip_agree": "33/33 (100.0%)",
+          "spearman_bug_vs_fix": "0.7366 -> 0.9467"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "48/49 (98.0%)",
+          "flip_agree": "33/33 (100.0%)",
+          "spearman_bug_vs_fix": "0.6402 -> 0.9216"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "49/49 (100.0%)",
+          "flip_agree": "33/33 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "chr1@ENSG00000173110@HSPA6@161524540@161526910",
+        "symbol": "chr1@ENSG00000173110@HSPA6@161524540@161526910",
+        "baseMean": 42.9,
+        "padj": 1.717e-26,
+        "original_lfc": -8.0465,
+        "patched_lfc": -2.0752,
+        "delta_lfc": 5.9712,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "chr1@ENSG00000117090@SLAMF1@160608100@160647295",
+        "symbol": "chr1@ENSG00000117090@SLAMF1@160608100@160647295",
+        "baseMean": 12.8,
+        "padj": 9.99e-12,
+        "original_lfc": -5.7143,
+        "patched_lfc": -1.5463,
+        "delta_lfc": 4.168,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "chr1@ENSG00000228013@RP11-350G8.5@154402328@154406564",
+        "symbol": "chr1@ENSG00000228013@RP11-350G8.5@154402328@154406564",
+        "baseMean": 13.1,
+        "padj": 0.01268,
+        "original_lfc": -4.4983,
+        "patched_lfc": -0.494,
+        "delta_lfc": 4.0043,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "chr2@ENSG00000158050@DUSP2@96143166@96145440",
+        "symbol": "chr2@ENSG00000158050@DUSP2@96143166@96145440",
+        "baseMean": 36.9,
+        "padj": 8.613e-17,
+        "original_lfc": -5.5889,
+        "patched_lfc": -1.7584,
+        "delta_lfc": 3.8305,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "chr7@ENSG00000226380@MIR29B1@130876809@130913310",
+        "symbol": "chr7@ENSG00000226380@MIR29B1@130876809@130913310",
+        "baseMean": 63.3,
+        "padj": 0.0004066,
+        "original_lfc": -3.8863,
+        "patched_lfc": -0.5127,
+        "delta_lfc": 3.3737,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "chr19@ENSG00000125740@FOSB@45467995@45475179",
+        "symbol": "chr19@ENSG00000125740@FOSB@45467995@45475179",
+        "baseMean": 47.2,
+        "padj": 0.03813,
+        "original_lfc": -3.6429,
+        "patched_lfc": -0.6215,
+        "delta_lfc": 3.0213,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "chr1@ENSG00000225217@HSPA7@161606291@161608217",
+        "symbol": "chr1@ENSG00000225217@HSPA7@161606291@161608217",
+        "baseMean": 148.9,
+        "padj": 0.0001643,
+        "original_lfc": -3.5884,
+        "patched_lfc": -0.8036,
+        "delta_lfc": 2.7848,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "chr22@ENSG00000128342@LIF@30240447@30246851",
+        "symbol": "chr22@ENSG00000128342@LIF@30240447@30246851",
+        "baseMean": 28.4,
+        "padj": 2.975e-15,
+        "original_lfc": -4.9722,
+        "patched_lfc": -2.3776,
+        "delta_lfc": 2.5945,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "chr3@ENSG00000163661@PTX3@157436789@157443628",
+        "symbol": "chr3@ENSG00000163661@PTX3@157436789@157443628",
+        "baseMean": 86.8,
+        "padj": 8.3e-42,
+        "original_lfc": -6.0702,
+        "patched_lfc": -3.4831,
+        "delta_lfc": 2.587,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "chr6@ENSG00000204388@HSPA1B@31827735@31830255",
+        "symbol": "chr6@ENSG00000204388@HSPA1B@31827735@31830255",
+        "baseMean": 1173.4,
+        "padj": 0.002256,
+        "original_lfc": -2.9111,
+        "patched_lfc": -0.4087,
+        "delta_lfc": 2.5024,
+        "sign_flip": false
+      }
+    ]
+  }
+}

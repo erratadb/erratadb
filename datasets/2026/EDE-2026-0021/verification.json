@@ -1,0 +1,145 @@
+{
+  "badge": "verified",
+  "container_image": "erratadb-sandbox-py:local",
+  "container_image_digest": "sha256:3bbe1ddbbd8d904b24e766fc2a758556a9d2f06f03b5b5051a258c8e1651e1a3",
+  "copy_lint_passed": true,
+  "entry_id": "EDE-2026-0021",
+  "evidence_table": {
+    "caption": "Cross-mirror divergence for TCGA-AK-3453-01A-02R-1277-07 (plate 1277, FEMALE) vs neighbour TCGA-AK-3454-01A-02R-1277-07 (MALE). Panel r=0.5610 vs cohort median 0.9475; full-matrix cross r=0.8849 > self r=0.8165.",
+    "headers": [
+      "Check",
+      "Focal (3453)",
+      "Neighbour (3454)",
+      "Cross / GDC Comparison",
+      "Status"
+    ],
+    "rows": [
+      [
+        "Panel 237 r (self vs median)",
+        "0.5610",
+        "median 0.9475",
+        "0.7249",
+        "Below 0.70"
+      ],
+      [
+        "Full 17,407 r (GDC focal vs EB++)",
+        "0.8165 (self)",
+        "0.8849 (vs 3454)",
+        "0.9400 (GDC vs GDC)",
+        "+0.0684 cross"
+      ],
+      [
+        "XIST marker",
+        "EB 5,700.00",
+        "EB 2.72",
+        "GDC 8.41 / 8.68",
+        "Shift verified"
+      ],
+      [
+        "RPS4Y1 marker",
+        "EB 1.34",
+        "EB 847.81",
+        "GDC 215.43 / 151.88",
+        "Shift verified"
+      ],
+      [
+        "KDM5D marker",
+        "EB 0.00",
+        "EB 289.12",
+        "GDC 93.86 / 46.21",
+        "Shift verified"
+      ],
+      [
+        "CA9 marker",
+        "EB 0.66",
+        "EB 7,221.52",
+        "GDC 311.05 / 243.35",
+        "Shift verified"
+      ],
+      [
+        "KIT marker",
+        "EB 1,358.39",
+        "EB 203.40",
+        "GDC 0.77 / 4.91",
+        "CA9 ratio shift 831,419x (neigh 1.40x)"
+      ],
+      [
+        "SLC12A1 marker",
+        "EB 929.12",
+        "EB 10.93",
+        "GDC 0.51 / 0.19",
+        "CA9 ratio shift 858,594x (neigh 1.94x)"
+      ],
+      [
+        "CDH16 marker",
+        "EB 59,501.40",
+        "EB 5,310.70",
+        "GDC 95.75 / 48.09",
+        "CA9 ratio shift 292,870x (neigh 3.72x)"
+      ]
+    ]
+  },
+  "executed_at": "2026-12-31T06:39:07Z",
+  "execution_mode": "isolated_docker_no_net",
+  "input_digests": {
+    "entry_json_sha256": "14ffc8329d4e4e3be02d4ae2a41b52b7da8cf36daaf16fbb2d7c5da465ec98ea",
+    "slice_json_sha256": "10210ff19002bf0a769082cb0f624686fb824a6a9d31790dc00070b89d1c7fc5",
+    "sources_manifest_sha256": "30140466899c3735ce8a8617ef0d6557ee4c4bbc3604b96b76907d32f1ac7699",
+    "verifier_sha256": "414a03f2bb76e68fe2679bf358678b5cdb38d771a7771bb80a6df2981a945386"
+  },
+  "metrics": {
+    "cross_minus_self_full_r": 0.0684,
+    "focal_aliquot": "TCGA-AK-3453-01A-02R-1277-07",
+    "full_gdc_focal_vs_eb_focal": 0.8165,
+    "full_gdc_focal_vs_eb_neighbour": 0.8849,
+    "full_gdc_focal_vs_gdc_neighbour": 0.94,
+    "full_gdc_neighbour_vs_eb_neighbour": 0.8692,
+    "legacy_dual_uuid_count": 4,
+    "lineage_ca9_ratio_shifts": {
+      "CDH16": {
+        "focal_eb_over_ca9": 90153.6364,
+        "focal_fold_shift": 292869.85,
+        "focal_gdc_over_ca9": 0.307828,
+        "neighbour_eb_over_ca9": 0.735399,
+        "neighbour_fold_shift": 3.72,
+        "neighbour_gdc_over_ca9": 0.197617
+      },
+      "KIT": {
+        "focal_eb_over_ca9": 2058.1667,
+        "focal_fold_shift": 831419.15,
+        "focal_gdc_over_ca9": 0.002475,
+        "neighbour_eb_over_ca9": 0.028166,
+        "neighbour_fold_shift": 1.4,
+        "neighbour_gdc_over_ca9": 0.020177
+      },
+      "SLC12A1": {
+        "focal_eb_over_ca9": 1407.7576,
+        "focal_fold_shift": 858594.11,
+        "focal_gdc_over_ca9": 0.00164,
+        "neighbour_eb_over_ca9": 0.001514,
+        "neighbour_fold_shift": 1.94,
+        "neighbour_gdc_over_ca9": 0.000781
+      }
+    },
+    "neighbour_aliquot": "TCGA-AK-3454-01A-02R-1277-07",
+    "panel_cohort_median_pearson": 0.9475,
+    "panel_neighbour_pearson": 0.7249,
+    "panel_self_pearson": 0.561,
+    "plate": "1277",
+    "portion": "02R"
+  },
+  "network_disabled": true,
+  "profile": "cross-mirror-aliquot-divergence-v1",
+  "reproduced": true,
+  "runner_identity": "github-actions:52917079816",
+  "schema_version": "1.0",
+  "integrity": {
+    "report_sha256": "15c171f79b59108f39fd90f3eb112f82444d05f50c9d77086880339f19898827",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "U5TGiodxM4TkaNoSvmHlRGXOApITKkK94fkWTkx8nb+JxbEjORcR3j3onCxXCCV+CQB4npOHZDpl9vVJD/YpDw==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "afa9b6f3831792423f34e552512dca210bd6a3cd38bc4c5c13602f86e929cd29",
+    "runner_identity": "github-actions:52917079816",
+    "git_commit_sha": "fd671b5960ddaf146321a4cf8b3541ad9b8152ba"
+  }
+}

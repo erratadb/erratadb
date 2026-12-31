@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0148",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1002/advs.78587",
+  "pmcid": "PMC13723727",
+  "source_repo_url": "https://github.com/xiawei999000/LFM-HCC",
+  "source_data_accession": "TCGA-LIHC",
+  "input_sha256": "ce3d37199db2e0e8fe9c4ba2539411a3d09271f7faa5b351d37ea16b0dd93dfa",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Xia W, Shen Z, Li M, et al. (2026). A CT Lesion Foundation Model for Non‐Invasive Assessment of Hepatocellular Carcinoma Aggressiveness and Prediction of Recurrence Risk. Advanced Science.",
+    "doi": "10.1002/advs.78587",
+    "pmcid": "PMC13723727",
+    "data_accession": "TCGA-LIHC",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13723727_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "ce3d37199db2e0e8fe9c4ba2539411a3d09271f7faa5b351d37ea16b0dd93dfa",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13723727.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42966909",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13723727/replay_PMC13723727.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ Risk_group (factor levels c('Low', 'High'); exact match to github.com/xiawei999000/LFM-HCC/genomic_association/2.prepare_deg.R)",
+    "primary_contrast": "Risk_group_High_vs_Low (~ Risk_group, 22 High vs 13 Low)",
+    "n_genes_tested": 22744,
+    "n_replaced": 3303,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 35
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 144,
+    "n_sig_delta_ge_1": 43,
+    "n_sig_same_sign": 39,
+    "n_sig_flips": 5,
+    "n_hidden_degs_gained": 31,
+    "n_overstated_degs_lost": 2,
+    "max_abs_delta_sig": 5.694,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.451,
+      "voom_med_err_fixed": 1.669,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "17/43 (39.5%)",
+          "flip_agree": "5/5 (100.0%)",
+          "spearman_bug_vs_fix": "0.4169 -> 0.6171"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "15/43 (34.9%)",
+          "flip_agree": "5/5 (100.0%)",
+          "spearman_bug_vs_fix": "0.5069 -> 0.6311"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "19/43 (44.2%)",
+          "flip_agree": "5/5 (100.0%)",
+          "spearman_bug_vs_fix": "0.1959 -> 0.4638"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "40/43 (93.0%)",
+          "flip_agree": "5/5 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000139219.19",
+        "symbol": "COL2A1",
+        "baseMean": 391.6,
+        "padj": 0.003914,
+        "original_lfc": -0.0,
+        "patched_lfc": 5.694,
+        "delta_lfc": 5.694,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000004846.16",
+        "symbol": "ABCB5",
+        "baseMean": 16.2,
+        "padj": 0.002388,
+        "original_lfc": 0.0,
+        "patched_lfc": 4.2901,
+        "delta_lfc": 4.2901,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000167244.21",
+        "symbol": "IGF2",
+        "baseMean": 520.9,
+        "padj": 0.001203,
+        "original_lfc": 0.0,
+        "patched_lfc": 4.2856,
+        "delta_lfc": 4.2856,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000130700.7",
+        "symbol": "GATA5",
+        "baseMean": 54.3,
+        "padj": 0.03958,
+        "original_lfc": 0.0,
+        "patched_lfc": 4.0983,
+        "delta_lfc": 4.0983,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000167880.8",
+        "symbol": "EVPL",
+        "baseMean": 202.3,
+        "padj": 0.001857,
+        "original_lfc": 0.0,
+        "patched_lfc": 3.9237,
+        "delta_lfc": 3.9237,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000234722.5",
+        "symbol": "LINC01287",
+        "baseMean": 67.9,
+        "padj": 0.009051,
+        "original_lfc": 0.0,
+        "patched_lfc": 3.9015,
+        "delta_lfc": 3.9015,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000163993.7",
+        "symbol": "S100P",
+        "baseMean": 1540.9,
+        "padj": 0.00284,
+        "original_lfc": 0.0,
+        "patched_lfc": 3.8325,
+        "delta_lfc": 3.8324,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000166105.16",
+        "symbol": "GLB1L3",
+        "baseMean": 21.8,
+        "padj": 0.008377,
+        "original_lfc": 0.0,
+        "patched_lfc": 3.6771,
+        "delta_lfc": 3.6771,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000177807.10",
+        "symbol": "KCNJ10",
+        "baseMean": 90.2,
+        "padj": 7.345e-06,
+        "original_lfc": -0.0,
+        "patched_lfc": -3.5333,
+        "delta_lfc": -3.5333,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000267327.2",
+        "symbol": "ENSG00000267327.2",
+        "baseMean": 11.4,
+        "padj": 0.0316,
+        "original_lfc": 0.0,
+        "patched_lfc": 3.528,
+        "delta_lfc": 3.528,
+        "sign_flip": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0199",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3389/fimmu.2022.886468",
+  "pmcid": "PMC9374303",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162844",
+  "source_data_accession": "GSE162844, GSE198329",
+  "input_sha256": "5866268e455183db45c33ec09a6c699c974adad37aa652c37373dee2ff8deb9a",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Russo E, Cinci L, Di Gloria L, et al. (2022). Crohn’s disease recurrence updates: first surgery vs. surgical relapse patients display different profiles of ileal microbiota and systemic microbial-associated inflammatory factors. Frontiers in Immunology.",
+    "doi": "10.3389/fimmu.2022.886468",
+    "pmcid": "PMC9374303",
+    "data_accession": "GSE162844, GSE198329",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9374303_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "5866268e455183db45c33ec09a6c699c974adad37aa652c37373dee2ff8deb9a",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9374303.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "35967326",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9374303/replay_PMC9374303.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "normal",
+    "design_formula": "~ surgery (unpaired surgical relapse vs first surgery within Inflamed [8v15], NotInflamed [8v15], and pooled [16v30])",
+    "primary_contrast": "Genus_Inflamed_normal (8 relapse vs 15 first surgery; DESeq2 v1.22.2 default normal)",
+    "n_genes_tested": 204,
+    "n_replaced": 166,
+    "feature_type": "Microbiome / 16S taxa",
+    "n_samples": 23
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 8,
+    "n_sig_delta_ge_1": 4,
+    "n_sig_same_sign": 3,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 2,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 5.8191,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.426,
+      "voom_med_err_fixed": 1.049,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "2/4 (50.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.8386 -> 0.5889"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "2/4 (50.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.8487 -> 0.5953"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "3/4 (75.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.0494 -> 0.2644"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "4/4 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "Bacteria;Proteobacteria;Gammaproteobacteria;Enterobacteriales;Enterobacteriaceae;Escherichia/Shigella",
+        "symbol": "Bacteria;Proteobacteria;Gammaproteobacteria;Enterobacteriales;Enterobacteriaceae;Escherichia/Shigella",
+        "baseMean": 77.0,
+        "padj": 9.681e-05,
+        "original_lfc": -0.2071,
+        "patched_lfc": 5.612,
+        "delta_lfc": 5.8191,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "Bacteria;Proteobacteria;Alphaproteobacteria;Rhodobacterales;Rhodobacteraceae;Rubellimicrobium",
+        "symbol": "Bacteria;Proteobacteria;Alphaproteobacteria;Rhodobacterales;Rhodobacteraceae;Rubellimicrobium",
+        "baseMean": 4.9,
+        "padj": 7.623e-10,
+        "original_lfc": -0.8963,
+        "patched_lfc": -2.2337,
+        "delta_lfc": -1.3374,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Bacteria;Firmicutes;Clostridia;Clostridiales;Clostridiales_Incertae Sedis XI;Parvimonas",
+        "symbol": "Bacteria;Firmicutes;Clostridia;Clostridiales;Clostridiales_Incertae Sedis XI;Parvimonas",
+        "baseMean": 2.2,
+        "padj": 1.587e-10,
+        "original_lfc": 4.5333,
+        "patched_lfc": 3.2881,
+        "delta_lfc": -1.2451,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Bacteria;Proteobacteria;Alphaproteobacteria;Rhizobiales;Rhizobiaceae;Rhizobium",
+        "symbol": "Bacteria;Proteobacteria;Alphaproteobacteria;Rhizobiales;Rhizobiaceae;Rhizobium",
+        "baseMean": 5.7,
+        "padj": 9.01e-09,
+        "original_lfc": -2.4741,
+        "patched_lfc": -1.3647,
+        "delta_lfc": 1.1094,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Bacteria;Proteobacteria;Alphaproteobacteria;Rhodobacterales;Rhodobacteraceae;Loktanella",
+        "symbol": "Bacteria;Proteobacteria;Alphaproteobacteria;Rhodobacterales;Rhodobacteraceae;Loktanella",
+        "baseMean": 9.6,
+        "padj": 1.587e-10,
+        "original_lfc": -2.4323,
+        "patched_lfc": -2.2946,
+        "delta_lfc": 0.1377,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Bacteria;Actinobacteria;Actinobacteria;Actinomycetales;Dermabacteraceae;Brachybacterium",
+        "symbol": "Bacteria;Actinobacteria;Actinobacteria;Actinomycetales;Dermabacteraceae;Brachybacterium",
+        "baseMean": 10.0,
+        "padj": 1.059e-09,
+        "original_lfc": -2.369,
+        "patched_lfc": -2.2983,
+        "delta_lfc": 0.0707,
+        "sign_flip": false
+      }
+    ]
+  }
+}

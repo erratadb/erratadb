@@ -1,0 +1,1572 @@
+diff --git a/R/contrasts.R b/R/contrasts.R
+index f78ec28..765526d 100644
+--- a/R/contrasts.R
++++ b/R/contrasts.R
+@@ -23,6 +23,8 @@ contrasts.fit <- function(fit,contrasts=NULL,coefficients=NULL)
+ 	fit$lods <- NULL
+ 	fit$F <- NULL
+ 	fit$F.p.value <- NULL
++	fit$F.unscaled <- NULL
++	fit$F.df1 <- NULL
+ 
+ #	Number of coefficients in fit
+ 	ncoef <- ncol(fit$coefficients)
+diff --git a/R/decidetests.R b/R/decidetests.R
+index 5a38bc4..74a9a7b 100755
+--- a/R/decidetests.R
++++ b/R/decidetests.R
+@@ -175,8 +175,18 @@ classifyTestsF <- function(object,cor.matrix=NULL,df=Inf,p.value=0.01,fstat.only
+ #	20 Mar 2003.  Last revised 12 Apr 2020.
+ 
+ #	Method intended for MArrayLM objects but accept unclassed lists as well
++	exact.F <- NULL
++	exact.df1 <- NULL
++	zero.col <- NULL
+ 	if(is.list(object)) {
+ 		if(is.null(object$t)) stop("tstat cannot be extracted from object")
++		if(is.null(cor.matrix) && is.null(object$treat.lfc) && !is.null(object$F.unscaled) && !is.null(object$F.df1) && !is.null(object$s2.post)) {
++			exact.F <- object$F.unscaled / object$s2.post
++			exact.df1 <- object$F.df1
++		}
++		if(!is.null(object$contrasts) && ncol(object$contrasts) == ncol(as.matrix(object$t))) {
++			zero.col <- (colSums(abs(object$contrasts)) == 0)
++		}
+ 		if(is.null(cor.matrix) && !is.null(object$cov.coefficients)) {
+ #			Check for and adjust any coefficient variances exactly zero (usually caused by an all zero contrast)
+ 			n <- nrow(object$cov.coefficients)
+@@ -194,6 +204,12 @@ classifyTestsF <- function(object,cor.matrix=NULL,df=Inf,p.value=0.01,fstat.only
+ 	}
+ 	ngenes <- nrow(tstat)
+ 	ntests <- ncol(tstat)
++	if(fstat.only && !is.null(exact.F)) {
++		fstat <- exact.F
++		attr(fstat,"df1") <- exact.df1
++		attr(fstat,"df2") <- df
++		return(fstat)
++	}
+ 	if(ntests == 1) {
+ 		if(fstat.only) {
+ 			fstat <- tstat^2
+@@ -202,24 +218,45 @@ classifyTestsF <- function(object,cor.matrix=NULL,df=Inf,p.value=0.01,fstat.only
+ 			return(fstat)
+ 		} else {
+ 			p <- 2 * pt(abs(tstat), df, lower.tail=FALSE)
+-			return(new("TestResults", sign(tstat) * (p < p.value) ))
++			res1 <- sign(tstat) * (p < p.value)
++			if(!is.null(exact.F)) res1[is.na(exact.F), ] <- NA
++			return(new("TestResults", res1))
++		}
++	}
++
++#	Exclude structural all-zero contrasts from the joint eigendecomposition
++#	so they neither inflate df1 nor inject NaN t-values into real contrasts.
++	active <- seq_len(ntests)
++	if(!is.null(zero.col) && any(zero.col)) {
++		active <- which(!zero.col)
++		if(!length(active)) {
++			if(fstat.only) {
++				fstat <- rep_len(NA_real_, ngenes)
++				attr(fstat,"df1") <- NA_integer_
++				attr(fstat,"df2") <- df
++				return(fstat)
++			}
++			result <- matrix(0,ngenes,ntests,dimnames=dimnames(tstat))
++			if(!is.null(exact.F)) result[is.na(exact.F),] <- NA
++			return(new("TestResults",result))
+ 		}
+ 	}
+ 
+ #	cor.matrix is estimated correlation matrix of the coefficients
+ #	and also the estimated covariance matrix of the t-statistics
+ 	if(is.null(cor.matrix)) {
+-		r <- ntests
++		r <- length(active)
+ 		Q <- diag(r)/sqrt(r)
+ 	} else {
+-		E <- eigen(cor.matrix,symmetric=TRUE)
++		cor.act <- cor.matrix[active,active,drop=FALSE]
++		E <- eigen(cor.act,symmetric=TRUE)
+ 		r <- sum(E$values/E$values[1] > 1e-8)
+-		Q <- .matvec( E$vectors[,1:r], 1/sqrt(E$values[1:r]))/sqrt(r)
++		Q <- .matvec( E$vectors[,1:r,drop=FALSE], 1/sqrt(E$values[1:r]))/sqrt(r)
+ 	}
+ 
+ #	Return overall moderated F-statistic only
+ 	if(fstat.only) {
+-		fstat <- drop( (tstat %*% Q)^2 %*% array(1,c(r,1)) )
++		fstat <- drop( (tstat[,active,drop=FALSE] %*% Q)^2 %*% array(1,c(r,1)) )
+ 		attr(fstat,"df1") <- r
+ 		attr(fstat,"df2") <- df
+ 		return(fstat)
+@@ -227,25 +264,34 @@ classifyTestsF <- function(object,cor.matrix=NULL,df=Inf,p.value=0.01,fstat.only
+ 
+ #	Return TestResults matrix
+ 	qF <- qf(p.value, r, df, lower.tail=FALSE)
+-	if(length(qF)==1) qF <- rep(qF,ngenes) 
++	if(length(qF)==1) qF <- rep(qF,ngenes)
++	if(!is.null(exact.F)) {
++		qF.exact <- qf(p.value, exact.df1, df, lower.tail=FALSE)
++		if(length(qF.exact)==1) qF.exact <- rep(qF.exact,ngenes)
++	}
++	nact <- length(active)
+ 	result <- matrix(0,ngenes,ntests,dimnames=dimnames(tstat))
+ 	for (i in 1:ngenes) {
+-		x <- tstat[i,]
+-		if(anyNA(x))
++		x <- tstat[i, active]
++		if(anyNA(x) || (!is.null(exact.F) && is.na(exact.F[i])))
+ 			result[i,] <- NA
+-		else
+-			if( crossprod(crossprod(Q,x)) > qF[i] ) {
++		else {
++			pass <- if(!is.null(exact.F)) (exact.F[i] > qF.exact[i]) else (crossprod(crossprod(Q,x)) > qF[i])
++			if( pass ) {
+ 				ord <- order(abs(x),decreasing=TRUE)
+-				result[i,ord[1]] <- sign(x[ord[1]])
+-				for (j in 2:ntests) {
+-					bigger <- ord[1:(j-1)]
+-					x[bigger] <- sign(x[bigger]) * abs(x[ord[j]])
+-					if( crossprod(crossprod(Q,x)) > qF[i] )
+-						result[i,ord[j]] <- sign(x[ord[j]])
+-					else
+-						break
++				result[i,active[ord[1]]] <- sign(x[ord[1]])
++				if(nact >= 2L) {
++					for (j in 2:nact) {
++						bigger <- ord[1:(j-1)]
++						x[bigger] <- sign(x[bigger]) * abs(x[ord[j]])
++						if( crossprod(crossprod(Q,x)) > qF[i] )
++							result[i,active[ord[j]]] <- sign(x[ord[j]])
++						else
++							break
++					}
+ 				}
+ 			}
++		}
+ 	}
+ 	new("TestResults",result)
+ }
+diff --git a/R/ebayes.R b/R/ebayes.R
+index 0797f50..843cecd 100755
+--- a/R/ebayes.R
++++ b/R/ebayes.R
+@@ -19,11 +19,20 @@ eBayes <- function(fit,proportion=0.01,stdev.coef.lim=c(0.1,4),trend=FALSE,span=
+ 	fit$p.value <- eb$p.value
+ 	fit$lods <- eb$lods
+ 	if(!is.null(fit$design) && is.fullrank(fit$design)) {
+-		F.stat <- classifyTestsF(fit,fstat.only=TRUE)
+-		fit$F <- as.vector(F.stat)
+-		df1 <- attr(F.stat,"df1")
+-		df2 <- attr(F.stat,"df2")
+-		fit$F.p.value <- pf(fit$F,df1,df2,lower.tail=FALSE)
++		if(!is.null(fit$F.unscaled) && !is.null(fit$F.df1) &&
++		   length(fit$F.unscaled) == NROW(fit$coefficients) &&
++		   length(fit$F.df1) == NROW(fit$coefficients)) {
++			fit$F <- as.vector(fit$F.unscaled / fit$s2.post)
++			df1 <- fit$F.df1
++			df2 <- fit$df.prior + fit$df.residual
++			fit$F.p.value <- pf(fit$F,df1,df2,lower.tail=FALSE)
++		} else {
++			F.stat <- classifyTestsF(fit,fstat.only=TRUE)
++			fit$F <- as.vector(F.stat)
++			df1 <- attr(F.stat,"df1")
++			df2 <- attr(F.stat,"df2")
++			fit$F.p.value <- pf(fit$F,df1,df2,lower.tail=FALSE)
++		}
+ 	}
+ 	fit
+ }
+diff --git a/R/lmfit.R b/R/lmfit.R
+index 50004d4..7120d86 100644
+--- a/R/lmfit.R
++++ b/R/lmfit.R
+@@ -49,7 +49,7 @@ lmFit <- function(object,design=NULL,ndups=NULL,spacing=NULL,block=NULL,correlat
+ 	if(!is.null(contrasts)) {
+ 		contrasts <- as.matrix(contrasts)
+ 		if(!is.numeric(contrasts)) stop("contrasts must be a numeric matrix")
+-		if(anyNA(contrasts)) stop("NAs not allowed in contrasts")
++		if(!all(is.finite(contrasts))) stop("NAs and infinite values not allowed in contrasts")
+ 		if(nrow(contrasts) != ncol(design)) stop("Number of rows of contrasts must match number of columns of design")
+ 	}
+ 
+@@ -175,6 +175,8 @@ lm.series <- function(M,design=NULL,ndups=1,spacing=1,weights=NULL,nthreads=1L,c
+ 	stdev.unscaled <- fit$stdev.unscaled
+ 	sigma <- fit$sigma
+ 	df.residual <- fit$df.residual
++	F.unscaled <- fit$F.unscaled
++	F.df1 <- fit$F.df1
+ 
+ #	Correlation matrix of coefficients
+ 	QR <- qr(design)
+@@ -184,18 +186,18 @@ lm.series <- function(M,design=NULL,ndups=1,spacing=1,weights=NULL,nthreads=1L,c
+ 
+ 	if(is.null(contrasts)) {
+ 		dimnames(beta) <- dimnames(stdev.unscaled) <- list(rownames(M),coef.names)
+-		return(list(coefficients=beta,stdev.unscaled=stdev.unscaled,sigma=sigma,df.residual=df.residual,cov.coefficients=cov.coef,pivot=QR$pivot,rank=QR$rank))
++		return(list(coefficients=beta,stdev.unscaled=stdev.unscaled,sigma=sigma,df.residual=df.residual,F.unscaled=F.unscaled,F.df1=F.df1,cov.coefficients=cov.coef,pivot=QR$pivot,rank=QR$rank))
+ 	}
+ 
+-#	Contrasts were applied per gene in the C kernel (exact stdev.unscaled).
++#	Contrasts were applied per gene in the C kernel (exact stdev.unscaled and F.unscaled).
+ #	Build the contrast-space fit, matching contrasts.fit() for the shared parts.
+ 	cn <- colnames(contrasts)
+-	if(is.null(cn)) cn <- paste0("C",1:ncol(contrasts))
++	if(is.null(cn)) cn <- if(ncol(contrasts)) paste0("C",seq_len(ncol(contrasts))) else character(0)
+ 	dimnames(beta) <- dimnames(stdev.unscaled) <- list(rownames(M),cn)
+ 	if(QR$rank < nbeta && any(contrasts[-est,,drop=FALSE]!=0)) stop("trying to take contrast of non-estimable coefficient")
+ 	cov.coef <- crossprod(chol(cov.coef) %*% contrasts[est,,drop=FALSE])
+ 	dimnames(cov.coef) <- list(cn,cn)
+-	list(coefficients=beta,stdev.unscaled=stdev.unscaled,sigma=sigma,df.residual=df.residual,cov.coefficients=cov.coef,pivot=QR$pivot,rank=QR$rank,contrasts=contrasts)
++	list(coefficients=beta,stdev.unscaled=stdev.unscaled,sigma=sigma,df.residual=df.residual,F.unscaled=F.unscaled,F.df1=F.df1,cov.coefficients=cov.coef,pivot=QR$pivot,rank=QR$rank,contrasts=contrasts)
+ }
+ 
+ mrlm <- function(M,design=NULL,ndups=1,spacing=1,weights=NULL,...)
+@@ -275,8 +277,8 @@ gls.series <- function(M,design=NULL,ndups=2,spacing=1,block=NULL,correlation=NU
+ 	if(!is.null(weights)) {
+ 		weights[is.na(weights)] <- 0
+ 		weights <- asMatrixWeights(weights,dim(M))
+-		M[weights < 1e-15 ] <- NA
+-		weights[weights < 1e-15] <- NA
++		M[!is.finite(weights) | weights < 1e-15] <- NA
++		weights[!is.finite(weights) | weights < 1e-15] <- NA
+ 	}
+ 
+ #	Unwrap duplicates (if necessary) and make integer block labels 1..nblocks
+@@ -359,6 +361,8 @@ gls.series <- function(M,design=NULL,ndups=2,spacing=1,block=NULL,correlation=NU
+ 	stdev.unscaled <- fit$stdev.unscaled
+ 	sigma <- fit$sigma
+ 	df.residual <- fit$df.residual
++	F.unscaled <- fit$F.unscaled
++	F.df1 <- fit$F.df1
+ 	QR <- qr(.invSqrtBlockCor(design,Block,correlation))
+ 	cov.coef <- chol2inv(QR$qr,size=QR$rank)
+ 	est <- QR$pivot[1:QR$rank]
+@@ -366,17 +370,17 @@ gls.series <- function(M,design=NULL,ndups=2,spacing=1,block=NULL,correlation=NU
+ 
+ 	if(is.null(contrasts)) {
+ 		dimnames(beta) <- dimnames(stdev.unscaled) <- list(rownames(M),coef.names)
+-		return(list(coefficients=beta,stdev.unscaled=stdev.unscaled,sigma=sigma,df.residual=df.residual,ndups=ndups,spacing=spacing,block=block,correlation=correlation,cov.coefficients=cov.coef,pivot=QR$pivot,rank=QR$rank))
++		return(list(coefficients=beta,stdev.unscaled=stdev.unscaled,sigma=sigma,df.residual=df.residual,F.unscaled=F.unscaled,F.df1=F.df1,ndups=ndups,spacing=spacing,block=block,correlation=correlation,cov.coefficients=cov.coef,pivot=QR$pivot,rank=QR$rank))
+ 	}
+ 
+-#	Contrasts were applied per gene in the C kernel (exact stdev.unscaled).
++#	Contrasts were applied per gene in the C kernel (exact stdev.unscaled and F.unscaled).
+ 	cn <- colnames(contrasts)
+-	if(is.null(cn)) cn <- paste0("C",1:ncol(contrasts))
++	if(is.null(cn)) cn <- if(ncol(contrasts)) paste0("C",seq_len(ncol(contrasts))) else character(0)
+ 	dimnames(beta) <- dimnames(stdev.unscaled) <- list(rownames(M),cn)
+ 	if(QR$rank < nbeta && any(contrasts[-est,,drop=FALSE]!=0)) stop("trying to take contrast of non-estimable coefficient")
+ 	cov.coef <- crossprod(chol(cov.coef) %*% contrasts[est,,drop=FALSE])
+ 	dimnames(cov.coef) <- list(cn,cn)
+-	list(coefficients=beta,stdev.unscaled=stdev.unscaled,sigma=sigma,df.residual=df.residual,ndups=ndups,spacing=spacing,block=block,correlation=correlation,cov.coefficients=cov.coef,pivot=QR$pivot,rank=QR$rank,contrasts=contrasts)
++	list(coefficients=beta,stdev.unscaled=stdev.unscaled,sigma=sigma,df.residual=df.residual,F.unscaled=F.unscaled,F.df1=F.df1,ndups=ndups,spacing=spacing,block=block,correlation=correlation,cov.coefficients=cov.coef,pivot=QR$pivot,rank=QR$rank,contrasts=contrasts)
+ }
+ 
+ .invSqrtBlockCor <- function(y, block, correlation)
+diff --git a/R/subsetting.R b/R/subsetting.R
+index 4cf5769..5083fe2 100755
+--- a/R/subsetting.R
++++ b/R/subsetting.R
+@@ -116,7 +116,7 @@ function(object, i, j, ...)
+ 	IJ <- c("coefficients","stdev.unscaled","t","p.value","lods","weights")
+ 	IX <- "genes"
+ 	JX <- character(0)
+-	I  <- c("Amean","sigma","df.residual","df.prior","df.total","s2.post","F","F.p.value")
++	I  <- c("Amean","sigma","df.residual","df.prior","df.total","s2.post","F","F.p.value","F.unscaled","F.df1")
+ 	JJ <- "cov.coefficients"
+ 	XJ <- "contrasts"
+ 	J  <- "var.prior"
+@@ -128,7 +128,12 @@ function(object, i, j, ...)
+ #	fewer columns than the IJ or J components if the design was not of full
+ #	rank.  Selecting non-estimable coefficients is not allowed.
+ 	ncoef <- ncol(object$coefficients)
++	same.cols <- missing(j)
+ 	if(!missing(j)) {
++		col.pos <- seq_len(ncoef)
++		names(col.pos) <- colnames(object$coefficients)
++		j.pos <- unname(col.pos[j])
++		if(length(j.pos) && !anyNA(j.pos)) same.cols <- setequal(j.pos, seq_len(ncoef))
+ 		jj <- j
+ 		if(!is.null(object$cov.coefficients) && ncol(object$cov.coefficients) < ncoef) {
+ 			if(is.null(object$pivot)) stop("design matrix not of full rank but pivot is missing")
+@@ -138,7 +143,7 @@ function(object, i, j, ...)
+ 			ColNum[object$pivot[(r+1):ncoef]] <- NA
+ 			ColNum <- ColNum[j]
+ 			if(anyNA(ColNum)) stop("Subsetting to non-estimable coefficients is not allowed.")
+-			jj <- which(object$pivot %in% ColNum)
++			jj <- match(ColNum, object$pivot[seq_len(r)])
+ 		}
+ 	}
+ 
+@@ -161,19 +166,20 @@ function(object, i, j, ...)
+ 		object$cov.coefficients <- object$cov.coefficients[jj,jj,drop=FALSE]
+ 		object$contrasts <- object$contrasts[,j,drop=FALSE]
+ 		object$var.prior <- object$var.prior[j]
++		if(!same.cols) {
++			object$F.unscaled <- NULL
++			object$F.df1 <- NULL
++		}
+ 	}
+ 
+-#	If columns have been subsetted, need to re-generate F
+-	if(!is.null(object[["F"]]) && !missing(j)) {
++#	If columns have been subsetted to a different contrast set, re-generate F
++	if(!is.null(object[["F"]]) && !same.cols) {
+ 		if(ncol(object$coefficients)) {
+ 			F.stat <- classifyTestsF(object,fstat.only=TRUE)
+ 			object$F <- as.vector(F.stat)
+ 			df1 <- attr(F.stat,"df1")
+ 			df2 <- attr(F.stat,"df2")
+-			if (df2[1] > 1e6) 
+-				object$F.p.value <- pchisq(df1*object$F,df1,lower.tail=FALSE)
+-			else
+-				object$F.p.value <- pf(object$F,df1,df2,lower.tail=FALSE)
++			object$F.p.value <- pf(object$F,df1,df2,lower.tail=FALSE)
+ 		} else {
+ 			object$F <- NULL
+ 			object$F.p.value <- NULL
+diff --git a/R/voomLmFit.R b/R/voomLmFit.R
+index 40eda56..43d25c0 100644
+--- a/R/voomLmFit.R
++++ b/R/voomLmFit.R
+@@ -96,7 +96,7 @@ voomLmFit <- function(
+ 	if(!is.null(contrasts)) {
+ 		contrasts <- as.matrix(contrasts)
+ 		if(!is.numeric(contrasts)) stop("contrasts must be a numeric matrix")
+-		if(anyNA(contrasts)) stop("NAs not allowed in contrasts")
++		if(!all(is.finite(contrasts))) stop("NAs and infinite values not allowed in contrasts")
+ 		if(!identical(nrow(contrasts),ncol(design))) stop("Number of rows of contrasts must match number of columns of design")
+ 	}
+ 
+@@ -188,8 +188,17 @@ voomLmFit <- function(
+ 	if(NWithReps < 2L) {
+ 		if(NWithReps == 0L) warning("The experimental design has no replication. Setting weights to 1.")
+ 		if(NWithReps == 1L) warning("Only one gene with any replication. Setting weights to 1.")
++		if(!is.null(contrasts)) {
++			if(PriorWeights) {
++				fit.c <- lmFit(y,design,weights=prior.weights,nthreads=nthreads,contrasts=contrasts)
++				fit.c$df.residual <- fit$df.residual
++				fit.c$sigma <- fit$sigma
++				fit <- fit.c
++			} else {
++				fit <- contrasts.fit(fit,contrasts)
++			}
++		}
+ 		fit$genes <- out$genes
+-		if(!is.null(contrasts)) fit <- contrasts.fit(fit,contrasts)
+ 		return(fit)
+ 	}
+ 
+diff --git a/man/classifytestsF.Rd b/man/classifytestsF.Rd
+index d482a55..6bbe870 100755
+--- a/man/classifytestsF.Rd
++++ b/man/classifytestsF.Rd
+@@ -28,9 +28,9 @@ Users should generally use \code{decideTests} rather than calling \code{classify
+ Instead it simply tests across contrasts for each gene individually.
+ 
+ \code{classifyTestsF} uses a nested F-test approach giving particular attention to correctly classifying genes that have two or more significant t-statistics, i.e., which are differentially expressed in two or more conditions.
+-For each row of \code{tstat}, the overall F-statistic is constructed from the t-statistics as for \code{FStat}.
++For each row of \code{tstat}, the overall F-statistic is computed directly from \code{F.unscaled / s2.post} (with numerator degrees of freedom \code{F.df1}) when those exact genewise components are present in \code{object} and \code{cor.matrix} is \code{NULL}, and otherwise constructed from the t-statistics and \code{cor.matrix} as for \code{FStat}.
+ At least one contrast will be classified as significant if and only if the overall F-statistic is significant.
+-If the overall F-statistic is significant, then the function makes a best choice as to which t-statistics contributed to this result.
++If the overall F-statistic is significant, then the function makes a best choice as to which t-statistics contributed to this result (using \code{cor.matrix} for subsequent step-down contrasts).
+ The methodology is based on the principle that any t-statistic should be called significant if the F-test is still significant for that row when all the larger t-statistics are set to the same absolute size as the t-statistic in question.
+ 
+ Compared to conventional multiple testing methods, the nested F-test approach achieves better consistency between related contrasts.
+diff --git a/man/contrasts.fit.Rd b/man/contrasts.fit.Rd
+index 2b2fc24..d6943e0 100755
+--- a/man/contrasts.fit.Rd
++++ b/man/contrasts.fit.Rd
+@@ -17,7 +17,7 @@ contrasts.fit(fit, contrasts=NULL, coefficients=NULL)
+   \item{coefficients}{numeric matrix containing the estimated coefficients for each contrast for each probe.}
+   \item{stdev.unscaled}{numeric matrix conformal with \code{coef} containing the unscaled standard deviations for the coefficient estimators.}
+   \item{\code{cov.coefficients}}{numeric \code{matrix} giving the unscaled covariance matrix of the estimable coefficients.}
+-Most other components found in \code{fit} are passed through unchanged, but \code{t}, \code{p.value}, \code{lods}, \code{F} and \code{F.p.value} will all be removed.
++Most other components found in \code{fit} are passed through unchanged, but when \code{contrasts} is specified, \code{t}, \code{p.value}, \code{lods}, \code{F}, \code{F.p.value}, \code{F.unscaled} and \code{F.df1} will all be removed. (When \code{coefficients} is used instead, subsetting preserves \code{t} and recomputes \code{F} if a proper subset of columns is selected.)
+ }
+ \details{
+ This function accepts input from any of the functions \code{\link{lmFit}}, \code{lm.series}, \code{mrlm}, \code{gls.series} or \code{lmscFit}.
+@@ -34,10 +34,11 @@ The \code{coefficients} argument provides a simpler way to specify the \code{con
+ For efficiency reasons, this function does not re-factorize the design matrix for each probe.
+ A consequence is that, if the design matrix is non-orthogonal and the original fit included precision weights or missing values, then the unscaled standard deviations produced by this function are approximate rather than exact.
+ The approximation is usually acceptable.
+-If not, then the issue can be avoided by redefining the design matrix to fit the contrasts directly.
++If exact contrast standard deviations and exact moderated F-statistics are required under probe-wise weights or missing values, pass \code{contrasts} directly to \code{\link{lmFit}} or \code{\link{voomLmFit}} (or redefine the design matrix to fit the contrasts directly).
+ 
+-Even with precision weights or missing values, the results from \code{contrasts.fit} are always exact if the coefficients being compared are statistically independent.
++Even with precision weights or missing values, individual contrast standard deviations from \code{contrasts.fit} are exact if the coefficients being compared are statistically independent.
+ This will be true, for example, if the original fit was a oneway model without blocking and the group-means (no-intercept) parametrization was used for the design matrix.
++Note, however, that contrasts formed from independent group means (such as \code{B-A} and \code{C-A}) are themselves correlated, so joint moderated F-tests across multiple contrasts under probe-wise weights still require passing \code{contrasts} directly to \code{\link{lmFit}} or \code{\link{voomLmFit}} for exact per-gene correlation handling.
+ }
+ \seealso{
+ An overview of linear model functions in limma is given by \link{06.LinearModels}.
+diff --git a/man/ebayes.Rd b/man/ebayes.Rd
+index 8d1a20c..c84a725 100755
+--- a/man/ebayes.Rd
++++ b/man/ebayes.Rd
+@@ -67,7 +67,7 @@ This is exactly analogous to the relationship between t-tests and F-statistics i
+ The estimates \code{s2.prior} and \code{df.prior} are computed by one of \code{fitFDist}, \code{fitFDistRobustly} or \code{fitFDistUnequalDF1} (depending on settings for \code{robust} and \code{legacy}).
+ \code{s2.post} is the weighted average of \code{s2.prior} and \code{sigma^2} with weights proportional to \code{df.prior} and \code{df.residual} respectively.
+ The log-odds of differential expression \code{lods} was called the \emph{B-statistic} by Loennstedt and Speed (2002).
+-The F-statistics \code{F} are computed by \code{classifyTestsF} with \code{fstat.only=TRUE}.
++The F-statistics \code{F} are computed from \code{F.unscaled / s2.post} with numerator degrees of freedom \code{F.df1} when those exact genewise components are present in \code{fit}, and otherwise by \code{classifyTestsF} with \code{fstat.only=TRUE}.
+ 
+ \code{eBayes} does not compute ordinary t-statistics because they always have worse performance than the moderated versions.
+ The ordinary (unmoderated) t-statistics can, however, be easily extracted from the linear model output for comparison purposes---see the example code below.
+diff --git a/man/lmFit.Rd b/man/lmFit.Rd
+index b3ca1a6..9bbb888 100755
+--- a/man/lmFit.Rd
++++ b/man/lmFit.Rd
+@@ -18,7 +18,7 @@ lmFit(object, design = NULL, ndups = NULL, spacing = NULL, block = NULL, correla
+   \item{weights}{non-negative precision weights.  Can be a numeric matrix of individual weights of same size as the object expression matrix, or a numeric vector of array weights with length equal to \code{ncol} of the expression matrix, or a numeric vector of gene weights with length equal to \code{nrow} of the expression matrix.}
+   \item{method}{fitting method; \code{"ls"} for least squares or \code{"robust"} for robust regression. Note that the \code{block} and \code{correlation} arguments will be ignored if \code{method="robust"}.}
+   \item{nthreads}{positive integer giving the number of OpenMP threads used for genewise least-squares fits. Defaults to 1.}
+-  \item{contrasts}{optional numeric matrix with rows corresponding to coefficients (columns of \code{design}) and columns corresponding to contrasts. If non-NULL, the returned fit is in contrast space, equivalent to running \code{\link{contrasts.fit}} on the coefficient fit. When probe-wise \code{weights} or missing values are present, the contrast \code{stdev.unscaled} is computed exactly for each gene from its own weighted model, rather than the shared approximation used by \code{contrasts.fit}. Not supported when \code{method="robust"}.}
++  \item{contrasts}{optional numeric matrix with rows corresponding to coefficients (columns of \code{design}) and columns corresponding to contrasts. If non-NULL, the returned fit is in contrast space, equivalent to running \code{\link{contrasts.fit}} on the coefficient fit. When probe-wise \code{weights} or missing values are present, both the contrast \code{stdev.unscaled} and the unscaled omnibus F-statistic numerator (\code{F.unscaled}, \code{F.df1}) are computed exactly for each gene from its own weighted model, rather than the shared-correlation approximation used by \code{contrasts.fit} and \code{classifyTestsF}. Not supported when \code{method="robust"}.}
+   \item{\dots}{other optional arguments to be passed to \code{lm.series}, \code{gls.series} or \code{mrlm}}
+ }
+ 
+@@ -68,8 +68,8 @@ If \code{method="ls"} and there is no correlation structure, \code{lm.series} is
+ If \code{method="robust"} then any correlation structure will be ignored.
+ 
+ If \code{contrasts} is non-NULL, the fit is returned in contrast space, so that \code{lmFit(y, design, contrasts=C)} is a one-step equivalent of \code{contrasts.fit(lmFit(y, design), C)}.
+-The returned object has the same format in both cases.
+-The only difference arises when probe-wise weights or missing values are present: \code{lmFit} then refits each gene's weighted model and so reports the exact contrast standard deviations \code{stdev.unscaled}, whereas \code{contrasts.fit} applied afterwards uses a shared-correlation approximation.
++The returned object has the same main components in both cases (with \code{F.unscaled} and \code{F.df1} added when probe-wise weights or missing values require genewise QR fits).
++The difference arises when probe-wise weights or missing values are present: \code{lmFit} then computes each gene's weighted QR decomposition and reports exact contrast standard deviations \code{stdev.unscaled} as well as exact per-gene omnibus F-statistic numerators (\code{F.unscaled} and \code{F.df1}) used by \code{\link{eBayes}}, whereas \code{contrasts.fit} applied afterwards uses a shared-correlation approximation.
+ }
+ 
+ \seealso{
+diff --git a/man/marraylm.Rd b/man/marraylm.Rd
+index d60a8ea..ba21302 100755
+--- a/man/marraylm.Rd
++++ b/man/marraylm.Rd
+@@ -23,6 +23,8 @@ Objects are normally created by \code{\link{lmFit}}, and additional components a
+     {\code{design}} \tab {design matrix.}\cr
+     {\code{cov.coefficients}} \tab {numeric matrix giving the unscaled covariance matrix of the estimable coefficients}\cr
+     {\code{pivot}} \tab {integer vector giving the order of coefficients in \code{cov.coefficients}. Is computed by the QR-decomposition of the design matrix.}\cr
++    \code{F.unscaled} \tab numeric vector giving exact per-gene unscaled omnibus F-statistic numerator mean squares (\code{Q_F / F.df1}) when probe-wise weights or missing values require genewise QR fits. Entries are \code{NA} if any tested coefficient or contrast is non-estimable for that gene or if all contrasts are zero.\cr
++    \code{F.df1} \tab integer vector giving per-gene numerator degrees of freedom (numerical rank at tolerance \code{1e-7}) corresponding to \code{F.unscaled}.\cr
+     \code{qr} \tab QR-decomposition of the design matrix (if the fit involved no weights or missing values).\cr
+     \dots \tab other components returned by \code{lm.fit} (if the fit involved no weights or missing values).
+   }
+diff --git a/man/voomLmFit.Rd b/man/voomLmFit.Rd
+index 12b4207..b4b5c35 100644
+--- a/man/voomLmFit.Rd
++++ b/man/voomLmFit.Rd
+@@ -27,7 +27,7 @@ voomLmFit(counts, design = NULL, contrasts = NULL,
+     Rows correspond to coefficients (columns of \code{design}) and each column is a contrast.
+     If specified, then the output object will contain the contrasts instead of the original coefficients.
+ 	May be a vector if there is only one contrast.
+-	NAs are not allowed.
++	NAs and infinite values are not allowed.
+   }
+   \item{block}{
+     vector or factor specifying a blocking variable on the samples.
+@@ -128,7 +128,7 @@ Compared to the original \code{voom} function, \code{voomLmFit} adds the followi
+     As a result, different genes may have different residual df, whereas the residual df from \code{voom} were all equal.
+     \item The output is a \code{MArrayLM} linear model object rather than an \code{EList} data object.
+     \item If \code{contrasts} is non-NULL, then the output object will contain contrasts rather than coefficients, superseding the need for downstream use of \code{contrasts.fit}.
+-    Importantly, the contrast standard errors from \code{voomLmFit} are exact whereas those from \code{contrasts.fit} are often approximate.
++    Importantly, both the contrast standard errors and the omnibus F-statistic numerators (\code{F.unscaled}, \code{F.df1}) from \code{voomLmFit} are exact whereas those from \code{contrasts.fit} and \code{classifyTestsF} are often approximate.
+   }
+ 
+ \code{voomLmFit} performs the following specific calculations.
+diff --git a/src/R_exports.c b/src/R_exports.c
+index 23d8496..226b5c4 100644
+--- a/src/R_exports.c
++++ b/src/R_exports.c
+@@ -18,9 +18,9 @@
+  *   contrasts: optional numeric nbeta x ncont contrast matrix, or R_NilValue.
+  *   nthr: requested thread count.
+  * Outputs:
+- *   Returns a named list with coefficients, stdev.unscaled, sigma and
+- *   df.residual. With contrasts the coefficient/stdev matrices have ncont
+- *   columns in contrast space; otherwise nbeta columns.
++ *   Returns a named list with coefficients, stdev.unscaled, sigma, df.residual,
++ *   F.unscaled and F.df1. With contrasts the coefficient/stdev matrices have
++ *   ncont columns in contrast space; otherwise nbeta columns.
+  * Returns:
+  *   SEXP list allocated for R.
+  * Notes:
+@@ -29,11 +29,11 @@
+  */
+ SEXP lmfit(SEXP m, SEXP design, SEXP weight, SEXP contrasts, SEXP nthr)
+ {
+-	SEXP output, beta, stdev, sigma, df, names;
++	SEXP output, beta, stdev, sigma, df, funscaled, fdf1, names;
+ 	SEXP mdim, ddim;
+ 	int ngenes, narrays, nbeta, nthreads, ncont = 0, ncols;
+ 	const double *cptr = NULL;
+-	int nprotect = 8;
++	int nprotect = 10;
+ 
+ 	m = PROTECT(coerceVector(m, REALSXP));
+ 	design = PROTECT(coerceVector(design, REALSXP));
+@@ -58,23 +58,29 @@ SEXP lmfit(SEXP m, SEXP design, SEXP weight, SEXP contrasts, SEXP nthr)
+ 	nthreads = asInteger(nthr);
+ 	ncols = (contrasts != R_NilValue) ? ncont : nbeta;
+ 
+-	output = PROTECT(allocVector(VECSXP, 4));
++	output = PROTECT(allocVector(VECSXP, 6));
+ 	beta = PROTECT(allocMatrix(REALSXP, ngenes, ncols));
+ 	stdev = PROTECT(allocMatrix(REALSXP, ngenes, ncols));
+ 	sigma = PROTECT(allocVector(REALSXP, ngenes));
+ 	df = PROTECT(allocVector(INTSXP, ngenes));
+-	names = PROTECT(allocVector(STRSXP, 4));
++	funscaled = PROTECT(allocVector(REALSXP, ngenes));
++	fdf1 = PROTECT(allocVector(INTSXP, ngenes));
++	names = PROTECT(allocVector(STRSXP, 6));
+ 
+-	lm(REAL(m), REAL(design), weight == R_NilValue ? NULL : REAL(weight), ngenes, narrays, nbeta, cptr, ncont, nthreads, REAL(beta), REAL(stdev), REAL(sigma), INTEGER(df));
++	lm(REAL(m), REAL(design), weight == R_NilValue ? NULL : REAL(weight), ngenes, narrays, nbeta, cptr, ncont, nthreads, REAL(beta), REAL(stdev), REAL(sigma), INTEGER(df), REAL(funscaled), INTEGER(fdf1));
+ 
+ 	SET_VECTOR_ELT(output, 0, beta);
+ 	SET_VECTOR_ELT(output, 1, stdev);
+ 	SET_VECTOR_ELT(output, 2, sigma);
+ 	SET_VECTOR_ELT(output, 3, df);
++	SET_VECTOR_ELT(output, 4, funscaled);
++	SET_VECTOR_ELT(output, 5, fdf1);
+ 	SET_STRING_ELT(names, 0, mkChar("coefficients"));
+ 	SET_STRING_ELT(names, 1, mkChar("stdev.unscaled"));
+ 	SET_STRING_ELT(names, 2, mkChar("sigma"));
+ 	SET_STRING_ELT(names, 3, mkChar("df.residual"));
++	SET_STRING_ELT(names, 4, mkChar("F.unscaled"));
++	SET_STRING_ELT(names, 5, mkChar("F.df1"));
+ 	setAttrib(output, R_NamesSymbol, names);
+ 
+ 	UNPROTECT(nprotect);
+@@ -91,9 +97,9 @@ SEXP lmfit(SEXP m, SEXP design, SEXP weight, SEXP contrasts, SEXP nthr)
+  *   contrasts: optional numeric nbeta x ncont contrast matrix, or R_NilValue.
+  *   nthr: requested thread count.
+  * Outputs:
+- *   Returns a named list with coefficients, stdev.unscaled, sigma and
+- *   df.residual. With contrasts the coefficient/stdev matrices have ncont
+- *   columns in contrast space; otherwise nbeta columns.
++ *   Returns a named list with coefficients, stdev.unscaled, sigma, df.residual,
++ *   F.unscaled and F.df1. With contrasts the coefficient/stdev matrices have
++ *   ncont columns in contrast space; otherwise nbeta columns.
+  * Returns:
+  *   SEXP list allocated for R.
+  * Notes:
+@@ -102,9 +108,9 @@ SEXP lmfit(SEXP m, SEXP design, SEXP weight, SEXP contrasts, SEXP nthr)
+  */
+ SEXP glsfit(SEXP m, SEXP design, SEXP block, SEXP nlev, SEXP correlation, SEXP weight, SEXP contrasts, SEXP nthr)
+ {
+-	SEXP output, beta, stdev, sigma, df, names;
++	SEXP output, beta, stdev, sigma, df, funscaled, fdf1, names;
+ 	SEXP mdim, ddim;
+-	int ngenes, narrays, nbeta, nblocks, nthreads, ncont = 0, ncols, nprotect = 8, failed;
++	int ngenes, narrays, nbeta, nblocks, nthreads, ncont = 0, ncols, nprotect = 10, failed;
+ 	const double *cptr = NULL;
+ 
+ 	m = PROTECT(coerceVector(m, REALSXP));
+@@ -131,14 +137,16 @@ SEXP glsfit(SEXP m, SEXP design, SEXP block, SEXP nlev, SEXP correlation, SEXP w
+ 	nthreads = asInteger(nthr);
+ 	ncols = (contrasts != R_NilValue) ? ncont : nbeta;
+ 
+-	output = PROTECT(allocVector(VECSXP, 4));
++	output = PROTECT(allocVector(VECSXP, 6));
+ 	beta = PROTECT(allocMatrix(REALSXP, ngenes, ncols));
+ 	stdev = PROTECT(allocMatrix(REALSXP, ngenes, ncols));
+ 	sigma = PROTECT(allocVector(REALSXP, ngenes));
+ 	df = PROTECT(allocVector(INTSXP, ngenes));
+-	names = PROTECT(allocVector(STRSXP, 4));
++	funscaled = PROTECT(allocVector(REALSXP, ngenes));
++	fdf1 = PROTECT(allocVector(INTSXP, ngenes));
++	names = PROTECT(allocVector(STRSXP, 6));
+ 
+-	failed = gls(REAL(m), REAL(design), INTEGER(block), nblocks, asReal(correlation), weight == R_NilValue ? NULL : REAL(weight), ngenes, narrays, nbeta, cptr, ncont, nthreads, REAL(beta), REAL(stdev), REAL(sigma), INTEGER(df));
++	failed = gls(REAL(m), REAL(design), INTEGER(block), nblocks, asReal(correlation), weight == R_NilValue ? NULL : REAL(weight), ngenes, narrays, nbeta, cptr, ncont, nthreads, REAL(beta), REAL(stdev), REAL(sigma), INTEGER(df), REAL(funscaled), INTEGER(fdf1));
+ 	if(failed)
+ 		error("correlation matrix is not positive definite");
+ 
+@@ -146,10 +154,14 @@ SEXP glsfit(SEXP m, SEXP design, SEXP block, SEXP nlev, SEXP correlation, SEXP w
+ 	SET_VECTOR_ELT(output, 1, stdev);
+ 	SET_VECTOR_ELT(output, 2, sigma);
+ 	SET_VECTOR_ELT(output, 3, df);
++	SET_VECTOR_ELT(output, 4, funscaled);
++	SET_VECTOR_ELT(output, 5, fdf1);
+ 	SET_STRING_ELT(names, 0, mkChar("coefficients"));
+ 	SET_STRING_ELT(names, 1, mkChar("stdev.unscaled"));
+ 	SET_STRING_ELT(names, 2, mkChar("sigma"));
+ 	SET_STRING_ELT(names, 3, mkChar("df.residual"));
++	SET_STRING_ELT(names, 4, mkChar("F.unscaled"));
++	SET_STRING_ELT(names, 5, mkChar("F.df1"));
+ 	setAttrib(output, R_NamesSymbol, names);
+ 
+ 	UNPROTECT(nprotect);
+diff --git a/src/gls.c b/src/gls.c
+index 04e2a58..b88b803 100644
+--- a/src/gls.c
++++ b/src/gls.c
+@@ -40,14 +40,15 @@
+  *   weights: optional ngenes x narrays prior-weight matrix, or NULL.
+  *   gene: zero-based row of m to fit; gws is reusable scratch for one thread.
+  * Outputs:
+- *   beta, stdev_unscaled, sigma and df_residual are filled for this gene only.
++ *   beta, stdev_unscaled, sigma, df_residual, F_unscaled and F_df1 are filled
++ *   for this gene only.
+  * Returns:
+  *   Status from qrfit(); 0 on success or normal no-observation paths.
+  * Notes:
+  *   Finite observations are compacted, scaled by sqrt(w), whitened block by
+  *   block with the closed-form R^{-1/2}, and fitted by ordinary least squares.
+  */
+-int glsgene(const double *m, const double *design, const int *block, int nblocks, double correlation, const double *weights, int ngenes, int narrays, int nbeta, const double *contrasts, int ncont, int gene, double *beta, double *stdev_unscaled, double *sigma, int *df_residual, glsws *gws)
++int glsgene(const double *m, const double *design, const int *block, int nblocks, double correlation, const double *weights, int ngenes, int narrays, int nbeta, const double *contrasts, int ncont, int gene, double *beta, double *stdev_unscaled, double *sigma, int *df_residual, double *F_unscaled, int *F_df1, glsws *gws)
+ {
+ 	int array, b, i, j, nobs = 0, all_zero = 1;
+ 	int ncols = contrasts ? ncont : nbeta;
+@@ -66,6 +67,8 @@ int glsgene(const double *m, const double *design, const int *block, int nblocks
+ 	}
+ 	sigma[gene] = NA_REAL;
+ 	df_residual[gene] = 0;
++	F_unscaled[gene] = NA_REAL;
++	F_df1[gene] = NA_INTEGER;
+ 
+ 	/* keep finite observations; store y (unscaled here) and cache scale = sqrt(w) */
+ 	for(array = 0; array < narrays; array++)
+@@ -158,10 +161,10 @@ int glsgene(const double *m, const double *design, const int *block, int nblocks
+ 	}
+ 
+ 	/* GLS reduces to ordinary LS on the prewhitened (X~, y~) */
+-	return qrfit(nobs, nbeta, gene, ngenes, contrasts, ncont, beta, stdev_unscaled, sigma, df_residual, &gws->qr);
++	return qrfit(nobs, nbeta, gene, ngenes, contrasts, ncont, beta, stdev_unscaled, sigma, df_residual, F_unscaled, F_df1, &gws->qr);
+ }
+ 
+-static void allocgls(glsws *gws, int narrays, int nbeta, int nblocks)
++static void allocgls(glsws *gws, int narrays, int nbeta, int nblocks, int ncont)
+ {
+ 	gws->qr.x = R_Calloc((size_t) narrays * nbeta, double);
+ 	gws->qr.y = R_Calloc(narrays, double);
+@@ -176,6 +179,17 @@ static void allocgls(glsws *gws, int narrays, int nbeta, int nblocks)
+ 	gws->qr.obser = R_Calloc(narrays, int);
+ 	gws->qr.pivot = R_Calloc(nbeta, int);
+ 	gws->qr.estpos = R_Calloc(nbeta, int);
++	if(ncont > 0)
++	{
++		gws->qr.cmat = R_Calloc((size_t) nbeta * ncont, double);
++		gws->qr.cy = R_Calloc(nbeta, double);
++		gws->qr.ccoeff = R_Calloc(ncont, double);
++		gws->qr.cresid = R_Calloc(nbeta, double);
++		gws->qr.ceffec = R_Calloc(nbeta, double);
++		gws->qr.cqraux = R_Calloc(ncont, double);
++		gws->qr.cwork = R_Calloc((size_t) 2 * ncont, double);
++		gws->qr.cpivot = R_Calloc(ncont, int);
++	}
+ 	gws->bsum = R_Calloc((size_t) nblocks * (nbeta + 1), double);
+ 	gws->bcoef = R_Calloc(nblocks, double);
+ 	gws->bcount = R_Calloc(nblocks, int);
+@@ -192,10 +206,18 @@ static void freegls(glsws *gws)
+ 	R_Free(gws->qr.work);
+ 	R_Free(gws->qr.rinv);
+ 	R_Free(gws->qr.cest);
++	R_Free(gws->qr.cmat);
++	R_Free(gws->qr.cy);
++	R_Free(gws->qr.ccoeff);
++	R_Free(gws->qr.cresid);
++	R_Free(gws->qr.ceffec);
++	R_Free(gws->qr.cqraux);
++	R_Free(gws->qr.cwork);
+ 	R_Free(gws->qr.scale);
+ 	R_Free(gws->qr.obser);
+ 	R_Free(gws->qr.pivot);
+ 	R_Free(gws->qr.estpos);
++	R_Free(gws->qr.cpivot);
+ 	R_Free(gws->bsum);
+ 	R_Free(gws->bcoef);
+ 	R_Free(gws->bcount);
+@@ -210,8 +232,8 @@ static void freegls(glsws *gws)
+  *   weights: optional ngenes x narrays prior-weight matrix, or NULL.
+  *   nthreads: requested OpenMP thread count.
+  * Outputs:
+- *   beta and stdev_unscaled: ngenes x nbeta matrices.
+- *   sigma and df_residual: length-ngenes vectors.
++ *   beta and stdev_unscaled: ngenes x nbeta (or ncont) matrices.
++ *   sigma, df_residual, F_unscaled and F_df1: length-ngenes vectors.
+  * Returns:
+  *   0 if all gene fits succeed; 1 if the correlation matrix is not positive
+  *   definite (rho >= 1 or 1 + (n_b - 1) rho <= 0 for some full block), in which
+@@ -221,7 +243,7 @@ static void freegls(glsws *gws)
+  *   block sizes once guarantees lambda_b > 0 for every gene. One glsws scratch
+  *   workspace is allocated per active thread.
+  */
+-int gls(const double *m, const double *design, const int *block, int nblocks, double correlation, const double *weights, int ngenes, int narrays, int nbeta, const double *contrasts, int ncont, int nthreads, double *beta, double *stdev_unscaled, double *sigma, int *df_residual)
++int gls(const double *m, const double *design, const int *block, int nblocks, double correlation, const double *weights, int ngenes, int narrays, int nbeta, const double *contrasts, int ncont, int nthreads, double *beta, double *stdev_unscaled, double *sigma, int *df_residual, double *F_unscaled, int *F_df1)
+ {
+ 	int array, b, gene, failed = 0;
+ 	int *status, *bsize;
+@@ -246,7 +268,7 @@ int gls(const double *m, const double *design, const int *block, int nblocks, do
+ 	gws = R_Calloc(nthreads, glsws);
+ 	status = R_Calloc(ngenes, int);
+ 	for(gene = 0; gene < nthreads; gene++)
+-		allocgls(gws + gene, narrays, nbeta, nblocks);
++		allocgls(gws + gene, narrays, nbeta, nblocks, contrasts ? ncont : 0);
+ 
+ 	#ifdef _OPENMP
+ 	#pragma omp parallel for schedule(static) num_threads(nthreads)
+@@ -257,7 +279,7 @@ int gls(const double *m, const double *design, const int *block, int nblocks, do
+ 		#ifdef _OPENMP
+ 		thread = omp_get_thread_num();
+ 		#endif
+-		status[gene] = glsgene(m, design, block, nblocks, correlation, weights, ngenes, narrays, nbeta, contrasts, ncont, gene, beta, stdev_unscaled, sigma, df_residual, gws + thread);
++		status[gene] = glsgene(m, design, block, nblocks, correlation, weights, ngenes, narrays, nbeta, contrasts, ncont, gene, beta, stdev_unscaled, sigma, df_residual, F_unscaled, F_df1, gws + thread);
+ 	}
+ 	for(gene = 0; gene < ngenes; gene++)
+ 	{
+diff --git a/src/limma.h b/src/limma.h
+index 0221e9f..01ef644 100644
+--- a/src/limma.h
++++ b/src/limma.h
+@@ -11,10 +11,18 @@ typedef struct {
+ 	double *work;   /* dqrls workspace (2 * nbeta) */
+ 	double *rinv;   /* compact inverse of estimable R factor (rank x rank) */
+ 	double *cest;   /* contrast restricted to estimable columns in pivot order */
++	double *cmat;   /* normalized contrast matrix R^{-T} C_est (nbeta x ncont) */
++	double *cy;     /* copy of Q^T y[0..rank-1] for contrast-space QR (nbeta) */
++	double *ccoeff; /* dqrls contrast-projection coefficients (ncont) */
++	double *cresid; /* dqrls contrast-projection residuals (nbeta) */
++	double *ceffec; /* dqrls contrast-projection Q_C^T (Q^T y) (nbeta) */
++	double *cqraux; /* dqrls Householder auxiliary data for cmat (ncont) */
++	double *cwork;  /* dqrls workspace for cmat (2 * ncont) */
+ 	double *scale;  /* per-observation sqrt(weight), used by GLS whitening */
+ 	int *obser;     /* original array index for each compact observation (nobs) */
+ 	int *pivot;     /* 1-based dqrls pivot vector (nbeta) */
+ 	int *estpos;    /* original-column to pivot-position map for contrasts */
++	int *cpivot;    /* 1-based dqrls pivot vector for cmat (ncont) */
+ } lmws;
+ 
+ typedef struct {
+@@ -89,17 +97,17 @@ typedef struct {
+ 
+ int clampthreads(int, int);
+ 
+-int qrfit(int, int, int, int, const double *, int, double *, double *, double *, int *, lmws *);
++int qrfit(int, int, int, int, const double *, int, double *, double *, double *, int *, double *, int *, lmws *);
+ 
+-int lmgene(const double *, const double *, const double *, int, int, int, const double *, int, int, double *, double *, double *, int *, lmws *);
++int lmgene(const double *, const double *, const double *, int, int, int, const double *, int, int, double *, double *, double *, int *, double *, int *, lmws *);
+ 
+-int glsgene(const double *, const double *, const int *, int, double, const double *, int, int, int, const double *, int, int, double *, double *, double *, int *, glsws *);
++int glsgene(const double *, const double *, const int *, int, double, const double *, int, int, int, const double *, int, int, double *, double *, double *, int *, double *, int *, glsws *);
+ 
+ double dupcorgene(const double *, const double *, const int *, const double *, int, int, int, int, int, dupws *);
+ 
+-void lm(const double *, const double *, const double *, int, int, int, const double *, int, int, double *, double *, double *, int *);
++void lm(const double *, const double *, const double *, int, int, int, const double *, int, int, double *, double *, double *, int *, double *, int *);
+ 
+-int gls(const double *, const double *, const int *, int, double, const double *, int, int, int, const double *, int, int, double *, double *, double *, int *);
++int gls(const double *, const double *, const int *, int, double, const double *, int, int, int, const double *, int, int, double *, double *, double *, int *, double *, int *);
+ 
+ int dupcor(const double *, const double *, const int *, const double *, int, int, int, int, int, double *);
+ 
+diff --git a/src/lm.c b/src/lm.c
+index 8ccdabf..df726c2 100644
+--- a/src/lm.c
++++ b/src/lm.c
+@@ -26,14 +26,15 @@
+  *   weights: optional ngenes x narrays prior-weight matrix, or NULL.
+  *   gene: zero-based row of m to fit; lws is reusable scratch for one thread.
+  * Outputs:
+- *   beta, stdev_unscaled, sigma and df_residual are filled for this gene only.
++ *   beta, stdev_unscaled, sigma, df_residual, F_unscaled and F_df1 are filled
++ *   for this gene only.
+  * Returns:
+  *   Status from qrfit(); currently 0 for all normal early-return and fit paths.
+  * Notes:
+  *   Non-finite expression values are dropped. Weighted fits prewhiten the
+  *   response and selected design rows by sqrt(weight).
+  */
+-int lmgene(const double *m, const double *design, const double *weights, int ngenes, int narrays, int nbeta, const double *contrasts, int ncont, int gene, double *beta, double *stdev_unscaled, double *sigma, int *df_residual, lmws *lws)
++int lmgene(const double *m, const double *design, const double *weights, int ngenes, int narrays, int nbeta, const double *contrasts, int ncont, int gene, double *beta, double *stdev_unscaled, double *sigma, int *df_residual, double *F_unscaled, int *F_df1, lmws *lws)
+ {
+ 	int array, i, j, nobs = 0;
+ 	int ncols = contrasts ? ncont : nbeta;
+@@ -53,6 +54,8 @@ int lmgene(const double *m, const double *design, const double *weights, int nge
+ 	}
+ 	sigma[gene] = NA_REAL;
+ 	df_residual[gene] = 0;
++	F_unscaled[gene] = NA_REAL;
++	F_df1[gene] = NA_INTEGER;
+ 
+ 	/* Collect finite observations and their prewhitening factor scale = sqrt(w);
+ 	 * y~ = scale * y. scale is cached so the design rows below reuse it. */
+@@ -85,12 +88,13 @@ int lmgene(const double *m, const double *design, const double *weights, int nge
+ 		}
+ 	}
+ 
+-	/* Ordinary LS on (X~, y~) -> beta, stdev.unscaled, sigma, df for this gene.
+-	 * When contrasts is non-NULL, qrfit returns contrast-space estimates instead. */
+-	return qrfit(nobs, nbeta, gene, ngenes, contrasts, ncont, beta, stdev_unscaled, sigma, df_residual, lws);
++	/* Ordinary LS on (X~, y~) -> beta, stdev.unscaled, sigma, df and exact F
++	 * numerator for this gene. When contrasts is non-NULL, qrfit returns
++	 * contrast-space estimates instead. */
++	return qrfit(nobs, nbeta, gene, ngenes, contrasts, ncont, beta, stdev_unscaled, sigma, df_residual, F_unscaled, F_df1, lws);
+ }
+ 
+-static void alloclm(lmws *lws, int narrays, int nbeta)
++static void alloclm(lmws *lws, int narrays, int nbeta, int ncont)
+ {
+ 	lws->x = R_Calloc((size_t) narrays * nbeta, double);
+ 	lws->y = R_Calloc(narrays, double);
+@@ -105,6 +109,17 @@ static void alloclm(lmws *lws, int narrays, int nbeta)
+ 	lws->obser = R_Calloc(narrays, int);
+ 	lws->pivot = R_Calloc(nbeta, int);
+ 	lws->estpos = R_Calloc(nbeta, int);
++	if(ncont > 0)
++	{
++		lws->cmat = R_Calloc((size_t) nbeta * ncont, double);
++		lws->cy = R_Calloc(nbeta, double);
++		lws->ccoeff = R_Calloc(ncont, double);
++		lws->cresid = R_Calloc(nbeta, double);
++		lws->ceffec = R_Calloc(nbeta, double);
++		lws->cqraux = R_Calloc(ncont, double);
++		lws->cwork = R_Calloc((size_t) 2 * ncont, double);
++		lws->cpivot = R_Calloc(ncont, int);
++	}
+ }
+ 
+ static void freelm(lmws *lws)
+@@ -118,10 +133,18 @@ static void freelm(lmws *lws)
+ 	R_Free(lws->work);
+ 	R_Free(lws->rinv);
+ 	R_Free(lws->cest);
++	R_Free(lws->cmat);
++	R_Free(lws->cy);
++	R_Free(lws->ccoeff);
++	R_Free(lws->cresid);
++	R_Free(lws->ceffec);
++	R_Free(lws->cqraux);
++	R_Free(lws->cwork);
+ 	R_Free(lws->scale);
+ 	R_Free(lws->obser);
+ 	R_Free(lws->pivot);
+ 	R_Free(lws->estpos);
++	R_Free(lws->cpivot);
+ }
+ 
+ /*
+@@ -131,13 +154,13 @@ static void freelm(lmws *lws)
+  *   weights: optional ngenes x narrays prior-weight matrix, or NULL.
+  *   nthreads: requested OpenMP thread count.
+  * Outputs:
+- *   beta and stdev_unscaled: ngenes x nbeta matrices.
+- *   sigma and df_residual: length-ngenes vectors.
++ *   beta and stdev_unscaled: ngenes x nbeta (or ncont) matrices.
++ *   sigma, df_residual, F_unscaled and F_df1: length-ngenes vectors.
+  * Notes:
+  *   Genes are independent. One lmws scratch workspace is allocated per active
+  *   thread and reused across genes; builds without OpenMP run serially.
+  */
+-void lm(const double *m, const double *design, const double *weights, int ngenes, int narrays, int nbeta, const double *contrasts, int ncont, int nthreads, double *beta, double *stdev_unscaled, double *sigma, int *df_residual)
++void lm(const double *m, const double *design, const double *weights, int ngenes, int narrays, int nbeta, const double *contrasts, int ncont, int nthreads, double *beta, double *stdev_unscaled, double *sigma, int *df_residual, double *F_unscaled, int *F_df1)
+ {
+ 	int gene;
+ 	lmws *lws;
+@@ -147,7 +170,7 @@ void lm(const double *m, const double *design, const double *weights, int ngenes
+ 	/* one reusable scratch workspace per thread (allocated once, not per gene) */
+ 	lws = R_Calloc(nthreads, lmws);
+ 	for(gene = 0; gene < nthreads; gene++)
+-		alloclm(lws + gene, narrays, nbeta);
++		alloclm(lws + gene, narrays, nbeta, contrasts ? ncont : 0);
+ 
+ 	/* genes are independent; each thread fits its share using its own workspace */
+ 	#ifdef _OPENMP
+@@ -159,7 +182,7 @@ void lm(const double *m, const double *design, const double *weights, int ngenes
+ 		#ifdef _OPENMP
+ 		thread = omp_get_thread_num();
+ 		#endif
+-		lmgene(m, design, weights, ngenes, narrays, nbeta, contrasts, ncont, gene, beta, stdev_unscaled, sigma, df_residual, lws + thread);
++		lmgene(m, design, weights, ngenes, narrays, nbeta, contrasts, ncont, gene, beta, stdev_unscaled, sigma, df_residual, F_unscaled, F_df1, lws + thread);
+ 	}
+ 	for(gene = 0; gene < nthreads; gene++)
+ 		freelm(lws + gene);
+diff --git a/src/qr.c b/src/qr.c
+index 3c8ddca..3639a5e 100644
+--- a/src/qr.c
++++ b/src/qr.c
+@@ -16,6 +16,17 @@
+  *     stdev.unscaled  = sqrt(diag((X^T X)^{-1})) = sqrt(rowSumSq(R^{-1}))
+  *     sigma^2         = RSS / (nobs - rank),  RSS = sum_{i>=rank} (Q^T y)_i^2
+  *
++ * For exact per-gene omnibus F-tests without storing a per-gene covariance
++ * matrix, let e = (Q^T y)[0..rank-1] and A = R^{-T} C_est (with C = I when
++ * contrasts is NULL). Since C_est^T beta_hat = A^T e and
++ * Cov_unscaled(C_est^T beta_hat) = A^T A, the exact Wald quadratic form is
++ *
++ *     Q_F = e^T A (A^T A)^+ A^T e = || P_{col(A)} e ||^2,
++ *
++ * with numerator df r_C = rank(A) and F.unscaled = Q_F / r_C. When eBayes()
++ * later moderates the residual variance to s2.post, F = F.unscaled / s2.post
++ * is exact per gene and invariant to any full-rank reparametrization of C.
++ *
+  * dqrls returns the rotated response effec = Q^T y, so the residual sum of
+  * squares is just the tail of effec (no explicit residual vector needed). This
+  * reproduces, per gene, the lm.fit()/lm.wfit() call inside the lm.series and
+@@ -28,12 +39,41 @@
+  * aliased-coefficient NAs).
+  */
+ 
++#include <float.h>
+ #include <math.h>
+ #include <R.h>
+ #include <R_ext/Applic.h>
+ #include <R_ext/RS.h>
+ #include "limma.h"
+ 
++/*
++ * Overflow-safe mean of squares (sum_{i=0}^{n-1} v[i]^2) / n for n >= 1.
++ * Scales by max|v| before squaring so representable means up to DBL_MAX
++ * do not overflow during summation.
++ */
++static double meansq(const double *v, int n)
++{
++	int i;
++	double vmax = 0.0, sumsq = 0.0, root;
++	for(i = 0; i < n; i++)
++	{
++		double av = fabs(v[i]);
++		if(!R_FINITE(av))
++			return av;
++		if(av > vmax)
++			vmax = av;
++	}
++	if(vmax == 0.0)
++		return 0.0;
++	for(i = 0; i < n; i++)
++	{
++		double s = v[i] / vmax;
++		sumsq += s * s;
++	}
++	root = vmax * sqrt(sumsq / n);
++	return root * root;
++}
++
+ /*
+  * Inputs:
+  *   r: QR storage whose leading rank x rank upper triangle is R.
+@@ -76,6 +116,9 @@ static void invup(const double *r, int ldr, int rank, double *rinv)
+  *   contrasts they hold the ncont contrast values C'beta and the exact contrast
+  *   standard deviations sqrt(diag(C'(X'X)^-1 C)) for this gene.
+  *   sigma and df_residual are filled for this gene when residual df is positive.
++ *   F_unscaled and F_df1 receive the exact per-gene unscaled omnibus F numerator
++ *   mean square (Q_F / F_df1) and numerator degrees of freedom when all tested
++ *   coefficients or contrasts are estimable; otherwise they remain NA.
+  * Returns:
+  *   0 for all paths.
+  * Notes:
+@@ -83,7 +126,7 @@ static void invup(const double *r, int ldr, int rank, double *rinv)
+  *   estimable for this gene remain NA. The routine uses R's dqrls tolerance
+  *   1e-7, matching lm.fit/lm.wfit.
+  */
+-int qrfit(int nobs, int nbeta, int gene, int ngenes, const double *contrasts, int ncont, double *beta, double *stdev_unscaled, double *sigma, int *df_residual, lmws *lws)
++int qrfit(int nobs, int nbeta, int gene, int ngenes, const double *contrasts, int ncont, double *beta, double *stdev_unscaled, double *sigma, int *df_residual, double *F_unscaled, int *F_df1, lmws *lws)
+ {
+ 	int i, j, next = 0, rank = 0, ny = 1;
+ 	double tol = 1e-7;
+@@ -146,6 +189,13 @@ int qrfit(int nobs, int nbeta, int gene, int ngenes, const double *contrasts, in
+ 				next++;
+ 			}
+ 		}
++		/* When all design coefficients are estimable, A = R^{-T} has full column
++		 * space R^rank, so P_{col(A)} e = e and Q_F = ||e||^2 with df1 = rank. */
++		if(rank == nbeta)
++		{
++			F_unscaled[gene] = meansq(lws->effec, rank);
++			F_df1[gene] = rank;
++		}
+ 	}
+ 	else
+ 	{
+@@ -154,8 +204,17 @@ int qrfit(int nobs, int nbeta, int gene, int ngenes, const double *contrasts, in
+ 		 * gene. cest holds the contrast restricted to the estimable columns, in
+ 		 * pivot order. For contrast k: coef = sum cest*coeff and the unscaled
+ 		 * variance is c'(X'X)^-1 c = ||R^{-T} cest||^2 = sum_c (sum_a cest[a]
+-		 * R^{-1}[a,c])^2, the exact per-gene contrast s.d. A contrast that loads on
+-		 * any column dropped for this gene is not estimable and stays NA. */
++		 * R^{-1}[a,c])^2, the exact per-gene contrast s.d. Prescaling cest by
++		 * max|cest| before solving avoids underflow/overflow when X and C have
++		 * extreme scales. Each nonzero column a_k = R^{-T} cest is normalized to
++		 * unit length and stored in cmat so that dqrls(cmat, effec[0..rank-1])
++		 * computes the exact projection mean square Q_F / F_df1 and numerical rank
++		 * F_df1. If missing values make X locally rank-deficient for this gene
++		 * (rank < nbeta), a contrast is included in F_unscaled only if it lies in
++		 * the row space of the observed design (c_dropped = R_12^T R_11^{-T} c_est),
++		 * ensuring confounded hypotheses never receive a spurious F-statistic. */
++		int all_estimable = 1, nact = 0, single_cunder = 0;
++		double single_b = 0.0, single_s = 0.0;
+ 		for(j = 0; j < nbeta; j++)
+ 			lws->estpos[j] = -1;
+ 		for(i = 0; i < rank; i++)
+@@ -163,8 +222,9 @@ int qrfit(int nobs, int nbeta, int gene, int ngenes, const double *contrasts, in
+ 		for(j = 0; j < ncont; j++, bptr += ngenes, sptr += ngenes)
+ 		{
+ 			const double *ck = contrasts + (size_t) j * nbeta;
+-			int estimable = 1, a, c;
+-			double coefval = 0.0, var = 0.0;
++			int estimable = 1, nonfinite = 0, cunder = 0, a, c, d;
++			double coefval = 0.0, cmax = 0.0, amax = 0.0;
++			double *acol = lws->cmat + (size_t) nact * rank;
+ 			for(i = 0; i < nbeta; i++)
+ 				if(ck[i] != 0.0 && lws->estpos[i] < 0)
+ 				{
+@@ -172,21 +232,185 @@ int qrfit(int nobs, int nbeta, int gene, int ngenes, const double *contrasts, in
+ 					break;
+ 				}
+ 			if(!estimable)
++			{
++				all_estimable = 0;
+ 				continue;                     /* leave NA/NA for this contrast */
++			}
+ 			for(i = 0; i < rank; i++)
+ 			{
+-				lws->cest[i] = ck[lws->pivot[i] - 1];
+-				coefval += lws->cest[i] * lws->coeff[i];
++				double ci = ck[lws->pivot[i] - 1];
++				lws->cest[i] = ci;
++				coefval += ci * lws->coeff[i];
++				if(!R_FINITE(ci))
++					nonfinite = 1;
++				else if(fabs(ci) > cmax)
++					cmax = fabs(ci);
++			}
++			if(nonfinite)
++			{
++				*bptr = NA_REAL;
++				*sptr = NA_REAL;
++				all_estimable = 0;
++				continue;
++			}
++			if(cmax == 0.0)
++			{
++				*bptr = 0.0;
++				*sptr = 0.0;
++				continue;
++			}
++			for(i = 0; i < rank; i++)
++			{
++				double ci = lws->cest[i];
++				lws->cest[i] = ci / cmax;
++				if(ci != 0.0 && fabs(lws->cest[i]) < DBL_MIN)
++					cunder = 1;
+ 			}
+ 			for(c = 0; c < rank; c++)
+ 			{
+ 				double w = 0.0;
+ 				for(a = 0; a <= c; a++)       /* R^{-1} is upper triangular */
+ 					w += lws->cest[a] * lws->rinv[a + c * rank];
+-				var += w * w;
++				acol[c] = w;
++				if(!R_FINITE(w))
++					nonfinite = 1;
++				else if(fabs(w) > amax)
++					amax = fabs(w);
+ 			}
+ 			*bptr = coefval;
+-			*sptr = sqrt(var);
++			if(nonfinite)
++			{
++				*sptr = NA_REAL;
++				all_estimable = 0;
++			}
++			else if(amax > 0.0)
++			{
++				double sumsq = 0.0, sroot;
++				for(c = 0; c < rank; c++)
++				{
++					double s = acol[c] / amax;
++					sumsq += s * s;
++				}
++				sroot = sqrt(sumsq);
++				*sptr = cmax * (amax * sroot);
++				for(c = 0; c < rank; c++)
++					acol[c] = (acol[c] / amax) / sroot;
++				/* Verify true row-space estimability when columns were dropped locally:
++				 * c_dropped (here 0) must equal gamma_d^T c_est = r_d^T R_11^{-T} c_est.
++				 * Scaling column d by xmax = ||Q^T x_d||_inf and using unit ahat = acol
++				 * yields proj = (r_d / xmax)^T ahat, checked against the column-scale-
++				 * invariant backward-error bound tol * |ahat|^T |R_11| |gamma_hat| +
++				 * eps_qr * ||Q^T x_d / xmax||_2 where gamma_hat = R_11^{-1}(r_d / xmax).
++				 * Retained-column scales cancel term-by-term in |R_11| |gamma_hat|,
++				 * dropped-column scale cancels via xmax, contrast scale cancels via unit
++				 * ahat, and QR roundoff on orthogonal dropped columns stays below eps_qr. */
++				if(all_estimable && rank < nbeta)
++				{
++					double eps_qr = 64.0 * (double) (nobs + rank) * DBL_EPSILON;
++					for(d = rank; d < nbeta; d++)
++					{
++						double xmax = 0.0;
++						const double *rcol = lws->x + (size_t) d * nobs;
++						int k;
++						for(k = 0; k < nobs; k++)
++						{
++							double ax = fabs(rcol[k]);
++							if(!R_FINITE(ax))
++							{
++								all_estimable = 0;
++								break;
++							}
++							if(ax > xmax)
++								xmax = ax;
++						}
++						if(!all_estimable)
++							break;
++						if(xmax > 0.0)
++						{
++							double xsumsq = 0.0, xnorm, proj = 0.0, stri = 0.0, bound;
++							for(k = 0; k < nobs; k++)
++							{
++								double t = rcol[k] / xmax;
++								xsumsq += t * t;
++							}
++							xnorm = sqrt(xsumsq);
++							for(c = 0; c < rank; c++)
++								proj += (rcol[c] / xmax) * acol[c];
++							for(a = 0; a < rank; a++)
++							{
++								double ga = 0.0, colsum = 0.0;
++								const double *r11a = lws->x + (size_t) a * nobs;
++								for(c = a; c < rank; c++)
++									ga += lws->rinv[a + c * rank] * (rcol[c] / xmax);
++								if(!R_FINITE(ga))
++								{
++									all_estimable = 0;
++									break;
++								}
++								for(c = 0; c <= a; c++)
++									colsum += fabs(acol[c]) * fabs(r11a[c]);
++								stri += fabs(ga) * colsum;
++							}
++							if(!all_estimable)
++								break;
++							if(!R_FINITE(xnorm) || xnorm == 0.0 || !R_FINITE(proj) || !R_FINITE(stri))
++							{
++								all_estimable = 0;
++								break;
++							}
++							bound = tol * stri + eps_qr * xnorm;
++							if(!R_FINITE(bound) || fabs(proj) > bound)
++							{
++								all_estimable = 0;
++								break;
++							}
++						}
++					}
++				}
++				if(nact == 0)
++				{
++					single_b = coefval;
++					single_s = *sptr;
++					single_cunder = cunder;
++				}
++				nact++;
++			}
++			else
++			{
++				*sptr = 0.0;
++			}
++		}
++		if(all_estimable && nact > 0)
++		{
++			if(nact == 1)
++			{
++				double q = 0.0;
++				if(single_cunder && R_FINITE(single_b) && fabs(single_b) >= DBL_MIN && R_FINITE(single_s) && fabs(single_s) >= DBL_MIN)
++				{
++					q = single_b / single_s;
++				}
++				else
++				{
++					for(i = 0; i < rank; i++)
++						q += lws->cmat[i] * lws->effec[i];
++				}
++				F_unscaled[gene] = q * q;
++				F_df1[gene] = 1;
++			}
++			else
++			{
++				int crank = 0;
++				for(i = 0; i < rank; i++)
++					lws->cy[i] = lws->effec[i];
++				for(j = 0; j < nact; j++)
++					lws->cpivot[j] = j + 1;
++				F77_CALL(dqrls)(lws->cmat, &rank, &nact, lws->cy, &ny, &tol, lws->ccoeff, lws->cresid, lws->ceffec, &crank, lws->cpivot, lws->cqraux, lws->cwork);
++				if(crank > 0)
++				{
++					F_unscaled[gene] = meansq(lws->ceffec, crank);
++					F_df1[gene] = crank;
++				}
++			}
+ 		}
+ 	}
+ 
+diff --git a/tests/lmfit-exact-f.R b/tests/lmfit-exact-f.R
+new file mode 100644
+index 0000000..0b5a28e
+--- /dev/null
++++ b/tests/lmfit-exact-f.R
+@@ -0,0 +1,363 @@
++library(limma)
++
++#	Tests for exact per-gene omnibus moderated F-statistics (F.unscaled, F.df1)
++#	from the C kernels in lm.series() and gls.series(), propagated through
++#	lmFit(), voomLmFit(), eBayes(), topTable(), classifyTestsF(), decideTests(),
++#	subsetting, and contrasts.fit().
++
++set.seed(2026)
++
++#	Strict max-relative-or-abs helper that rejects NULL, length mismatch, or NA-pattern mismatch
++maxerr <- function(a, b) {
++	stopifnot(!is.null(a), !is.null(b))
++	a <- as.numeric(a)
++	b <- as.numeric(b)
++	stopifnot(identical(length(a), length(b)), length(a) > 0L)
++	stopifnot(identical(is.na(a), is.na(b)))
++	ok <- !is.na(a)
++	stopifnot(any(ok))
++	max(abs(a[ok] - b[ok]) / pmax(1, abs(b[ok])))
++}
++maxabs <- maxerr
++
++#	Exact per-gene Wald/F gold standard via QR/SVD on whitened (X, y)
++gold_F_lm <- function(y, design, W, C=NULL) {
++	ngenes <- nrow(y)
++	F.unscaled <- rep_len(NA_real_, ngenes)
++	F.df1 <- rep_len(NA_integer_, ngenes)
++	nbeta <- ncol(design)
++	for(g in seq_len(ngenes)) {
++		obs <- is.finite(y[g,]) & is.finite(W[g,]) & W[g,] > 0
++		if(!any(obs)) next
++		sw <- sqrt(W[g,obs])
++		Xw <- design[obs,,drop=FALSE] * sw
++		yw <- y[g,obs] * sw
++		fitg <- lm.fit(Xw, yw)
++		rk <- fitg$rank
++		if(rk == 0L) next
++		e <- fitg$effects[seq_len(rk)]
++		if(is.null(C)) {
++			if(rk < nbeta) next
++			F.unscaled[g] <- sum(e^2) / rk
++			F.df1[g] <- rk
++		} else {
++			est <- fitg$qr$pivot[seq_len(rk)]
++			if(rk < nbeta && any(C[-est,,drop=FALSE] != 0)) next
++			Rfull <- qr.R(fitg$qr)
++			R11 <- Rfull[seq_len(rk), seq_len(rk), drop=FALSE]
++			Rinv <- backsolve(R11, diag(rk))
++			A <- crossprod(Rinv, C[est,,drop=FALSE])
++			if(rk < nbeta) {
++				R12 <- Rfull[seq_len(rk), (rk + 1L):nbeta, drop=FALSE]
++				if(max(abs(crossprod(R12, A))) > 1e-7 * (1 + max(abs(R12)) * max(abs(A)))) next
++			}
++			sv <- svd(A)
++			tol <- if(length(sv$d) && sv$d[1] > 0) 1e-7 * sv$d[1] else 0
++			rC <- sum(sv$d > tol)
++			if(rC == 0L) next
++			U <- sv$u[, seq_len(rC), drop=FALSE]
++			F.unscaled[g] <- sum(crossprod(U, e)^2) / rC
++			F.df1[g] <- as.integer(rC)
++		}
++	}
++	list(F.unscaled=F.unscaled, F.df1=F.df1)
++}
++
++#	1. 2D-weighted one-way 3-group ANOVA: exact parity with gold standard and
++#	   exact subspace invariance across equivalent full-rank and redundant
++#	   contrast bases (cm_a, cm_b, cm_redundant, cm_mix).
++ngenes <- 200L
++group <- factor(rep(c("A","B","C"), each=4L))
++design <- model.matrix(~ 0 + group)
++colnames(design) <- c("A","B","C")
++y <- matrix(rnorm(ngenes * 12L), ngenes, 12L, dimnames=list(paste0("G",1:ngenes), NULL))
++W <- matrix(exp(rnorm(ngenes * 12L, sd=0.9)), ngenes, 12L)
++
++cm_a <- makeContrasts(B - A, C - A, levels=design)
++cm_b <- makeContrasts(A - B, C - B, levels=design)
++cm_red <- makeContrasts(B - A, C - A, C - B, levels=design)
++cm_mix <- cm_a %*% matrix(c(2, -1, 1, 3), 2, 2)
++
++fa <- eBayes(lmFit(y, design, weights=W, contrasts=cm_a))
++fb <- eBayes(lmFit(y, design, weights=W, contrasts=cm_b))
++fr <- eBayes(lmFit(y, design, weights=W, contrasts=cm_red))
++fm <- eBayes(lmFit(y, design, weights=W, contrasts=cm_mix))
++
++gold <- gold_F_lm(y, design, W, cm_a)
++stopifnot(identical(fa$F.df1, gold$F.df1))
++stopifnot(maxabs(fa$F.unscaled, gold$F.unscaled) < 1e-12)
++stopifnot(maxabs(fa$F, gold$F.unscaled / fa$s2.post) < 1e-12)
++stopifnot(maxabs(fa$F, fb$F) < 1e-12)
++stopifnot(maxabs(fa$F, fr$F) < 1e-12)
++stopifnot(maxabs(fa$F, fm$F) < 1e-12)
++stopifnot(maxabs(fa$F.p.value, fb$F.p.value) < 1e-12)
++stopifnot(maxabs(fa$F.p.value, fr$F.p.value) < 1e-12)
++stopifnot(identical(fr$F.df1, rep.int(2L, ngenes)))
++
++#	topTable() and classifyTestsF(fstat.only=TRUE) use exact F
++tta <- topTable(fa, number=Inf, sort.by="none")
++ttb <- topTable(fb, number=Inf, sort.by="none")
++stopifnot(maxabs(tta$F, fa$F) < 1e-12)
++stopifnot(maxabs(tta$P.Value, ttb$P.Value) < 1e-12)
++ctf <- classifyTestsF(fa, fstat.only=TRUE)
++stopifnot(maxabs(ctf, fa$F) < 1e-12)
++stopifnot(identical(attr(ctf, "df1"), fa$F.df1))
++
++#	2. Treatment-coded design vs cell-means design with equivalent contrasts
++design_trt <- model.matrix(~ group)
++colnames(design_trt) <- c("Int","BvsA","CvsA")
++cm_trt <- makeContrasts(BvsA, CvsA, levels=design_trt)
++ft <- eBayes(lmFit(y, design_trt, weights=W, contrasts=cm_trt))
++stopifnot(maxabs(fa$F, ft$F) < 1e-12)
++stopifnot(maxabs(fa$F.p.value, ft$F.p.value) < 1e-12)
++
++#	3. Uniform weights slow path matches unweighted fast path exactly
++f_fast <- eBayes(lmFit(y, design, contrasts=cm_a))
++f_slow <- eBayes(lmFit(y, design, weights=matrix(1, ngenes, 12L), contrasts=cm_a))
++stopifnot(maxabs(f_fast$F, f_slow$F) < 1e-12)
++stopifnot(maxabs(f_fast$F.p.value, f_slow$F.p.value) < 1e-12)
++
++#	4. Uncontrasted weighted fit (contrasts=NULL): exact omnibus F for H0: beta=0
++f_null <- eBayes(lmFit(y, design_trt, weights=W))
++gold_null <- gold_F_lm(y, design_trt, W, NULL)
++stopifnot(identical(f_null$F.df1, gold_null$F.df1))
++stopifnot(maxabs(f_null$F.unscaled, gold_null$F.unscaled) < 1e-12)
++stopifnot(maxabs(f_null$F, gold_null$F.unscaled / f_null$s2.post) < 1e-12)
++
++#	5. Fat contrast matrix (ncont > nbeta): 8 contrasts on 3-column design
++cm_fat <- cbind(cm_a, cm_b, cm_a * 0.5, cm_b * 2)
++colnames(cm_fat) <- paste0("C", 1:8)
++ffat <- eBayes(lmFit(y, design, weights=W, contrasts=cm_fat))
++stopifnot(identical(ffat$F.df1, rep.int(2L, ngenes)))
++stopifnot(maxabs(ffat$F, fa$F) < 1e-12)
++
++#	6. Extreme scaling, mixed scales, and overflow-safe F.unscaled
++f_tiny <- eBayes(lmFit(y, design, weights=W, contrasts=cm_a * 1e-200))
++f_huge <- eBayes(lmFit(y, design, weights=W, contrasts=cm_a * 1e+200))
++f_mixscale <- eBayes(lmFit(y, design, weights=W, contrasts=cbind(cm_a[,1] * 1e-100, cm_a[,2] * 1e+100)))
++stopifnot(maxabs(f_tiny$F, fa$F) < 1e-12)
++stopifnot(maxabs(f_huge$F, fa$F) < 1e-12)
++stopifnot(maxabs(f_mixscale$F, fa$F) < 1e-12)
++
++#	Prescaling before R^{-T} C prevents underflow when X ~ 1e140 and C ~ 1e-200
++X_big <- rbind(diag(2) * 1e140, c(0, 0))
++Y_big <- matrix(c(2, 3, 1, 4, 5, 1), 2, 3, byrow=TRUE)
++W_big <- matrix(c(1, 2, 1, 2, 1, 1), 2, 3, byrow=TRUE)
++f_pre <- lmFit(Y_big, X_big, weights=W_big, contrasts=diag(2) * 1e-200)
++stopifnot(identical(f_pre$F.df1, c(2L, 2L)))
++stopifnot(all(is.finite(f_pre$F.unscaled)))
++f_pre_ref <- lmFit(Y_big, X_big, weights=W_big, contrasts=diag(2))
++stopifnot(maxabs(f_pre$F.unscaled, f_pre_ref$F.unscaled) < 1e-12)
++
++#	Overflow-safe meansq: representable F.unscaled = 1e308 must not overflow to Inf
++X_ov <- rbind(diag(2), c(0, 0))
++Y_ov <- matrix(c(1e154, 1e154, 1, 1e154, 1e154, 2), 2, 3, byrow=TRUE)
++W_ov <- matrix(1, 2, 3)
++f_ov_null <- lmFit(Y_ov, X_ov, weights=W_ov)
++f_ov_c <- lmFit(Y_ov, X_ov, weights=W_ov, contrasts=diag(2))
++stopifnot(all(is.finite(f_ov_null$F.unscaled)), max(abs(f_ov_null$F.unscaled / 1e308 - 1)) < 1e-12)
++stopifnot(all(is.finite(f_ov_c$F.unscaled)), max(abs(f_ov_c$F.unscaled / 1e308 - 1)) < 1e-12)
++
++#	7. Single contrast (nact == 1) matches t^2; all-zero column skipped; all-zero matrix -> NA
++cm_1 <- cm_a[,1,drop=FALSE]
++f1 <- eBayes(lmFit(y, design, weights=W, contrasts=cm_1))
++stopifnot(maxabs(f1$F, f1$t[,1]^2) < 1e-12)
++stopifnot(identical(f1$F.df1, rep.int(1L, ngenes)))
++
++cm_1z <- cbind(cm_1, Zero=c(0,0,0))
++f1z <- eBayes(lmFit(y, design, weights=W, contrasts=cm_1z))
++stopifnot(identical(f1z$F.df1, rep.int(1L, ngenes)))
++stopifnot(maxabs(f1z$F, f1$F) < 1e-12)
++
++cm_allz <- matrix(0, 3, 2, dimnames=list(colnames(design), c("Z1","Z2")))
++fallz <- eBayes(lmFit(y, design, weights=W, contrasts=cm_allz))
++stopifnot(all(is.na(fallz$F)), all(is.na(fallz$F.p.value)), all(is.na(fallz$F.df1)))
++
++#	8. Blocked GLS path (gls.series): exact parity and subspace invariance
++block <- rep(1:6, each=2L)
++rho <- 0.35
++ga <- eBayes(lmFit(y, design, block=block, correlation=rho, weights=W, contrasts=cm_a))
++gb <- eBayes(lmFit(y, design, block=block, correlation=rho, weights=W, contrasts=cm_b))
++gr <- eBayes(lmFit(y, design, block=block, correlation=rho, weights=W, contrasts=cm_red))
++stopifnot(maxabs(ga$F, gb$F) < 1e-12)
++stopifnot(maxabs(ga$F, gr$F) < 1e-12)
++stopifnot(maxabs(ga$F.p.value, gb$F.p.value) < 1e-12)
++Vinv_half <- function(x, blk, cor) limma:::.invSqrtBlockCor(x, blk, cor)
++for(g in 1:20) {
++	sw <- sqrt(W[g,])
++	Xw <- Vinv_half(design * sw, block, rho)
++	yw <- drop(Vinv_half(y[g,] * sw, block, rho))
++	fg <- lm.fit(Xw, yw)
++	Rinv <- backsolve(qr.R(fg$qr), diag(3))
++	A <- crossprod(Rinv, cm_a)
++	U <- svd(A)$u[,1:2,drop=FALSE]
++	q <- sum(crossprod(U, fg$effects[1:3])^2) / 2
++	stopifnot(abs(ga$F.unscaled[g] - q) < 1e-11)
++}
++
++#	9. Missing values, saturated gene, and locally confounded contrast estimability
++y_na <- y
++y_na[1, 1] <- NA           # still full rank for gene 1
++y_na[2, 1:4] <- NA         # drops group A -> contrasts involving A are non-estimable
++y_na[3, ] <- NA            # all missing
++y_na[4, c(2:4, 6:8, 10:12)] <- NA  # saturated gene (nobs=3, rank=3, df.residual=0)
++f_na <- suppressWarnings(eBayes(lmFit(y_na, design, weights=W, contrasts=cm_a)))
++gold_na <- gold_F_lm(y_na, design, W, cm_a)
++stopifnot(abs(f_na$F.unscaled[1] - gold_na$F.unscaled[1]) < 1e-12)
++stopifnot(is.na(f_na$F[2]), is.na(f_na$F.p.value[2]), is.na(f_na$F.df1[2]))
++stopifnot(is.na(f_na$F[3]), is.na(f_na$F.p.value[3]), is.na(f_na$F.df1[3]))
++stopifnot(f_na$df.residual[4] == 0L, is.finite(f_na$F[4]), abs(f_na$F.unscaled[4] - gold_na$F.unscaled[4]) < 1e-12)
++
++#	Locally confounded contrast: X_obs has columns 1 and 2 identical -> c=(1,0) is not estimable
++X_conf <- rbind(c(1, 0), c(1, 1), c(1, 1), c(1, 0))
++Y_conf <- rbind(c(NA, 1, 3, NA), c(1, 2, 3, 4))
++W_conf <- matrix(1, 2, 4)
++f_conf <- suppressWarnings(lmFit(Y_conf, X_conf, weights=W_conf, contrasts=matrix(c(1, 0), 2, 1)))
++stopifnot(is.na(f_conf$F.unscaled[1]), is.na(f_conf$F.df1[1]))
++stopifnot(is.finite(f_conf$F.unscaled[2]), f_conf$F.df1[2] == 1L)
++#	Single-contrast classifyTestsF honors exact NA on locally confounded gene
++eb_conf <- eBayes(f_conf)
++stopifnot(is.na(classifyTestsF(eb_conf)[1, 1]))
++
++#	Locally confounded contrast with small-scale second column must still be rejected
++X_conf_small <- rbind(c(1, 0), c(1, 1e-8), c(1, 1e-8), c(1, 0))
++f_conf_small <- suppressWarnings(lmFit(Y_conf, X_conf_small, weights=W_conf, contrasts=matrix(c(1, 0), 2, 1)))
++stopifnot(is.na(f_conf_small$F.unscaled[1]), is.na(f_conf_small$F.df1[1]))
++stopifnot(is.finite(f_conf_small$F.unscaled[2]), f_conf_small$F.df1[2] == 1L)
++
++#	Locally confounded contrast with unrelated small-scale second column must still be rejected
++X_c3 <- rbind(c(1, 0, 1), c(1, 0, 1), c(0, 1e-8, 0), c(0, 1e-8, 0))
++Y_c3 <- rbind(c(1, 3, 0, 0), c(1, 2, 3, 4))
++W_c3 <- matrix(1, 2, 4)
++f_c3 <- lmFit(Y_c3, X_c3, weights=W_c3, contrasts=matrix(c(1, 1, 0), 3, 1))
++stopifnot(is.na(f_c3$F.unscaled[1]), is.na(f_c3$F.df1[1]))
++
++#	Locally confounded contrast with small-scale retained column participating in dropped column
++#	must still be rejected (column-scale invariance), while estimable row-space contrast passes
++z_cs <- c(-1, 1, -1, 1)
++X_cs <- rbind(cbind(1, 1e-8 * z_cs, 1 + z_cs), c(1, 0, 0))
++Y_cs <- rbind(c(1, 2, 3, 4, NA), c(1, 2, 3, 4, 5))
++W_cs <- matrix(1, 2, 5)
++f_cs_ne <- suppressWarnings(lmFit(Y_cs, X_cs, weights=W_cs, contrasts=matrix(c(1, 0, 0), 3, 1)))
++stopifnot(is.na(f_cs_ne$F.unscaled[1]), is.na(f_cs_ne$F.df1[1]))
++stopifnot(is.finite(f_cs_ne$F.unscaled[2]), f_cs_ne$F.df1[2] == 1L)
++f_cs_est <- suppressWarnings(lmFit(Y_cs, X_cs, weights=W_cs, contrasts=matrix(c(1, -1e-8, 0), 3, 1)))
++stopifnot(is.finite(f_cs_est$F.unscaled[1]), f_cs_est$F.df1[1] == 1L)
++
++#	Estimable slope alongside an unrelated locally dropped column must NOT be rejected by QR roundoff
++X_slope <- cbind(1, 0:5, c(1, 1, 1, 1, 1, 0))
++Y_slope <- rbind(c(1, 0, 2, 3, 4, NA), c(1, 2, 3, 4, 5, 6))
++W_slope <- matrix(1, 2, 6)
++f_slope <- suppressWarnings(lmFit(Y_slope, X_slope, weights=W_slope, contrasts=matrix(c(0, 1, 0), 3, 1)))
++stopifnot(abs(f_slope$F.unscaled[1] - 8.1) < 1e-12, f_slope$F.df1[1] == 1L)
++
++#	Overflow in R_12^T acol must fail closed (NA), not open
++X_ovf <- rbind(c(1e-160, 1e150), c(1e-160, 1e150), c(1, 0), c(1, 0))
++Y_ovf <- rbind(c(1, 3, NA, NA), c(1, 2, 3, 4), c(2, 1, 4, 3))
++W_ovf <- matrix(1, 3, 4)
++f_ovf <- suppressWarnings(lmFit(Y_ovf, X_ovf, weights=W_ovf, contrasts=matrix(c(1, 0), 2, 1)))
++stopifnot(is.na(f_ovf$F.unscaled[1]), is.na(f_ovf$F.df1[1]))
++
++#	Extreme scale parity: nact==1 must match redundant nact==2 even when coeff*c underflows
++X_u1 <- rbind(1e150, 0)
++Y_u1 <- matrix(c(3e-150, 1e-151, 3e-150, 2e-151, 3e-150, 3e-151), 3, 2, byrow=TRUE)
++W_u1 <- matrix(1, 3, 2)
++fu1 <- eBayes(lmFit(Y_u1, X_u1, weights=W_u1, contrasts=matrix(1e-150, 1, 1)))
++fu2 <- eBayes(lmFit(Y_u1, X_u1, weights=W_u1, contrasts=matrix(1e-150, 1, 2)))
++stopifnot(maxabs(fu1$F, fu2$F) < 1e-10, fu1$F[1] > 100)
++
++#	Extreme mixed contrast scale must not drop unscaled coefficient
++X_mc <- rbind(diag(2), c(0, 0))
++Y_mc <- matrix(c(0, 1e250, 1, 0, 1e250, 2), 2, 3, byrow=TRUE)
++W_mc <- matrix(1, 2, 3)
++f_mc <- lmFit(Y_mc, X_mc, weights=W_mc, contrasts=matrix(c(1e150, 1e-180), 2, 1))
++stopifnot(abs(f_mc$coefficients[1, 1] / 1e70 - 1) < 1e-12)
++stopifnot(abs(f_mc$F.unscaled[1] / 1e-160 - 1) < 1e-12)
++
++#	10. eBayes options: trend, robust, legacy=TRUE/FALSE, and df.prior=Inf (constant sigma)
++ftrend <- eBayes(lmFit(y, design, weights=W, contrasts=cm_a), trend=TRUE)
++frob <- eBayes(lmFit(y, design, weights=W, contrasts=cm_a), robust=TRUE)
++flegT <- eBayes(lmFit(y, design, weights=W, contrasts=cm_a), legacy=TRUE)
++flegF <- eBayes(lmFit(y, design, weights=W, contrasts=cm_a), legacy=FALSE)
++stopifnot(maxabs(ftrend$F, ftrend$F.unscaled / ftrend$s2.post) < 1e-12)
++stopifnot(maxabs(frob$F, frob$F.unscaled / frob$s2.post) < 1e-12)
++stopifnot(maxabs(flegT$F, flegT$F.unscaled / flegT$s2.post) < 1e-12)
++stopifnot(maxabs(flegF$F, flegF$F.unscaled / flegF$s2.post) < 1e-12)
++
++#	Constant sigma across genes -> df.prior == Inf
++g6 <- factor(rep(LETTERS[1:3], each=2L))
++X6 <- model.matrix(~ 0 + g6)
++w6 <- rep(c(0.01, 1, 1), each=2L)
++z6 <- rep(c(0, sqrt(50.5), -sqrt(50.5)), each=2L) + rep(c(-1, 1), 3L) / sqrt(2 * w6)
++Y6 <- matrix(rep(z6, each=20L), nrow=20L)
++W6 <- matrix(rep(w6, each=20L), nrow=20L)
++C6 <- cbind(B.A=c(-1, 1, 0), C.A=c(-1, 0, 1))
++f6 <- eBayes(lmFit(Y6, X6, weights=W6, contrasts=C6))
++stopifnot(is.infinite(f6$df.prior))
++stopifnot(abs(f6$F[1] - 101) < 1e-10)
++stopifnot(is.finite(f6$F.p.value[1]), f6$F.p.value[1] < 1e-20)
++
++#	11. Identity/permutation column selection preserves exact F (101, not 2),
++#	    and decideTests(nestedF & hierarchical) remain consistent with exact F.p.value
++stopifnot(abs(f6[, 1:2]$F[1] - 101) < 1e-10)
++stopifnot(abs(f6[, 2:1]$F[1] - 101) < 1e-10)
++stopifnot(abs(f6[, colnames(f6)]$F[1] - 101) < 1e-10)
++stopifnot(abs(contrasts.fit(f6, coefficients=1:2)$F[1] - 101) < 1e-10)
++dt_nf <- decideTests(f6, method="nestedF", adjust.method="none")
++dt_hi <- decideTests(f6, method="hierarchical", adjust.method="none")
++stopifnot(any(dt_nf[1,] != 0L))
++#	In f6 each marginal |t| = 1 (p = 0.32), so hierarchical screens in the gene
++#	via exact F=101 but rightly leaves marginal contrasts 0; test hierarchical
++#	positive calls on a gene with strong marginal signal too.
++stopifnot(all(dt_hi[1,] == 0L))
++y_sig <- y; y_sig[1, 5:8] <- y_sig[1, 5:8] + 8
++f_sig <- eBayes(lmFit(y_sig, design, weights=W, contrasts=cm_a))
++dt_hi_sig <- decideTests(f_sig, method="hierarchical")
++stopifnot(dt_hi_sig[1, 1] == 1L)
++
++#	Structural zero contrast alongside real contrasts neither poisons nestedF with NA
++#	nor inflates the second-stage rank (independent t=(2, 1.8) at p=0.05 keeps both calls)
++f6z <- eBayes(lmFit(Y6, X6, weights=W6, contrasts=cbind(C6, Zero=c(0,0,0))))
++dt_nfz <- decideTests(f6z, method="nestedF", adjust.method="none")
++stopifnot(!anyNA(dt_nfz[1,]), any(dt_nfz[1, 1:2] != 0L), dt_nfz[1, 3] == 0L)
++obj_2 <- list(t=matrix(c(2, 1.8), 1, 2), cov.coefficients=diag(2),
++              contrasts=diag(2), df.prior=Inf, df.residual=10)
++obj_2z <- list(t=matrix(c(2, 1.8, NaN), 1, 3), cov.coefficients=diag(c(1, 1, 0)),
++               contrasts=cbind(diag(2), c(0, 0)), df.prior=Inf, df.residual=10)
++stopifnot(identical(as.integer(classifyTestsF(obj_2, p.value=0.05)), c(1L, 1L)))
++stopifnot(identical(as.integer(classifyTestsF(obj_2z, p.value=0.05)), c(1L, 1L, 0L)))
++
++#	Subsetting a moderated fit to 2+ all-zero contrasts must return NA F (not crash pf())
++f_subz <- eBayes(lmFit(y, design, weights=W, contrasts=cbind(BvA=c(-1,1,0), Z1=0, Z2=0)))
++f_onlyz <- f_subz[, c("Z1", "Z2")]
++stopifnot(length(f_onlyz$F) == ngenes, all(is.na(f_onlyz$F)), all(is.na(f_onlyz$F.p.value)))
++
++#	12. voomLmFit(contrasts=) inherits exact F and subspace invariance
++counts <- matrix(rpois(ngenes * 12L, lambda=rep(sample(20:200, ngenes, replace=TRUE), 12L)), ngenes, 12L)
++rownames(counts) <- paste0("G", 1:ngenes)
++va <- eBayes(suppressMessages(voomLmFit(counts, design, contrasts=cm_a)))
++vb <- eBayes(suppressMessages(voomLmFit(counts, design, contrasts=cm_b)))
++vr <- eBayes(suppressMessages(voomLmFit(counts, design, contrasts=cm_red)))
++stopifnot(maxabs(va$F, vb$F) < 1e-12)
++stopifnot(maxabs(va$F, vr$F) < 1e-12)
++stopifnot(maxabs(va$F.p.value, vb$F.p.value) < 1e-12)
++
++#	13. Row subsetting, proper column subsetting, and contrasts.fit() hygiene
++f_row <- fa[1:25, ]
++stopifnot(identical(f_row$F.unscaled, fa$F.unscaled[1:25]))
++stopifnot(identical(f_row$F.df1, fa$F.df1[1:25]))
++f_col <- fa[, 1]
++stopifnot(is.null(f_col$F.unscaled), is.null(f_col$F.df1))
++stopifnot(maxabs(f_col$F, f_col$t[,1]^2) < 1e-12)
++f_cfit <- contrasts.fit(lmFit(y, design, weights=W), cm_a)
++stopifnot(is.null(f_cfit$F.unscaled), is.null(f_cfit$F.df1))
++
++#	14. OpenMP thread invariance for both lm and gls paths
++fa1 <- lmFit(y, design, weights=W, contrasts=cm_a, nthreads=1L)
++fa2 <- lmFit(y, design, weights=W, contrasts=cm_a, nthreads=2L)
++stopifnot(identical(fa1$F.unscaled, fa2$F.unscaled))
++stopifnot(identical(fa1$F.df1, fa2$F.df1))
++ga1 <- lmFit(y, design, block=block, correlation=rho, weights=W, contrasts=cm_a, nthreads=1L)
++ga2 <- lmFit(y, design, block=block, correlation=rho, weights=W, contrasts=cm_a, nthreads=2L)
++stopifnot(identical(ga1$F.unscaled, ga2$F.unscaled))
++stopifnot(identical(ga1$F.df1, ga2$F.df1))

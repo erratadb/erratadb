@@ -1,0 +1,193 @@
+name: Verify All Published Entries (Public Proof Sweep)
+
+on:
+  workflow_dispatch:
+    inputs:
+      verify_datasets:
+        description: "Verify all published EDE dataset errata inside --network=none Docker"
+        required: false
+        default: true
+        type: boolean
+      verify_software:
+        description: "Verify all published EDB software advisories inside --network=none Docker"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  verify-all-datasets:
+    if: ${{ inputs.verify_datasets != false }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install validation dependencies
+        run: pip install pyyaml "jsonschema[format-nongpl]" packaging
+      - name: Verify database schemas, signatures, and copy lint
+        run: |
+          python scripts/validate_db.py --require-signed
+          python agents/dataset_copy_lint.py datasets/*/*
+      - name: Build hardened Python sandbox image
+        run: docker build -f runner/Dockerfile.py -t erratadb-sandbox-py:local runner
+      - name: Reproduce all published EDE datasets in --network=none Docker
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess, sys
+
+          ds_dirs = sorted(p for p in pathlib.Path("datasets").glob("*/*") if p.is_dir() and (p / "entry.json").is_file())
+          rows = []
+          for d in ds_dirs:
+              print(f"=== Verifying {d} ===", flush=True)
+              proc = subprocess.run(
+                  [sys.executable, "runner/verify_dataset.py", "--docker", str(d)],
+                  check=False,
+                  capture_output=True,
+                  text=True,
+              )
+              if proc.stdout:
+                  print(proc.stdout.rstrip())
+              if proc.stderr:
+                  print(proc.stderr.rstrip(), file=sys.stderr)
+              if proc.returncode != 0:
+                  raise SystemExit(f"Dataset verification failed for {d} (exit {proc.returncode})")
+              entry = json.loads((d / "entry.json").read_text(encoding="utf-8"))
+              rows.append((entry["id"], entry["profile"], entry["target"]["portal"], entry["target"]["accession"], "PASS"))
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              lines = [
+                  "## Public Dataset Errata Proof Sweep (`--network=none` Docker)",
+                  "",
+                  "| ID | Profile | Portal | Accession | Status |",
+                  "| :--- | :--- | :--- | :--- | :--- |",
+              ]
+              for eid, prof, portal, acc, st in rows:
+                  lines.append(f"| `{eid}` | `{prof}` | {portal} | `{acc}` | {st} |")
+              pathlib.Path(summary_path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print(f"OK: Reproduced {len(rows)}/{len(rows)} published dataset errata in isolated --network=none Docker.")
+          PY
+
+  verify-all-software:
+    if: ${{ inputs.verify_software != false }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install runner dependencies
+        run: pip install pyyaml "jsonschema[format-nongpl]" packaging
+      - name: Select shard entries and build needed sandbox images
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_TOTAL: "4"
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re, subprocess, yaml
+
+          shard_idx = int(os.environ["SHARD_INDEX"])
+          shard_total = int(os.environ["SHARD_TOTAL"])
+          all_dirs = sorted(
+              p.as_posix()
+              for p in pathlib.Path("entries").glob("*/*")
+              if p.is_dir() and (p / "entry.yaml").is_file() and not p.name.startswith("EDB-DRAFT-")
+          )
+          my_dirs = [d for i, d in enumerate(all_dirs) if i % shard_total == shard_idx]
+          pathlib.Path("_shard_dirs.json").write_text(json.dumps(my_dirs), encoding="utf-8")
+          print(f"Shard {shard_idx}/{shard_total} assigned {len(my_dirs)} entries: {my_dirs}")
+
+          langs = set()
+          r_bioc_releases = {}
+          for d in my_dirs:
+              doc = yaml.safe_load((pathlib.Path(d) / "entry.yaml").read_text(encoding="utf-8")) or {}
+              repro = doc.get("reproduction") or {}
+              lang = str(repro.get("language") or "").strip().lower()
+              if lang:
+                  langs.add(lang)
+              if lang == "r":
+                  env_path = pathlib.Path(d) / str(repro.get("env_file") or "env.yaml")
+                  env_doc = yaml.safe_load(env_path.read_text(encoding="utf-8")) if env_path.is_file() else {}
+                  rel = str((env_doc or {}).get("bioconductor_release") or "3.20").strip()
+                  if not re.fullmatch(r"\d+\.\d+", rel):
+                      raise SystemExit(f"Unsafe bioconductor_release in {env_path}: {rel!r}")
+                  snap = str((env_doc or {}).get("cran_snapshot") or ("2025-04-01" if rel == "3.20" else "latest")).strip()
+                  if not re.fullmatch(r"(\d{4}-\d{2}-\d{2}|latest)", snap):
+                      raise SystemExit(f"Unsafe cran_snapshot in {env_path}: {snap!r}")
+                  r_bioc_releases.setdefault(rel, snap)
+
+          if "python" in langs:
+              subprocess.run(["docker", "build", "-f", "runner/Dockerfile.py", "-t", "erratadb-sandbox-py:local", "runner"], check=True)
+          if "r" in langs:
+              for rel, snap in sorted(r_bioc_releases.items()):
+                  bioc_arg = rel.replace(".", "_")
+                  tag = f"erratadb-sandbox-r:bioc-{rel}"
+                  cmd = [
+                      "docker", "build", "-f", "runner/Dockerfile.r",
+                      "--build-arg", f"BIOC_RELEASE={bioc_arg}",
+                      "--build-arg", f"P3M_CRAN_SNAPSHOT={snap}",
+                      "-t", tag,
+                  ]
+                  if rel == "3.20":
+                      cmd += ["-t", "erratadb-sandbox-r:local"]
+                  cmd.append("runner")
+                  subprocess.run(cmd, check=True)
+          PY
+      - name: Reproduce shard EDB software advisories in --network=none Docker
+        env:
+          ERRATADB_STAGE_A_NCPUS: "4"
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess, sys, tempfile
+
+          my_dirs = json.loads(pathlib.Path("_shard_dirs.json").read_text(encoding="utf-8"))
+          rows = []
+          for d_str in my_dirs:
+              d = pathlib.Path(d_str)
+              print(f"=== Verifying {d_str} ===", flush=True)
+              proc = subprocess.run(
+                  [
+                      sys.executable,
+                      "runner/execute_mre.py",
+                      d_str,
+                      "--json",
+                  ],
+                  check=False,
+                  capture_output=True,
+                  text=True,
+              )
+              if proc.stderr:
+                  print(proc.stderr.rstrip(), file=sys.stderr)
+              if proc.returncode != 0 or not proc.stdout.strip():
+                  if proc.stdout:
+                      print(proc.stdout.rstrip())
+                  raise SystemExit(f"Software verification failed for {d_str} (exit {proc.returncode})")
+              rep = json.loads(proc.stdout)
+              rx = rep.get("repro_execution") or {}
+              if rx.get("reproduced") is not True:
+                  raise SystemExit(f"Entry {d_str} did not reproduce: {rx}")
+              wk = rep.get("workaround_execution") or {}
+              wk_str = "resolved" if wk.get("discrepancy_resolved") is True else ("n/a" if not wk else "checked")
+              rows.append((rep.get("entry_id", d.name), rep.get("observed_target_version", "?"), rx.get("expected_value"), rx.get("actual_value"), wk_str))
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              lines = [
+                  f"## Software Advisories Proof Sweep (Shard {os.environ.get('GITHUB_JOB', '')})",
+                  "",
+                  "| ID | Tested Version | Expected | Observed | Workaround |",
+                  "| :--- | :--- | :--- | :--- | :--- |",
+              ]
+              for eid, ver, exp, obs, wk_s in rows:
+                  lines.append(f"| `{eid}` | `{ver}` | `{exp}` | `{obs}` | {wk_s} |")
+              pathlib.Path(summary_path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print(f"OK: Reproduced {len(rows)}/{len(rows)} software advisories in this shard inside --network=none Docker.")
+          PY

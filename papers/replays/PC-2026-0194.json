@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0194",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41598-023-47057-0",
+  "pmcid": "PMC10682470",
+  "source_repo_url": "https://github.com/jcduda/gene_expression_interaction",
+  "source_data_accession": "PRJNA953810",
+  "input_sha256": "2337c21e818be613cb690c20ed3373a4cbd124ca8b55a9741d526fe3aebebe5b",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Duda JC, Drenda C, Kästel H, et al. (2023). Benefit of using interaction effects for the analysis of high-dimensional time-response or dose-response data for two-group comparisons. Scientific Reports.",
+    "doi": "10.1038/s41598-023-47057-0",
+    "pmcid": "PMC10682470",
+    "data_accession": "PRJNA953810",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10682470_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "2337c21e818be613cb690c20ed3373a4cbd124ca8b55a9741d526fe3aebebe5b",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10682470.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "38012163",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10682470/replay_PMC10682470.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Model 2 interaction design ~ diet + weeks + diet:weeks (<=50% zeros filter -> 17,128 genes x 64 mouse liver samples across 6 weeks x 2 diets) + lfcShrink(dds_method2, coef='dietHFD.weeks6' | 'diet_HFD_vs_SD', type='apeglm') per verbatim GitHub 02_code/00_functions.R & 01_code_main.R L569-570; also Model 1 per-week ~ diet + apeglm on n>=7 weeks (wk3 7v5, w...",
+    "primary_contrast": "diet_HFD_vs_SD",
+    "n_genes_tested": 16847,
+    "n_replaced": 23,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 13
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 8738,
+    "n_sig_delta_ge_1": 5,
+    "n_sig_same_sign": 5,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 3,
+    "n_overstated_degs_lost": 1,
+    "max_abs_delta_sig": 2.0941,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 0.909,
+      "voom_med_err_fixed": 0.977,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "4/5 (80.0%)",
+          "spearman_bug_vs_fix": "0.9312 -> 0.9662"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "4/5 (80.0%)",
+          "spearman_bug_vs_fix": "0.9416 -> 0.9636"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "3/5 (60.0%)",
+          "spearman_bug_vs_fix": "0.8156 -> 0.8636"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "5/5 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSMUSG00000032484",
+        "symbol": "ENSMUSG00000032484",
+        "baseMean": 3.0,
+        "padj": 0.02376,
+        "original_lfc": 3.7941,
+        "patched_lfc": 1.7001,
+        "delta_lfc": -2.0941,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000003545",
+        "symbol": "Fosb",
+        "baseMean": 17.1,
+        "padj": 3.622e-05,
+        "original_lfc": 3.3779,
+        "patched_lfc": 1.4928,
+        "delta_lfc": -1.8851,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000037416",
+        "symbol": "Dmxl1",
+        "baseMean": 270.2,
+        "padj": 0.001138,
+        "original_lfc": 2.0322,
+        "patched_lfc": 0.6269,
+        "delta_lfc": -1.4053,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000020061",
+        "symbol": "Mybpc1",
+        "baseMean": 117.1,
+        "padj": 0.006743,
+        "original_lfc": -0.7208,
+        "patched_lfc": -2.0795,
+        "delta_lfc": -1.3587,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000094793",
+        "symbol": "ENSMUSG00000094793",
+        "baseMean": 14786.7,
+        "padj": 0.0005621,
+        "original_lfc": -4.8432,
+        "patched_lfc": -3.7675,
+        "delta_lfc": 1.0757,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000039891",
+        "symbol": "Txlnb",
+        "baseMean": 17.7,
+        "padj": 0.006858,
+        "original_lfc": -0.4461,
+        "patched_lfc": -1.4365,
+        "delta_lfc": -0.9904,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000026162",
+        "symbol": "Nhej1",
+        "baseMean": 133.0,
+        "padj": 0.01088,
+        "original_lfc": -0.2921,
+        "patched_lfc": -1.2583,
+        "delta_lfc": -0.9662,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000073842",
+        "symbol": "ENSMUSG00000073842",
+        "baseMean": 370084.4,
+        "padj": 4.244e-05,
+        "original_lfc": -4.3454,
+        "patched_lfc": -3.8977,
+        "delta_lfc": 0.4478,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000078683",
+        "symbol": "ENSMUSG00000078683",
+        "baseMean": 30894.2,
+        "padj": 5.102e-05,
+        "original_lfc": -4.2155,
+        "patched_lfc": -3.807,
+        "delta_lfc": 0.4086,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000038576",
+        "symbol": "Susd4",
+        "baseMean": 953.4,
+        "padj": 6.286e-08,
+        "original_lfc": -3.3296,
+        "patched_lfc": -3.0964,
+        "delta_lfc": 0.2332,
+        "sign_flip": false
+      }
+    ]
+  }
+}

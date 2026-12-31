@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0146",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.kint.2023.10.024",
+  "pmcid": "PMC10843743",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "GTEx",
+  "input_sha256": "d1d660fdde3f65ada757ff216246d750397bdce6484e4d761224858fdfdc3a3e",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Haug S, Muthusamy S, Li Y, et al. (2023). Multi-omic analysis of human kidney tissue identified medulla-specific gene expression patterns. Kidney International.",
+    "doi": "10.1016/j.kint.2023.10.024",
+    "pmcid": "PMC10843743",
+    "data_accession": "GTEx",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10843743_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "d1d660fdde3f65ada757ff216246d750397bdce6484e4d761224858fdfdc3a3e",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10843743.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "37995909",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10843743/replay_PMC10843743.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ tissue (Medulla vs Cortex, ref='Cortex'; filter >=5 counts in >=2 samples; GTEx v8 PCA-reassigned 9 Medulla vs 80 Cortex + original 4 vs 85 sensitivity)",
+    "primary_contrast": "Medulla_vs_Cortex_GTEx_v8_reassigned_9v80",
+    "n_genes_tested": 31863,
+    "n_replaced": 735,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 89
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 6352,
+    "n_sig_delta_ge_1": 46,
+    "n_sig_same_sign": 36,
+    "n_sig_flips": 14,
+    "n_hidden_degs_gained": 47,
+    "n_overstated_degs_lost": 6,
+    "max_abs_delta_sig": 3.233,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.186,
+      "voom_med_err_fixed": 0.649,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "42/46 (91.3%)",
+          "flip_agree": "14/14 (100.0%)",
+          "spearman_bug_vs_fix": "0.4793 -> 0.754"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "43/46 (93.5%)",
+          "flip_agree": "14/14 (100.0%)",
+          "spearman_bug_vs_fix": "0.5456 -> 0.7583"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "37/46 (80.4%)",
+          "flip_agree": "13/14 (92.9%)",
+          "spearman_bug_vs_fix": "0.2997 -> 0.6858"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "46/46 (100.0%)",
+          "flip_agree": "14/14 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000259791.1",
+        "symbol": "ENSG00000259791.1",
+        "baseMean": 41.0,
+        "padj": 7.718e-05,
+        "original_lfc": -0.2683,
+        "patched_lfc": -3.5013,
+        "delta_lfc": -3.233,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000186092.4",
+        "symbol": "OR4F5",
+        "baseMean": 5.5,
+        "padj": 0.0005872,
+        "original_lfc": -0.0461,
+        "patched_lfc": -3.2229,
+        "delta_lfc": -3.1768,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000210176.1",
+        "symbol": "MT-TH",
+        "baseMean": 15.6,
+        "padj": 0.004968,
+        "original_lfc": -4.91,
+        "patched_lfc": -1.8372,
+        "delta_lfc": 3.0727,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000276076.4",
+        "symbol": "ENSG00000276076",
+        "baseMean": 73.8,
+        "padj": 0.0001253,
+        "original_lfc": -0.3521,
+        "patched_lfc": -3.32,
+        "delta_lfc": -2.9679,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000260746.2",
+        "symbol": "KIF18BP1",
+        "baseMean": 32.2,
+        "padj": 2.551e-05,
+        "original_lfc": -0.6037,
+        "patched_lfc": -3.5231,
+        "delta_lfc": -2.9194,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000261701.6",
+        "symbol": "HPR",
+        "baseMean": 100.1,
+        "padj": 0.0002147,
+        "original_lfc": -0.4723,
+        "patched_lfc": -3.3339,
+        "delta_lfc": -2.8616,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000267339.5",
+        "symbol": "LINC00906",
+        "baseMean": 3.6,
+        "padj": 0.00258,
+        "original_lfc": 0.1087,
+        "patched_lfc": -2.6155,
+        "delta_lfc": -2.7241,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000167749.11",
+        "symbol": "KLK4",
+        "baseMean": 11.6,
+        "padj": 0.0008759,
+        "original_lfc": 0.0393,
+        "patched_lfc": -2.5575,
+        "delta_lfc": -2.5968,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000225972.1",
+        "symbol": "MTND1P23",
+        "baseMean": 929.5,
+        "padj": 5.649e-05,
+        "original_lfc": -5.4915,
+        "patched_lfc": -3.0427,
+        "delta_lfc": 2.4488,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000234452.5",
+        "symbol": "SLC16A12-AS1",
+        "baseMean": 10.3,
+        "padj": 0.0003479,
+        "original_lfc": -0.4546,
+        "patched_lfc": -2.8759,
+        "delta_lfc": -2.4213,
+        "sign_flip": false
+      }
+    ]
+  }
+}

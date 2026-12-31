@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0210",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1101/2023.08.10.552488",
+  "pmcid": "PMC10441416",
+  "source_repo_url": "https://github.com/jakesboles/Boles_et-al_DSS_time-series",
+  "source_data_accession": "GSE239820",
+  "input_sha256": "aecc783f9b86cfb6e58c3c7cc5558f77574040c49a0d6a9a98cea5efbdfd3e41",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Boles JS, Krueger ME, Jernigan JE, et al. (2023). A leaky gut dysregulates gene networks in the brain associated with immune activation, oxidative stress, and myelination in a mouse model of colitis. bioRxiv.",
+    "doi": "10.1101/2023.08.10.552488",
+    "pmcid": "PMC10441416",
+    "data_accession": "GSE239820",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10441416_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "aecc783f9b86cfb6e58c3c7cc5558f77574040c49a0d6a9a98cea5efbdfd3e41",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10441416.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "37609290",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10441416/replay_PMC10441416.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group (per brain region: cortex, midbrain, hippocampus, striatum; 6 DSS timepoints vs Untreated = 24 co-primary apeglm contrasts)",
+    "primary_contrast": "midbrain:group_7d_DSS_vs_Untreated",
+    "n_genes_tested": 19060,
+    "n_replaced": 166,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 61
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 1395,
+    "n_sig_delta_ge_1": 2,
+    "n_sig_same_sign": 1,
+    "n_sig_flips": 4,
+    "n_hidden_degs_gained": 2,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 2.2486,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.038,
+      "voom_med_err_fixed": 1.056,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/2 (50.0%)",
+          "flip_agree": "4/4 (100.0%)",
+          "spearman_bug_vs_fix": "-0.0299 -> 0.5909"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/2 (50.0%)",
+          "flip_agree": "4/4 (100.0%)",
+          "spearman_bug_vs_fix": "0.369 -> 0.5808"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "0/2 (0.0%)",
+          "flip_agree": "4/4 (100.0%)",
+          "spearman_bug_vs_fix": "-0.1447 -> 0.5001"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "2/2 (100.0%)",
+          "flip_agree": "4/4 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "Itih4",
+        "symbol": "Itih4",
+        "baseMean": 8.2,
+        "padj": 0.003015,
+        "original_lfc": -0.0055,
+        "patched_lfc": 2.2431,
+        "delta_lfc": 2.2486,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "Cyp2d26",
+        "symbol": "Cyp2d26",
+        "baseMean": 4.9,
+        "padj": 0.005987,
+        "original_lfc": 0.0079,
+        "patched_lfc": 1.9461,
+        "delta_lfc": 1.9382,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Pde10a",
+        "symbol": "Pde10a",
+        "baseMean": 1514.5,
+        "padj": 0.001203,
+        "original_lfc": -0.5642,
+        "patched_lfc": 0.3727,
+        "delta_lfc": 0.9369,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "Tdo2",
+        "symbol": "Tdo2",
+        "baseMean": 13.5,
+        "padj": 0.03684,
+        "original_lfc": 0.0069,
+        "patched_lfc": 0.7587,
+        "delta_lfc": 0.7518,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Rarb",
+        "symbol": "Rarb",
+        "baseMean": 91.4,
+        "padj": 0.03061,
+        "original_lfc": -0.3606,
+        "patched_lfc": 0.2876,
+        "delta_lfc": 0.6482,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "Scube1",
+        "symbol": "Scube1",
+        "baseMean": 187.7,
+        "padj": 0.04186,
+        "original_lfc": 0.1544,
+        "patched_lfc": -0.2784,
+        "delta_lfc": -0.4328,
+        "sign_flip": true
+      }
+    ]
+  }
+}

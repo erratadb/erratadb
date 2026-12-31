@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "id": "EDE-2026-0025",
+  "domain": "bioinformatics",
+  "title": "UCSC Xena TOIL drops 64.9% of TCGA-UCEC by excluding legacy Illumina GA runs",
+  "submitted_at": "2026-12-28T03:38:18Z",
+  "submitted_by": {
+    "name": "Ben Kamholtz",
+    "handle": "@bennybuoy",
+    "orcid": "0009-0002-7144-2239"
+  },
+  "target": {
+    "portal": "UCSC Xena",
+    "accession": "TCGA-UCEC",
+    "component": "TOIL TCGA/TARGET/GTEx recompute sample inclusion for UCEC, COAD, and READ",
+    "modality": "bulk_rnaseq",
+    "related_accessions": [
+      "TCGA-COAD",
+      "TCGA-READ",
+      "GEPIA2",
+      "GEPIA3"
+    ],
+    "species": "Homo sapiens"
+  },
+  "defect_class": "mechanical_file_defect",
+  "profile": "mirror-cohort-truncation-v1",
+  "summary": "UCSC Xena TOIL (and portals built on it such as GEPIA1, GEPIA2, and GEPIA3) excludes almost all Illumina Genome Analyzer (GA) RNA-seq runs in TCGA-UCEC, TCGA-COAD, and TCGA-READ, silently dropping 64.9% of the UCEC cohort relative to native GDC STAR-Counts.",
+  "finding": "Cross-joining native GDC, PanCanAtlas EB++, recount3, and UCSC Xena TOIL shows 644 TCGA sample_15 barcodes present in all three other mirrors are absent from TOIL. In TCGA-UCEC, 375 of 380 Illumina GA runs (98.7%) are omitted, shrinking UCEC from 581 samples in GDC (577 in recount3, 567 in EB++) to 204 in TOIL. Similarly, 168 of 192 GA runs are dropped in COAD (501 to 331) and 72 of 72 in READ (177 to 103), whereas TOIL retains 122 of 126 GA and 52 GA IIx runs in LAML.",
+  "limitation": "Omitting legacy shorter-read Illumina GA runs is a pipeline inclusion choice rather than a corruption of the retained HiSeq values, but downstream users of Xena TOIL and GEPIA are rarely alerted that nearly two-thirds of TCGA-UCEC is absent.",
+  "recommended_action": "For complete TCGA-UCEC, TCGA-COAD, and TCGA-READ cohorts, use native GDC STAR-Counts (n = 581 UCEC) or recount3 (n = 577 UCEC, uniformly processed alongside GTEx) with platform included as a model covariate rather than Xena TOIL.",
+  "headline_metric": {
+    "label": "TCGA-UCEC sample count retained in UCSC Xena TOIL",
+    "expected": "581 samples in native GDC (577 in recount3)",
+    "observed": "204 samples in Xena TOIL (64.9% cohort loss; 375/380 GA dropped)",
+    "unit": "samples"
+  },
+  "sources": [
+    {
+      "name": "TcgaTargetGTEX_phenotype.txt.gz",
+      "url": "https://toil.xenahubs.net/download/TcgaTargetGTEX_phenotype.txt.gz",
+      "retrieved_utc": "2026-12-27",
+      "sha256": "ba4d4461cff0fe5e91cc3e58f793aa47ff3c5d6fbf77d65ccff5a07231aaf2db",
+      "size_bytes": 135753
+    },
+    {
+      "name": "tcga.tcga.UCEC.MD.gz",
+      "url": "https://recount-opendata.s3.amazonaws.com/recount3/release/human/data_sources/tcga/metadata/EC/UCEC/tcga.tcga.UCEC.MD.gz",
+      "retrieved_utc": "2026-12-27",
+      "sha256": "583f45f97b03b90b6e670b267c80fff5a9ae5f6c2fd930cca326d36d1a4110b3",
+      "size_bytes": 753205
+    }
+  ],
+  "slice_sha256": "07d83e1a5d7c447fd6421664ce2333ce9c16236c4625c49843618a388a834d3e",
+  "upstream_status": {
+    "status": "unchanged",
+    "last_checked_utc": "2026-12-28",
+    "reporting_status": "no_public_tracker",
+    "notes": "Verified by 4-way sample_15 join across native GDC, PanCanAtlas EB++, recount3, and UCSC Xena TOIL (frozen 2016-09 release with no public errata tracker)."
+  },
+  "severity": "high"
+}

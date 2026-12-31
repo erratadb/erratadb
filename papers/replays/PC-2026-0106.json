@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0106",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.tranon.2026.103064",
+  "pmcid": "PMC13678053",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA-KIRC",
+  "input_sha256": "716ff5b13c59136e6c7fed87520a53535a0a21c901e393a19ff5d62ccb2481f8",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Lv H, Ge C, Jin Y, et al. (2026). A renal cyst-clear cell renal cell carcinoma comorbidity analysis identifies a FOXM1-positive epithelial COL6A1-CD44 axis that remodels fibroblasts. Translational Oncology.",
+    "doi": "10.1016/j.tranon.2026.103064",
+    "pmcid": "PMC13678053",
+    "data_accession": "TCGA-KIRC",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13678053_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "716ff5b13c59136e6c7fed87520a53535a0a21c901e393a19ff5d62ccb2481f8",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13678053.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42860124",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13678053/replay_PMC13678053.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition (TCGA-KIRC Primary Tumor [01] n=533 vs Solid Tissue Normal [11] n=72)",
+    "primary_contrast": "condition_Tumor_vs_Normal",
+    "n_genes_tested": 34730,
+    "n_replaced": 4591,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 605
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 28469,
+    "n_sig_delta_ge_1": 603,
+    "n_sig_same_sign": 504,
+    "n_sig_flips": 123,
+    "n_hidden_degs_gained": 250,
+    "n_overstated_degs_lost": 243,
+    "max_abs_delta_sig": 8.3252,
+    "claim_audit_tier": "TIER_2_NAMED_FINDING_DISTORTED",
+    "comparators": {
+      "voom_med_err_buggy": 2.59,
+      "voom_med_err_fixed": 1.613,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "459/603 (76.1%)",
+          "flip_agree": "116/123 (94.3%)",
+          "spearman_bug_vs_fix": "0.7125 -> 0.8263"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "452/603 (75.0%)",
+          "flip_agree": "117/123 (95.1%)",
+          "spearman_bug_vs_fix": "0.7502 -> 0.8549"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "457/603 (75.8%)",
+          "flip_agree": "97/123 (78.9%)",
+          "spearman_bug_vs_fix": "0.5419 -> 0.6531"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "544/603 (90.2%)",
+          "flip_agree": "116/123 (94.3%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000235123.5",
+        "symbol": "DSCAM-AS1",
+        "baseMean": 4.0,
+        "padj": 7.533e-15,
+        "original_lfc": -1.1534,
+        "patched_lfc": 7.1718,
+        "delta_lfc": 8.3252,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000134389.10",
+        "symbol": "CFHR5",
+        "baseMean": 0.6,
+        "padj": 0.002939,
+        "original_lfc": 9.7173,
+        "patched_lfc": 2.9385,
+        "delta_lfc": -6.7788,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000136696.11",
+        "symbol": "IL36B",
+        "baseMean": 1.1,
+        "padj": 0.0006467,
+        "original_lfc": -4.9762,
+        "patched_lfc": 1.7903,
+        "delta_lfc": 6.7666,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000261409.1",
+        "symbol": "ENSG00000261409.1",
+        "baseMean": 1.8,
+        "padj": 3.506e-15,
+        "original_lfc": 3.5385,
+        "patched_lfc": -2.5277,
+        "delta_lfc": -6.0663,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000080910.13",
+        "symbol": "CFHR2",
+        "baseMean": 0.7,
+        "padj": 0.01126,
+        "original_lfc": 8.1086,
+        "patched_lfc": 2.0533,
+        "delta_lfc": -6.0553,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000133124.11",
+        "symbol": "IRS4",
+        "baseMean": 1.0,
+        "padj": 1.154e-20,
+        "original_lfc": 2.7921,
+        "patched_lfc": -3.2385,
+        "delta_lfc": -6.0306,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000113905.5",
+        "symbol": "HRG",
+        "baseMean": 364.2,
+        "padj": 2.05e-89,
+        "original_lfc": -1.3403,
+        "patched_lfc": -6.9989,
+        "delta_lfc": -5.6586,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000215288.5",
+        "symbol": "ENSG00000215288.5",
+        "baseMean": 0.5,
+        "padj": 0.02034,
+        "original_lfc": 1.0284,
+        "patched_lfc": 6.6336,
+        "delta_lfc": 5.6052,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000287719.1",
+        "symbol": "ENSG00000287719.1",
+        "baseMean": 2.5,
+        "padj": 4.096e-13,
+        "original_lfc": -1.9477,
+        "patched_lfc": 3.5615,
+        "delta_lfc": 5.5092,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000078898.7",
+        "symbol": "BPIFB2",
+        "baseMean": 1.0,
+        "padj": 0.0003018,
+        "original_lfc": -1.986,
+        "patched_lfc": 3.519,
+        "delta_lfc": 5.505,
+        "sign_flip": true
+      }
+    ]
+  }
+}

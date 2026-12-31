@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0155",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.isci.2026.116544",
+  "pmcid": "PMC13378363",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE303444",
+  "source_data_accession": "GSE303444",
+  "input_sha256": "50f6a6c54b3cac6eef48535c428d7f6bbb56868a15556027d48bbf80cc7ce648",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Lee SL, Bateman AC, Ashton-Key M, et al. (2026). Immune-epithelial crosstalk governs immune checkpoint inhibitor efficacy in colorectal cancer. iScience.",
+    "doi": "10.1016/j.isci.2026.116544",
+    "pmcid": "PMC13378363",
+    "data_accession": "GSE303444",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13378363_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "50f6a6c54b3cac6eef48535c428d7f6bbb56868a15556027d48bbf80cc7ce648",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13378363.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42491875",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13378363/replay_PMC13378363.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ gini_group",
+    "primary_contrast": "k15_High_vs_Low_TRB_Gini_15v15",
+    "n_genes_tested": 23159,
+    "n_replaced": 1451,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 30
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 445,
+    "n_sig_delta_ge_1": 26,
+    "n_sig_same_sign": 22,
+    "n_sig_flips": 10,
+    "n_hidden_degs_gained": 19,
+    "n_overstated_degs_lost": 6,
+    "max_abs_delta_sig": 5.7404,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.324,
+      "voom_med_err_fixed": 0.898,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "16/26 (61.5%)",
+          "flip_agree": "9/10 (90.0%)",
+          "spearman_bug_vs_fix": "0.561 -> 0.7076"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "15/26 (57.7%)",
+          "flip_agree": "10/10 (100.0%)",
+          "spearman_bug_vs_fix": "0.5887 -> 0.7106"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "18/26 (69.2%)",
+          "flip_agree": "9/10 (90.0%)",
+          "spearman_bug_vs_fix": "0.3456 -> 0.6143"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "26/26 (100.0%)",
+          "flip_agree": "9/10 (90.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000114113.6",
+        "symbol": "RBP2",
+        "baseMean": 66.6,
+        "padj": 0.000278,
+        "original_lfc": -5.7404,
+        "patched_lfc": -0.0,
+        "delta_lfc": 5.7404,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000228437.5",
+        "symbol": "LINC02474",
+        "baseMean": 40.7,
+        "padj": 0.01504,
+        "original_lfc": 0.0,
+        "patched_lfc": 5.4577,
+        "delta_lfc": 5.4577,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000012504.15",
+        "symbol": "NR1H4",
+        "baseMean": 308.6,
+        "padj": 0.0004208,
+        "original_lfc": -0.0,
+        "patched_lfc": -4.5128,
+        "delta_lfc": -4.5128,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000165300.8",
+        "symbol": "SLITRK5",
+        "baseMean": 32.4,
+        "padj": 0.001381,
+        "original_lfc": -0.0,
+        "patched_lfc": -4.2986,
+        "delta_lfc": -4.2986,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000249550.7",
+        "symbol": "LINC01234",
+        "baseMean": 52.2,
+        "padj": 0.01166,
+        "original_lfc": -0.0,
+        "patched_lfc": -4.0546,
+        "delta_lfc": -4.0546,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000244468.1",
+        "symbol": "TM4SF18-AS1",
+        "baseMean": 3.3,
+        "padj": 0.02526,
+        "original_lfc": -0.0,
+        "patched_lfc": 3.9665,
+        "delta_lfc": 3.9665,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000110195.14",
+        "symbol": "FOLR1",
+        "baseMean": 24.3,
+        "padj": 0.005964,
+        "original_lfc": -3.9593,
+        "patched_lfc": -0.0,
+        "delta_lfc": 3.9593,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000132874.15",
+        "symbol": "SLC14A2",
+        "baseMean": 21.2,
+        "padj": 1.956e-05,
+        "original_lfc": 0.0,
+        "patched_lfc": -3.6571,
+        "delta_lfc": -3.6571,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000159182.5",
+        "symbol": "PRAC1",
+        "baseMean": 9.3,
+        "padj": 0.03443,
+        "original_lfc": 0.0,
+        "patched_lfc": 3.2557,
+        "delta_lfc": 3.2557,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000100473.18",
+        "symbol": "COCH",
+        "baseMean": 126.6,
+        "padj": 0.003206,
+        "original_lfc": -0.0,
+        "patched_lfc": -2.2984,
+        "delta_lfc": -2.2984,
+        "sign_flip": false
+      }
+    ]
+  }
+}

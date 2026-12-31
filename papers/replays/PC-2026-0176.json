@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0176",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1152/ajpendo.00169.2025",
+  "pmcid": "PMC12352121",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE293163",
+  "source_data_accession": "GSE293163",
+  "input_sha256": "01cb40db3db1abf18dfb2c6064e8ab991eb591b28539bee6b29e7891b9f83c46",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Ruple BA, Carlini NA, Kofoed JS, et al. (2025). Transcriptomic analyses of peripheral blood mononuclear cells reveal age-specific basal and acute exercise responsiveness differences in humans. American Journal of Physiology-Endocrinology and Metabolism.",
+    "doi": "10.1152/ajpendo.00169.2025",
+    "pmcid": "PMC12352121",
+    "data_accession": "GSE293163",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12352121_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "01cb40db3db1abf18dfb2c6064e8ab991eb591b28539bee6b29e7891b9f83c46",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12352121.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "40695537",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC12352121/replay_PMC12352121.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ age (Old n=8 vs Young n=7 at Pre baseline; sensitivity ~ group4 across 30 samples and Post Old vs Young)",
+    "primary_contrast": "age_Old_vs_Young",
+    "n_genes_tested": 25592,
+    "n_replaced": 77,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 15
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 3590,
+    "n_sig_delta_ge_1": 11,
+    "n_sig_same_sign": 11,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 11,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 2.8786,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 3.183,
+      "voom_med_err_fixed": 0.693,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "11/11 (100.0%)",
+          "spearman_bug_vs_fix": "0.6533 -> 0.8687"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "11/11 (100.0%)",
+          "spearman_bug_vs_fix": "0.6647 -> 0.8674"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "11/11 (100.0%)",
+          "spearman_bug_vs_fix": "0.5045 -> 0.9141"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "11/11 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000234168",
+        "symbol": "LINC01039",
+        "baseMean": 10.9,
+        "padj": 0.003185,
+        "original_lfc": 0.1439,
+        "patched_lfc": 3.0226,
+        "delta_lfc": 2.8786,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000273398",
+        "symbol": "ENSG00000273398",
+        "baseMean": 10.1,
+        "padj": 0.001857,
+        "original_lfc": 0.1577,
+        "patched_lfc": 2.9643,
+        "delta_lfc": 2.8066,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000270300",
+        "symbol": "PHACTR2P1",
+        "baseMean": 13.5,
+        "padj": 0.005409,
+        "original_lfc": 0.1318,
+        "patched_lfc": 2.7484,
+        "delta_lfc": 2.6167,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000134249",
+        "symbol": "ADAM30",
+        "baseMean": 33.4,
+        "padj": 0.01171,
+        "original_lfc": 0.0899,
+        "patched_lfc": 2.6257,
+        "delta_lfc": 2.5359,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000252135",
+        "symbol": "RNU1-155P",
+        "baseMean": 6.3,
+        "padj": 0.003423,
+        "original_lfc": 0.1649,
+        "patched_lfc": 2.6435,
+        "delta_lfc": 2.4786,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000247213",
+        "symbol": "LINC01498",
+        "baseMean": 16.1,
+        "padj": 0.005061,
+        "original_lfc": 0.1519,
+        "patched_lfc": 2.571,
+        "delta_lfc": 2.419,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000287765",
+        "symbol": "ENSG00000287765",
+        "baseMean": 37.9,
+        "padj": 0.01838,
+        "original_lfc": 0.088,
+        "patched_lfc": 2.3426,
+        "delta_lfc": 2.2546,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000198108",
+        "symbol": "CHSY3",
+        "baseMean": 4.3,
+        "padj": 0.007243,
+        "original_lfc": 0.0805,
+        "patched_lfc": 1.9915,
+        "delta_lfc": 1.9111,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000264940",
+        "symbol": "SNORD3C",
+        "baseMean": 163.8,
+        "padj": 0.007809,
+        "original_lfc": 0.0562,
+        "patched_lfc": 1.6748,
+        "delta_lfc": 1.6186,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000197273",
+        "symbol": "GUCA2A",
+        "baseMean": 8.0,
+        "padj": 0.001735,
+        "original_lfc": 1.3046,
+        "patched_lfc": 2.5891,
+        "delta_lfc": 1.2845,
+        "sign_flip": false
+      }
+    ]
+  }
+}

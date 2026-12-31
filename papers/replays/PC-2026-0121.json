@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0121",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3390/cancers16020439",
+  "pmcid": "PMC10814462",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA-HNSC",
+  "input_sha256": "be42e7b8b053ff77a844238b8f7648b52c973154991a281cafbf974fb6ffad8a",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Barbosa S, Laureano NK, Hadiwikarta WW, et al. (2024). The Role of SOX2 and SOX9 in Radioresistance and Tumor Recurrence. Cancers.",
+    "doi": "10.3390/cancers16020439",
+    "pmcid": "PMC10814462",
+    "data_accession": "TCGA-HNSC",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10814462_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "be42e7b8b053ff77a844238b8f7648b52c973154991a281cafbf974fb6ffad8a",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10814462.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "38275880",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10814462/replay_PMC10814462.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ sox_group",
+    "primary_contrast": "primary_table1_quantile_45.15pct",
+    "n_genes_tested": 41644,
+    "n_replaced": 5046,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 500
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 20453,
+    "n_sig_delta_ge_1": 345,
+    "n_sig_same_sign": 264,
+    "n_sig_flips": 161,
+    "n_hidden_degs_gained": 293,
+    "n_overstated_degs_lost": 383,
+    "max_abs_delta_sig": 6.4152,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.531,
+      "voom_med_err_fixed": 0.858,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "234/345 (67.8%)",
+          "flip_agree": "141/161 (87.6%)",
+          "spearman_bug_vs_fix": "0.6101 -> 0.8058"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "227/345 (65.8%)",
+          "flip_agree": "139/161 (86.3%)",
+          "spearman_bug_vs_fix": "0.6235 -> 0.8079"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "241/345 (69.9%)",
+          "flip_agree": "103/161 (64.0%)",
+          "spearman_bug_vs_fix": "0.3469 -> 0.4947"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "331/345 (95.9%)",
+          "flip_agree": "155/161 (96.3%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000174667.4",
+        "symbol": "OR7D4",
+        "baseMean": 0.6,
+        "padj": 0.003175,
+        "original_lfc": 5.5984,
+        "patched_lfc": -0.8168,
+        "delta_lfc": -6.4152,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000220248.1",
+        "symbol": "ZNF402P",
+        "baseMean": 0.6,
+        "padj": 0.002896,
+        "original_lfc": 5.4714,
+        "patched_lfc": -0.7656,
+        "delta_lfc": -6.237,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000197651.4",
+        "symbol": "CCER1",
+        "baseMean": 0.4,
+        "padj": 0.01682,
+        "original_lfc": -7.0089,
+        "patched_lfc": -1.6045,
+        "delta_lfc": 5.4044,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000088926.14",
+        "symbol": "F11",
+        "baseMean": 0.7,
+        "padj": 4.416e-05,
+        "original_lfc": 4.1314,
+        "patched_lfc": -1.1741,
+        "delta_lfc": -5.3055,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000079689.14",
+        "symbol": "SCGN",
+        "baseMean": 1.3,
+        "padj": 2.638e-05,
+        "original_lfc": -6.3573,
+        "patched_lfc": -1.3486,
+        "delta_lfc": 5.0086,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000124939.6",
+        "symbol": "SCGB2A1",
+        "baseMean": 9.2,
+        "padj": 3.178e-11,
+        "original_lfc": 3.1519,
+        "patched_lfc": -1.6801,
+        "delta_lfc": -4.832,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000121853.4",
+        "symbol": "GHSR",
+        "baseMean": 1.0,
+        "padj": 5.491e-08,
+        "original_lfc": -5.9607,
+        "patched_lfc": -1.5973,
+        "delta_lfc": 4.3634,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000110484.7",
+        "symbol": "SCGB2A2",
+        "baseMean": 10.2,
+        "padj": 2.84e-18,
+        "original_lfc": 8.0211,
+        "patched_lfc": 3.703,
+        "delta_lfc": -4.3181,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000248809.6",
+        "symbol": "LINC01095",
+        "baseMean": 0.6,
+        "padj": 0.007936,
+        "original_lfc": 3.4378,
+        "patched_lfc": -0.8287,
+        "delta_lfc": -4.2665,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000171360.4",
+        "symbol": "KRT38",
+        "baseMean": 8.7,
+        "padj": 3.683e-14,
+        "original_lfc": -6.407,
+        "patched_lfc": -2.181,
+        "delta_lfc": 4.226,
+        "sign_flip": false
+      }
+    ]
+  }
+}

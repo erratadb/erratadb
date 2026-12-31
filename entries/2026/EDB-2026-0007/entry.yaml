@@ -1,0 +1,152 @@
+id: EDB-2026-0007
+domain: "bioinformatics"
+title: "sva::ComBat(par.prior = FALSE) int.eprior() underflows to 100% NaN in large batches (n >= 500-700)"
+discovered_at: "2026-12-01"
+submitted_at: "2026-12-11T08:30:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Ben Kamholtz (@bennybuoy): diagnosed linear-space likelihood underflow in int.eprior(), TCGA-BRCA onset curve, and log-sum-exp fix PR #3"
+  notes: "Staged fix PR bennybuoy/sva-bioc-fixes#3 and upstream issue jtleek/sva-devel#67 were filed on 2026-12-01."
+target:
+  package: "sva"
+  ecosystem: "bioconductor"
+  affected_versions: "All tested Bioconductor release and devel versions (verified 3.48.0-3.62.1 release and 3.63.1 devel; unfixed, open-ended)"
+  affected_version_ranges:
+    - "*"
+  default_affected_in_latest: false
+  component: "ComBat(par.prior = FALSE) / int.eprior()"
+  source_locations:
+    - "R/helper.R :: int.eprior (sva 3.54.0:125-146)"
+  repo_url: "https://github.com/jtleek/sva-devel"
+  downstream_exposure:
+    - name: "EpiMix (1.17.0)"
+      ecosystem: "bioconductor"
+      note: "Vendors unpatched ComBat_NoFiles() defaulting par.prior = FALSE; live TCGA-BRCA 951/244 replay yields 100% NaN and drops 1,195/1,195 patients."
+    - name: "MethylMix (2.45.0)"
+      ecosystem: "bioconductor"
+      note: "Vendors unpatched ComBat_NoFiles() defaulting par.prior = FALSE; upstream sva patches will not fix vendored copies."
+    - name: "HarmonizR (1.13.0)"
+      ecosystem: "bioconductor"
+      note: "Modes 3 and 4 forward par.prior = FALSE directly to sva::ComBat()."
+defect_kind: "numerical_instability"
+failure_mode: "silent_corruption"
+summary: |
+  In Bioconductor sva, non-parametric sva::ComBat(par.prior = FALSE) (including mean.only = TRUE and downstream wrappers HarmonizR 1.13.0 modes 3-4, EpiMix 1.17.0, and MethylMix 2.45.0) suffers silent numerical drift near batch size n = 500 and collapses to 100% NaN across every batch by n >= 700 with zero warning or error.
+
+  In R/helper.R :: int.eprior (sva 3.54.0:L125-146, since commit afa9df7d0b68 in 2014), Gaussian likelihoods are evaluated in linear space as 1/(2 * pi * d)^(n/2) * exp(-sum2/(2 * d)) without log-sum-exp, underflowing below 5e-324 around n = 525-700 to 0/0 = NaN and poisoning smaller batches via 0 * NaN. Default par.prior = TRUE (including ChAMP 2.45.0) and batches n < 450 are immune.
+
+  Sandbox verification reproduced 100% NaN wipeout across Bioconductor sva 3.48.0 through release 3.62.1 and devel 3.63.1. Although Bioconductor git still ships releases (3.62.1 / 3.63.1), the GitHub mirror jtleek/sva-devel has had zero commits since 2020; issue jtleek/sva-devel#67 and staged fix PR bennybuoy/sva-bioc-fixes#3 remain unmerged with no response.
+severity:
+  level: "high"
+  trigger_conditions: "ComBat(expr, batch, par.prior = FALSE) (or vendored ComBat_NoFiles() in EpiMix/MethylMix, or HarmonizR modes 3-4) when any single batch contains n >= 500 samples (partial underflow and finite-cell drift at n = 500-600; 100% NaN wipeout across all batches by n >= 700; setting mean.only = TRUE does not prevent it)."
+  downstream_impact: "Silent finite-cell variance-stabilizing transformation (VST) drift (up to +0.535 units) alongside partial NaNs at n = 500-600, escalating to complete 100% NaN matrix wipeout across both large and small batches at n >= 700 with zero warnings."
+  estimated_prevalence: "common_option"
+  evidence_level: "literature_audited"
+  empirical_impact: >
+    Executing the shipped R/TCGA_correction.R script from Moir et al. (Breast Cancer Research 2025, PMC12729297;
+    Batch 1 n = 951 vs Batch 2 n = 244) on stock sva 3.54.0-3.63.1 returns 1,198,585 / 1,198,585 (100.00%) NaN vs
+    0 NaN with log-sum-exp PR #3 (29s vs 36s; published Figs. 1-2 showed finite boxplots and their smaller GSE6532
+    n = 149 cohort yields 0 NaN). On the real Moir TCGA-BRCA VST cliff sweep (G = 500, Batch 2 n = 244): 0.0% NaN
+    at n = 149 and n = 400 (max |diff| = 7.105e-15 vs PR #3); onset at n = 500 (2.4% NaN, 12/500 genes, +0.2407
+    max VST drift on surviving finite cells), 50.8% NaN (+0.4305 drift) at n = 525, 93.8% NaN (+0.5351 drift) at
+    n = 550, 99.4% NaN (+0.2483 drift) at n = 600, and 100.0% NaN across BOTH batches at n = 700, 750, and 951.
+    Live Bioconductor contagion replays confirm vendored ComBat_NoFiles() in EpiMix 1.17.0 and MethylMix 2.45.0
+    both yield 100% NaN on the 951/244 TCGA-BRCA split, causing EpiMix's 20% missingness filter to drop
+    1,195 / 1,195 patients. In the isolated sandbox minimal reproducible example (MRE; sva 3.54.0-3.63.1, 30 x 770
+    matrix, Batch 1 n = 750, Batch 2 n = 20), stock ComBat(par.prior = FALSE) returned 23,100 / 23,100 (100%) NaN (including all 600 cells
+    in the 20-sample batch) vs 0 NaN with int_eprior_lse. Audit dossier wild prevalence: 50 NCBI PMC hits, 49
+    Europe PMC hits, and 1,528 GitHub code hits for sva + ComBat + par.prior.
+  unaffected_regimes:
+    - "Default parametric ComBat (par.prior = TRUE), which invokes it.sol() instead of int.eprior() (ChAMP 2.45.0 hardcodes par.prior = TRUE and has zero exposure to this bug)."
+    - "Non-parametric ComBat(par.prior = FALSE) cohorts where every individual batch has fewer than ~450-480 samples (verified 0 NaN and <= 7.1e-15 log-sum-exp parity on Moir GSE6532 n = 149, TCGA-BRCA n = 400, synthetic n = 480, and published small-batch studies PMC7720933 n = 400, PMC7952378 mean ~98/batch, PMC8997070 n = 212, PMC12627660 HarmonizR mode 3 n = 92, PMC13559281 max batch n = 300, and PMC13768777 n = 54/93)."
+    - "ComBat_seq() count-data workflows (which call monte_carlo_int_NB() rather than int.eprior(); see EDB-2026-0008 for ComBat_seq(shrink = TRUE) underflow)."
+    - "EpiMix default batch.correction.method = 'Seurat' workflows (only opt-in 'Combat' invokes the vendored ComBat_NoFiles() copy, and standard TCGA BCR plate batches are typically well below n = 500)."
+breakage_scenarios:
+  - scenario: "Large cohort non-parametric ComBat returns 100% NaN across both large and small batches"
+    workflow: "Running sva::ComBat(expr, batch = batch, par.prior = FALSE) (with mean.only = FALSE or mean.only = TRUE) when Batch 1 has 750 samples and Batch 2 has 20 samples."
+    expected_outcome: "Finite non-parametric empirical Bayes batch-corrected expression matrix with 0 NaN values across all 770 samples."
+    broken_outcome: "Linear-space likelihood product underflows below 5e-324 (0/0 = NaN), and batch.design %*% gamma.star propagates 0 * NaN = NaN across every sample, returning 23,100 / 23,100 (100%) NaN including all 600 cells of the 20-sample batch."
+    real_world_example: "Moir et al. (Breast Cancer Research 2025, PMC12729297): live replay of shipped R/TCGA_correction.R (n = 951 vs 244) returned 1,198,585 / 1,198,585 NaN in stock sva vs 0 NaN with log-sum-exp PR #3."
+  - scenario: "Silent partial underflow and finite-cell numerical drift in the n = 500-600 transition regime"
+    workflow: "Running sva::ComBat(expr, batch = batch, par.prior = FALSE) on a biobank cohort where one batch has 500-600 samples, followed by na.omit() or gene-wise complete-case filtering."
+    expected_outcome: "Every gene remains finite and agrees with exact log-sum-exp posterior weights to machine precision (<= 1e-14)."
+    broken_outcome: "Subnormal floating-point truncation silently biases surviving finite cells by +0.24 to +0.54 VST units while turning 2.4%-99.4% of genes to NaN with zero warnings, so pipelines dropping NaN rows silently analyze distorted finite values."
+    real_world_example: "TCGA-BRCA VST sweep (G = 500, Batch 2 n = 244): n = 500 yielded 2.4% NaN and +0.2407 max VST drift on finite cells; n = 525 yielded 50.8% NaN and +0.4305 drift; n = 550 yielded 93.8% NaN and +0.5351 drift."
+  - scenario: "Vendored Bioconductor packages (EpiMix, MethylMix) drop all patients independently of upstream sva"
+    workflow: "Running EpiMix (1.17.0, batch.correction.method = 'Combat') or MethylMix (2.45.0) on a large methylation cohort where any batch exceeds n >= 700, or running HarmonizR (1.13.0) modes 3 or 4 on a large proteomics batch."
+    expected_outcome: "Non-parametric batch correction produces finite harmonized values and retains all patients for downstream methylation or proteomics modeling."
+    broken_outcome: "EpiMix and MethylMix execute their own vendored unpatched ComBat_NoFiles() (defaulting par.prior = FALSE), generating 100% NaN; EpiMix's 20% missingness filter then silently drops 100% of patients."
+    real_world_example: "Live Bioconductor replay on TCGA-BRCA 951/244 split: EpiMix 1.17.0 and MethylMix 2.45.0 returned 100% NaN, causing EpiMix to drop 1,195 / 1,195 patients (whetstone.com.au/combat-seq/)."
+reproduction:
+  language: "r"
+  runtime_version: "4.4"
+  script_file: "repro.R"
+  env_file: "env.yaml"
+  expected_behavior: "Log-sum-exp int.eprior() yields 0 NaN values and an all-finite 30 x 770 output matrix across both Batch 1 (n = 750) and Batch 2 (n = 20)."
+  actual_behavior: "Stock sva::ComBat(par.prior = FALSE) returns 23,100 / 23,100 (100%) NaN values across all 770 samples (including all 600 cells in Batch 2)."
+workaround:
+  available: true
+  summary: "For exact bug-free non-parametric empirical Bayes computation, bind the vectorized log-sum-exp int_eprior_lse replacement into a cloned ComBat wrapper (verified in repro.R) or apply attached PATCH-001.patch. Switching to par.prior = TRUE is only an avoidance workaround that computes a different parametric estimator; setting mean.only = TRUE does NOT avoid the bug."
+  snippet: |
+    # Exact sandbox-verified log-sum-exp replacement for sva:::int.eprior bound into a non-mutating ComBat wrapper:
+    int_eprior_lse <- function(sdat, g.hat, d.hat) {
+      g.star <- d.star <- NULL
+      r <- nrow(sdat)
+      for (i in 1:r) {
+        g <- g.hat[-i]
+        d <- d.hat[-i]
+        x <- sdat[i, !is.na(sdat[i, ])]
+        n <- length(x)
+        j <- numeric(n) + 1
+        dat_i <- matrix(as.numeric(x), length(g), n, byrow = TRUE)
+        resid2 <- (dat_i - g)^2
+        sum2 <- as.numeric(resid2 %*% j)
+        log_LH <- -(n / 2) * log(2 * pi * d) - sum2 / (2 * d)
+        log_LH[is.na(log_LH)] <- -Inf
+        max_log_LH <- max(log_LH)
+        if (!is.finite(max_log_LH)) {
+          g.star <- c(g.star, NA_real_)
+          d.star <- c(d.star, NA_real_)
+        } else {
+          LH <- exp(log_LH - max_log_LH)
+          w <- LH / sum(LH)
+          g.star <- c(g.star, sum(g * w))
+          d.star <- c(d.star, sum(d * w))
+        }
+      }
+      adjust <- rbind(g.star, d.star)
+      rownames(adjust) <- c("g.star", "d.star")
+      adjust
+    }
+    env_fix <- new.env(parent = asNamespace("sva"))
+    env_fix$int.eprior <- int_eprior_lse
+    ComBat_fix <- sva::ComBat
+    environment(ComBat_fix) <- env_fix
+    cb <- ComBat_fix(expr, batch = batch, par.prior = FALSE)
+    stopifnot(all(is.finite(cb[!is.na(cb)])))
+  suggested_upstream_fix: "Replace linear-space likelihood products in R/helper.R :: int.eprior (sva 3.54.0:137-140) with shifted log-sum-exp weights (attached PATCH-001.patch / bennybuoy/sva-bioc-fixes PR #3, commit 1101d84)."
+  caveats: "ComBat_fix above matches the exact vectorized implementation verified in repro.R (0 / 23,100 NaN in verification.json) and computes the exact non-parametric empirical Bayes posterior without underflow (matching linear-space int.eprior() to <= 4.44e-16 on small n = 20 batches). Note that attached PATCH-001.patch (commit 1101d84) adds two extra edge-case guards over the minimal snippet above: falling back to unshrunk (g.hat[i], d.hat[i]) when all d.hat == 0, and summing strictly over positive weights (nz <- w_norm > 0) so a single NA entry in g.hat/d.hat cannot propagate NaN into sum(g * w). By contrast, switching to par.prior = TRUE is an avoidance workaround that fits a different parametric Normal/Inverse-Gamma model rather than the non-parametric empirical Bayes estimator, and setting mean.only = TRUE does NOT avoid the bug because ComBat() still calls int.eprior(). Downstream packages that vendor ComBat_NoFiles() (EpiMix 1.17.0, MethylMix 2.45.0) are not fixed by patching sva and require patching their own vendored int.eprior()."
+  verified_by_agent: true
+maintainer_status:
+  status: "reported_no_response"
+  upstream_issue_url: "https://github.com/jtleek/sva-devel/issues/67"
+  staging_pr_url: "https://github.com/bennybuoy/sva-bioc-fixes/pull/3"
+  last_checked_at: "2026-12-24T11:38:48Z"
+  notes: "Open on jtleek/sva-devel#67 (GitHub mirror untouched since 2020); live in Bioconductor git sva release 3.62.1 and devel 3.63.1 and vendored in EpiMix 1.17.0 and MethylMix 2.45.0."
+references:
+  - label: "Upstream Issue jtleek/sva-devel#67"
+    url: "https://github.com/jtleek/sva-devel/issues/67"
+  - label: "Log-Sum-Exp Fix PR bennybuoy/sva-bioc-fixes#3"
+    url: "https://github.com/bennybuoy/sva-bioc-fixes/pull/3"
+  - label: "sva / ComBat Audit (Whetstone)"
+    url: "https://whetstone.com.au/combat-seq/"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-27T12:26:23Z"
+  report_file: "verification.json"
+  execution_mode: "docker_isolated"

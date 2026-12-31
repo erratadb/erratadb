@@ -1,0 +1,201 @@
+diff --git a/R/lmQCM.R b/R/lmQCM.R
+index 567e413..cf0534e 100644
+--- a/R/lmQCM.R
++++ b/R/lmQCM.R
+@@ -37,33 +37,41 @@ lmQCM <- function(data_in,gamma=0.55,t=1,lambda=1,beta=0.4,minClusterSize=10,CCm
+   }
+ 
+   if(normalization){
+-    # Normalization
++    # Normalization requires non-negative degrees (D^{-1/2} W D^{-1/2})
+     D <- rowSums(cMatrix)
+-    D.half <- 1/sqrt(D)
++    if (any(D < 0, na.rm = TRUE)) {
++      warning("Negative row sums in correlation matrix; taking abs(cMatrix) before normalization.")
++      cMatrix <- abs(cMatrix)
++      D <- rowSums(cMatrix)
++    }
++    D.half <- ifelse(!is.na(D) & D > 0, 1/sqrt(D), 0)
+ 
+-    cMatrix <- apply(cMatrix, 2, function(x) x*D.half )
+-    cMatrix <- t(apply(cMatrix, 1, function(x) x*D.half ))
++    cMatrix <- sweep(cMatrix, 1L, D.half, "*")
++    cMatrix <- sweep(cMatrix, 2L, D.half, "*")
+   }
+ 
+   C <- localMaximumQCM(cMatrix, gamma, t, lambda)
+ 
+   clusters <- merging_lmQCM(C, beta, minClusterSize)
+   # map rownames to clusters
+-  clusters.names = list()
+-  for (i in 1:length(clusters)){
++  nClusters <- length(clusters)
++  clusters.names <- vector("list", nClusters)
++  rn <- rownames(data_in)
++  for (i in seq_len(nClusters)){
+     mc = clusters[[i]]
+-    clusters.names[[i]] = rownames(data_in)[mc]
++    if (!is.null(rn)) {
++      clusters.names[[i]] = rn[mc]
++    }
+   }
+   # calculate eigengene
+-  eigengene.matrix <- matrix(0, nrow = length(clusters), ncol = dim(data_in)[2]) # Clusters * Samples
++  eigengene.matrix <- matrix(0, nrow = nClusters, ncol = dim(data_in)[2]) # Clusters * Samples
+ 
+-  for (i in 1:(length(clusters.names))) {
+-    geneID <- as.matrix(clusters.names[[i]])
+-    X <- data_in[geneID,]
++  for (i in seq_len(nClusters)) {
++    X <- data_in[clusters[[i]], , drop = FALSE]
+     mu <- rowMeans(X)
+     stddev <- rowSds(as.matrix(X), na.rm=TRUE) # standard deviation with 1/(n-1)
+     XNorm <- sweep(X,1,mu) # normalize X
+-    XNorm <- apply(XNorm, 2, function(x) x/stddev)
++    XNorm <- sweep(as.matrix(XNorm), 1L, stddev, "/")
+     SVD <- svd(XNorm)
+     eigenvector.first = SVD$v[,1]
+ 
+diff --git a/R/localMaximumQCM.R b/R/localMaximumQCM.R
+index 0052a7b..6929034 100644
+--- a/R/localMaximumQCM.R
++++ b/R/localMaximumQCM.R
+@@ -27,14 +27,19 @@ localMaximumQCM <- function (cMatrix, gamma = 0.55, t = 1, lambda = 1){
+   #     maxW <- rbind(maxW, maxV[i])
+   #   }
+   # }
+-  lm.ind <- which(maxV == sapply(maxInd, function(x) max(cMatrix[x,])))
++  lm.ind <- which(maxV > 0 & maxV == sapply(maxInd, function(x) max(cMatrix[x,])))
++  if (length(lm.ind) == 0) {
++    message("Number of Maximum Edges: 0")
++    message(" Calculation Finished.")
++    return(C)
++  }
+   maxEdges <- cbind(maxInd[lm.ind], lm.ind)
+   maxW <- maxV[lm.ind]
+ 
+   res <- sort.int(maxW, decreasing = TRUE, index.return=TRUE)
+   sortMaxV <- res$x
+   sortMaxInd <- res$ix
+-  sortMaxEdges <- maxEdges[sortMaxInd,]
++  sortMaxEdges <- maxEdges[sortMaxInd, , drop = FALSE]
+   message(sprintf("Number of Maximum Edges: %d", length(sortMaxInd)))
+ 
+   currentInit <- 1
+@@ -61,8 +66,8 @@ localMaximumQCM <- function (cMatrix, gamma = 0.55, t = 1, lambda = 1){
+         remainInd <- setdiff(totalInd, newCluster)
+         # C = setdiff(A,B) for vectors A and B, returns the values in A that
+         # are not in B with no repetitions. C will be sorted.
+-        while (addingMode == 1) {
+-          neighborWeights <- colSums(cMatrix[newCluster, remainInd])
++        while (addingMode == 1 && length(remainInd) > 0) {
++          neighborWeights <- colSums(cMatrix[newCluster, remainInd, drop = FALSE])
+           maxNeighborWeight <- max(neighborWeights)
+           maxNeighborInd <- which.max(neighborWeights)
+           c_v = maxNeighborWeight/nCp;
+diff --git a/R/merging_lmQCM.R b/R/merging_lmQCM.R
+index bc20cdc..cf2ef12 100644
+--- a/R/merging_lmQCM.R
++++ b/R/merging_lmQCM.R
+@@ -12,8 +12,13 @@
+ 
+ merging_lmQCM <- function(C, beta=0.4, minClusterSize=10){
+   # Merge the overlapped networks
+-  sizeC <- matrix(0, nrow = 0, ncol = length(C))
+-  for (i in 1:length(C)){
++  if (length(C) == 0) {
++    message(" 0 Modules before merging.")
++    message(" 0 Modules remain after merging.")
++    return(list())
++  }
++  sizeC <- numeric(length(C))
++  for (i in seq_along(C)){
+     sizeC[i] <- length(C[[i]])
+   }
+   res <- sort.int(sizeC, decreasing = TRUE, index.return=TRUE)
+@@ -29,6 +34,10 @@ merging_lmQCM <- function(C, beta=0.4, minClusterSize=10){
+   currentInd <- 0
+ 
+   message(sprintf(" %d Modules before merging.", length(C)))
++  if (length(mergedCluster) == 0) {
++    message(" 0 Modules remain after merging.")
++    return(list())
++  }
+   while (mergeOccur == 1) {
+     mergeOccur <- 0
+     while (currentInd < length(mergedCluster)){
+@@ -49,8 +58,8 @@ merging_lmQCM <- function(C, beta=0.4, minClusterSize=10){
+         # message(sprintf("The length of merged Cluster: %d", length(mergedCluster)))
+       }
+     }
+-    sizeMergedCluster <- matrix(0, nrow = 0, ncol = length(mergedCluster))
+-    for (i in 1 : length(mergedCluster)) {
++    sizeMergedCluster <- numeric(length(mergedCluster))
++    for (i in seq_along(mergedCluster)) {
+       sizeMergedCluster[i] <- length(mergedCluster[[i]])
+     }
+     res <- sort.int(sizeMergedCluster, decreasing = TRUE, index.return=TRUE)
+@@ -59,7 +68,7 @@ merging_lmQCM <- function(C, beta=0.4, minClusterSize=10){
+     mergedCluster <- mergedCluster[sortMergedInd]
+     currentInd <- 0
+   }
+-  for (i in 1:length(mergedCluster)){
++  for (i in seq_along(mergedCluster)){
+     mergedCluster[[i]] <- unname(mergedCluster[[i]])
+   }
+   message(sprintf(" %d Modules remain after merging.", length(mergedCluster)))
+diff --git a/tests/test_regression_crashes.R b/tests/test_regression_crashes.R
+new file mode 100644
+index 0000000..0448970
+--- /dev/null
++++ b/tests/test_regression_crashes.R
+@@ -0,0 +1,49 @@
++library(lmQCM)
++library(Biobase)
++
++# 1. Full-clique growth (length(remainInd) == 1) does not crash colSums()
++W5 <- matrix(0.9, nrow = 5, ncol = 5)
++diag(W5) <- 0
++C5 <- localMaximumQCM(W5, gamma = 0.55, t = 1, lambda = 1)
++stopifnot(length(C5) == 1L, length(C5[[1]]) == 5L, identical(sort(unname(C5[[1]])), 1:5))
++
++# 2. 2-node graph (length(remainInd) == 0 immediately)
++W2 <- matrix(c(0, 0.8, 0.8, 0), nrow = 2)
++C2 <- localMaximumQCM(W2, gamma = 0.55, t = 1, lambda = 1)
++stopifnot(length(C2) == 1L, identical(sort(unname(C2[[1]])), 1:2))
++
++# 3. Empty C or 0 clusters >= minClusterSize returns empty list (no 1:0 crash)
++stopifnot(identical(merging_lmQCM(list(), beta = 0.4, minClusterSize = 10), list()))
++stopifnot(identical(merging_lmQCM(list(1:5, 6:9), beta = 0.4, minClusterSize = 10), list()))
++
++# 4. normalization = TRUE works under default positiveCorrelation = FALSE (falls back with warning on D < 0)
++data(sample.ExpressionSet)
++expr <- fastFilter(assayData(sample.ExpressionSet)$exprs, 0.2, 0.2)
++res_norm_default <- suppressWarnings(lmQCM(expr, gamma = 0.4, minClusterSize = 3, normalization = TRUE))
++res_norm_pos <- lmQCM(expr, gamma = 0.4, minClusterSize = 3, positiveCorrelation = TRUE, normalization = TRUE)
++stopifnot(identical(res_norm_default@clusters.id, res_norm_pos@clusters.id))
++stopifnot(length(res_norm_default@clusters.id) == 11L)
++
++# 4b. Zero-weight matrix returns empty list instead of self-loop cluster
++W0 <- matrix(0, nrow = 4, ncol = 4)
++stopifnot(identical(localMaximumQCM(W0), list()))
++
++# 5. Empty top-level lmQCM() result returns valid 0-row QCMObject
++res_empty <- lmQCM(expr, gamma = 0.55, minClusterSize = 10, positiveCorrelation = TRUE, normalization = TRUE)
++stopifnot(length(res_empty@clusters.id) == 0L,
++          length(res_empty@clusters.names) == 0L,
++          nrow(res_empty@eigengene.matrix) == 0L,
++          ncol(res_empty@eigengene.matrix) == ncol(expr))
++
++# 6. NULL and duplicate rownames do not break eigengene calculation
++expr_noname <- unname(expr)
++res_noname <- lmQCM(expr_noname, gamma = 0.4, minClusterSize = 3, positiveCorrelation = TRUE, normalization = TRUE)
++stopifnot(identical(res_noname@clusters.id, res_norm_pos@clusters.id),
++          isTRUE(all.equal(unname(as.matrix(res_noname@eigengene.matrix)),
++                           unname(as.matrix(res_norm_pos@eigengene.matrix)))))
++
++expr_dup <- expr
++rownames(expr_dup) <- rep("DUP", nrow(expr_dup))
++res_dup <- lmQCM(expr_dup, gamma = 0.4, minClusterSize = 3, positiveCorrelation = TRUE, normalization = TRUE)
++stopifnot(isTRUE(all.equal(unname(as.matrix(res_dup@eigengene.matrix)),
++                           unname(as.matrix(res_norm_pos@eigengene.matrix)))))

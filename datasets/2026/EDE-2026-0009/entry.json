@@ -1,0 +1,84 @@
+{
+  "credit": {
+    "discovered_by": [
+      "Ben Kamholtz (@bennybuoy)"
+    ],
+    "notes": "Detected during automated sex-marker screening across 191 public DESeq2 RNA-seq cohorts and confirmed identically in both NCBI GRCh38.p13 raw counts and the authors' GSE183464_RAW.tar FPKM tables."
+  },
+  "defect_class": "sex_label_mismatch",
+  "discovered_at": "2026-12-23",
+  "domain": "bioinformatics",
+  "finding": "Offline verification under profile sex-label-mismatch-v1 normalised all 14 samples (library sizes 17.43M to 22.62M) from GSE183464_raw_counts_GRCh38.p13_NCBI.tsv.gz to log2(CPM + 1) across XIST and five Y-core markers (RPS4Y1, DDX3Y, KDM5D, UTY, EIF1AY) using thresholds xist_high=5.2, xist_low=5.0, y_high=3.2, y_low=1.8, and min_axis_margin=2.0.\n\nAll 14 samples separate with 0 ambiguous calls and a 10.311 log2(CPM + 1) empty gap on (XIST minus Y-core median) between 2 XX samples (XIST 7.49 to 9.76, Y-core median 0.00) and 12 XY samples (XIST 0.00 to 2.54, Y-core median 5.05 to 6.47).\n\nSix of 14 deposited gender labels disagree reciprocally (4/7 AAA, 2/7 Control): 4 deposited female libraries express all 5 Y-core genes (163 to 3,313 reads each) with 0 to 3 XIST reads (GSM5557974 AAA3: Y-core 5.26; GSM5557976 AAA5: 6.02; GSM5557982 control4: 6.43; GSM5557985 control7: 5.98), whereas 2 deposited male AAA libraries have 3,795 to 15,133 XIST reads and 0 counts across all 5 Y-core genes (GSM5557975 AAA4: XIST 9.76; GSM5557977 AAA6: 7.49).\n\nLinked studies: PMC10665597 and PMC12970191.",
+  "headline_metric": {
+    "expected": "0 / 14 discordant (5M/2F AAA vs 5M/2F Control)",
+    "label": "Samples discordant with deposited gender",
+    "observed": "6 / 14 discordant (4 F as XY, 2 M as XX; 7/7 Controls XY)",
+    "unit": "samples"
+  },
+  "id": "EDE-2026-0009",
+  "limitation": "This check compares deposited GEO series_matrix gender labels directly against measured XIST and 5-gene Y-core counts in GSE183464_raw_counts_GRCh38.p13_NCBI.tsv.gz (also confirmed in the deposited GSE183464_RAW.tar FPKM tables).\n\nIt cannot establish whether the six label mismatches occurred during clinical table coding, sample registration, or file export, nor does it verify whether age or other clinical fields in GSE183464 diverged alongside gender or re-evaluate downstream biological claims of PMC10665597 or PMC12970191.\n\nEight of 14 samples (3 AAA and 5 Control XY libraries) match their deposited gender, and male-only comparisons across the 12 XY libraries remain structurally estimable once reclassified.",
+  "linked_papers": [
+    {
+      "citation": "Zhang et al. (2023), Computational and Structural Biotechnology Journal",
+      "doi": "10.1016/j.csbj.2023.10.052",
+      "note": "Primary study linked from GEO series GSE183464 (PMID 38022704).",
+      "pmcid": "PMC10665597",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10665597/",
+      "year": 2023
+    },
+    {
+      "citation": "Zhang et al. (2026), Advanced Science",
+      "doi": "10.1002/advs.202505240",
+      "note": "Downstream reanalysis loading GSE183464 for AAA vs Control differential expression.",
+      "pmcid": "PMC12970191",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12970191/",
+      "year": 2026
+    }
+  ],
+  "profile": "sex-label-mismatch-v1",
+  "recommended_action": "Do not use the unmodified gender column in GSE183464_series_matrix.txt.gz or treat GSE183464 as a sex-balanced 5M/2F versus 5M/2F cohort. Re-infer chromosomal sex directly from XIST and Y-core counts (reclassifying AAA4 and AAA6 as XX female, and AAA3, AAA5, control4, and control7 as XY male).\n\nBecause all 7 Control libraries are chromosomally XY male (5M/2F AAA versus 7M/0F Control), restrict primary AAA-versus-Control differential expression to the sex-matched XY subset (5 XY AAA versus 7 XY Control) or adjust explicitly for marker-inferred sex while noting that female-specific control baselines are absent.",
+  "references": [
+    {
+      "label": "NCBI GEO Series GSE183464",
+      "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE183464"
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "critical",
+  "slice_sha256": "6c6e567d50a28f3cd2cf6601eb2d6133f4692c84339f072e004877d8d0c8ec69",
+  "sources": [
+    {
+      "name": "GSE183464_raw_counts_GRCh38.p13_NCBI.tsv.gz",
+      "retrieved_utc": "2026-12-23",
+      "sha256": "5ddccc261700483cc586b021bbbf61d808806bdcb5b820c5f0b4d87a0f50b2cc",
+      "size_bytes": 696589,
+      "url": "https://www.ncbi.nlm.nih.gov/geo/download/?format=file&type=rnaseq_counts&acc=GSE183464&file=GSE183464_raw_counts_GRCh38.p13_NCBI.tsv.gz"
+    },
+    {
+      "name": "GSE183464_series_matrix.txt.gz",
+      "retrieved_utc": "2026-12-23",
+      "sha256": "0b1c262b6ae832675be45f91d671ebb7c9ce7c165a97d28aee1c750df55daf88",
+      "size_bytes": 2794,
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE183nnn/GSE183464/matrix/GSE183464_series_matrix.txt.gz"
+    }
+  ],
+  "submitted_at": "2026-12-23T11:58:00Z",
+  "submitted_by": {
+    "handle": "@bennybuoy",
+    "name": "Ben Kamholtz"
+  },
+  "summary": "In NCBI GEO bulk RNA-seq series GSE183464 (n=14 human abdominal aorta samples: 7 abdominal aortic aneurysm AAA and 7 Control), deposited gender annotations in GSE183464_series_matrix.txt.gz report a sex-balanced design of 5M/2F in both arms.\n\nDirect expression checks on XIST and five Y-chromosome markers (RPS4Y1, DDX3Y, KDM5D, UTY, EIF1AY) show that 6 of 14 samples (42.86%) are strictly discordant across both axes: all 4 deposited female samples (AAA3, AAA5, control4, control7) cluster cleanly as XY male, while 2 deposited male AAA samples (AAA4, AAA6) cluster cleanly as XX female.\n\nConsequently, all 7 Control samples are chromosomally XY male (true composition: 5M/2F AAA versus 7M/0F Control), creating complete sex confounding in the female subset and distorting both unadjusted and deposited-gender-adjusted AAA-versus-Control differential expression analyses.",
+  "target": {
+    "accession": "GSE183464",
+    "component": "GSE183464_series_matrix.txt.gz (gender) & GSE183464_raw_counts_GRCh38.p13_NCBI.tsv.gz",
+    "modality": "bulk_rnaseq",
+    "portal": "GEO",
+    "species": "Homo sapiens"
+  },
+  "title": "GEO GSE183464 deposited gender metadata is discordant with XIST/Y-chromosome markers in 6 of 14 abdominal aorta samples (all 7 controls are XY)",
+  "upstream_status": {
+    "last_checked_utc": "2026-12-23",
+    "notes": "Verified live HTTP 200 byte-length matches on NCBI GEO for GSE183464_series_matrix.txt.gz (2,794 bytes) and GSE183464_raw_counts_GRCh38.p13_NCBI.tsv.gz (696,589 bytes) on 2026-12-23 UTC; both deposited files remain active and unchanged. NCBI GEO does not host a public errata tracker for series metadata, and upstream notification to the submitting group has not yet been logged.",
+    "status": "active"
+  }
+}

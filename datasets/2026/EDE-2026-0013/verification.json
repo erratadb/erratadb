@@ -1,0 +1,201 @@
+{
+  "badge": "verified",
+  "container_image": "erratadb-sandbox-py:local",
+  "container_image_digest": "sha256:3bbe1ddbbd8d904b24e766fc2a758556a9d2f06f03b5b5051a258c8e1651e1a3",
+  "copy_lint_passed": true,
+  "entry_id": "EDE-2026-0013",
+  "evidence_table": {
+    "caption": "EBI Expression Atlas E-GTEX-8 assay groups (g40 'skin' and g6 'blood') joined to GTEx v8 SampleAttributesDS.txt, with verified median TPM divergence between g40 'skin' and primary skin.",
+    "headers": [
+      "Source & Bucket",
+      "Total / Primary",
+      "Cell-Line Share / Signal",
+      "Underlying GTEx Cell Line"
+    ],
+    "rows": [
+      [
+        "EBI Expression Atlas E-GTEX-8 (skin (g40, UBERON_0000014))",
+        "504 total (0 primary)",
+        "504 / 504 (100.0%); in freeze: 504/504 (100.0%)",
+        "Cells - Cultured fibroblasts"
+      ],
+      [
+        "EBI Expression Atlas E-GTEX-8 (blood (g6, UBERON_0000178))",
+        "929 total (755 primary)",
+        "174 / 929 (18.7%); in freeze: 174/929 (18.7%)",
+        "Cells - EBV-transformed lymphocytes"
+      ],
+      [
+        "Marker KRT1 (TPM)",
+        "Primary: 19,701.50",
+        "Mixed/Cell-line: 3.00 (log2((TPM+1)) ratio -12.27)",
+        "E-GTEX-8 'skin' (504 fibroblasts) vs avg(lower leg 698, suprapubic 604) medians"
+      ],
+      [
+        "Marker KRT14 (TPM)",
+        "Primary: 7,254.50",
+        "Mixed/Cell-line: 5.00 (log2((TPM+1)) ratio -10.24)",
+        "E-GTEX-8 'skin' (504 fibroblasts) vs avg(lower leg 698, suprapubic 604) medians"
+      ],
+      [
+        "Marker FLG (TPM)",
+        "Primary: 406.50",
+        "Mixed/Cell-line: 0.90 (log2((TPM+1)) ratio -7.74)",
+        "E-GTEX-8 'skin' (504 fibroblasts) vs avg(lower leg 698, suprapubic 604) medians"
+      ],
+      [
+        "Marker MLANA (TPM)",
+        "Primary: 13.00",
+        "Mixed/Cell-line: 0.60 (log2((TPM+1)) ratio -3.13)",
+        "E-GTEX-8 'skin' (504 fibroblasts) vs avg(lower leg 698, suprapubic 604) medians"
+      ],
+      [
+        "Marker FN1 (TPM)",
+        "Primary: 32.50",
+        "Mixed/Cell-line: 17,087.00 (log2((TPM+1)) ratio +8.99)",
+        "E-GTEX-8 'skin' (504 fibroblasts) vs avg(lower leg 698, suprapubic 604) medians"
+      ],
+      [
+        "Marker FAP (TPM)",
+        "Primary: 2.00",
+        "Mixed/Cell-line: 74.00 (log2((TPM+1)) ratio +4.64)",
+        "E-GTEX-8 'skin' (504 fibroblasts) vs avg(lower leg 698, suprapubic 604) medians"
+      ],
+      [
+        "Marker COL1A1 (TPM)",
+        "Primary: 172.50",
+        "Mixed/Cell-line: 3,756.00 (log2((TPM+1)) ratio +4.44)",
+        "E-GTEX-8 'skin' (504 fibroblasts) vs avg(lower leg 698, suprapubic 604) medians"
+      ],
+      [
+        "Marker MKI67 (TPM)",
+        "Primary: 4.50",
+        "Mixed/Cell-line: 32.00 (log2((TPM+1)) ratio +2.58)",
+        "E-GTEX-8 'skin' (504 fibroblasts) vs avg(lower leg 698, suprapubic 604) medians"
+      ]
+    ]
+  },
+  "executed_at": "2026-12-31T06:39:02Z",
+  "execution_mode": "isolated_docker_no_net",
+  "input_digests": {
+    "entry_json_sha256": "8ea39dba9b0e967ff546403eecc8aa33150d4888844d601b0e89bde27394b2a4",
+    "slice_json_sha256": "27eb736630a0fdb49be2b7a4a08049f506dcec6ab4e365fcd16210bcc8ed53db",
+    "sources_manifest_sha256": "72e78aa830a01184381e7cb9d3bca0d2b196fc2cb641f760cc868faba2264424",
+    "verifier_sha256": "414a03f2bb76e68fe2679bf358678b5cdb38d771a7771bb80a6df2981a945386"
+  },
+  "metrics": {
+    "audited_bucket_count": 2,
+    "buckets": [
+      {
+        "cell_line_ids_sha256": "9f2c8b19ca1fae24971c8d9fa5658c940ebe0fa55c555109e1d5a2177d332165",
+        "cell_line_label": "Cells - Cultured fibroblasts",
+        "cell_line_pct": 100.0,
+        "cell_line_records": 504,
+        "freeze_breakdown": {
+          "cell_line_excluded": 0,
+          "cell_line_in_freeze": 504,
+          "primary_excluded": 0,
+          "primary_in_freeze": 0
+        },
+        "portal_label": "skin (g40, UBERON_0000014)",
+        "primary_ids_recounted": true,
+        "primary_tissue_records": 0,
+        "source_name": "EBI Expression Atlas E-GTEX-8",
+        "total_records": 504,
+        "verified_example_count": 5
+      },
+      {
+        "cell_line_ids_sha256": "c0db28a778374ea5f3c6cc4bec80f17e63e2c4df9b2be6f03530035be61f16ee",
+        "cell_line_label": "Cells - EBV-transformed lymphocytes",
+        "cell_line_pct": 18.73,
+        "cell_line_records": 174,
+        "freeze_breakdown": {
+          "cell_line_excluded": 0,
+          "cell_line_in_freeze": 174,
+          "primary_excluded": 0,
+          "primary_in_freeze": 755
+        },
+        "portal_label": "blood (g6, UBERON_0000178)",
+        "primary_ids_recounted": true,
+        "primary_tissue_records": 755,
+        "source_name": "EBI Expression Atlas E-GTEX-8",
+        "total_records": 929,
+        "verified_example_count": 5
+      }
+    ],
+    "marker_checks": [
+      {
+        "cell_line_or_mixed_value": 3.0,
+        "gene": "KRT1",
+        "log2_ratio_plus1": -12.2661,
+        "primary_tissue_value": 19701.5,
+        "unit": "TPM"
+      },
+      {
+        "cell_line_or_mixed_value": 5.0,
+        "gene": "KRT14",
+        "log2_ratio_plus1": -10.2399,
+        "primary_tissue_value": 7254.5,
+        "unit": "TPM"
+      },
+      {
+        "cell_line_or_mixed_value": 0.9,
+        "gene": "FLG",
+        "log2_ratio_plus1": -7.7447,
+        "primary_tissue_value": 406.5,
+        "unit": "TPM"
+      },
+      {
+        "cell_line_or_mixed_value": 0.6,
+        "gene": "MLANA",
+        "log2_ratio_plus1": -3.1293,
+        "primary_tissue_value": 13.0,
+        "unit": "TPM"
+      },
+      {
+        "cell_line_or_mixed_value": 17087.0,
+        "gene": "FN1",
+        "log2_ratio_plus1": 8.9946,
+        "primary_tissue_value": 32.5,
+        "unit": "TPM"
+      },
+      {
+        "cell_line_or_mixed_value": 74.0,
+        "gene": "FAP",
+        "log2_ratio_plus1": 4.6439,
+        "primary_tissue_value": 2.0,
+        "unit": "TPM"
+      },
+      {
+        "cell_line_or_mixed_value": 3756.0,
+        "gene": "COL1A1",
+        "log2_ratio_plus1": 4.4366,
+        "primary_tissue_value": 172.5,
+        "unit": "TPM"
+      },
+      {
+        "cell_line_or_mixed_value": 32.0,
+        "gene": "MKI67",
+        "log2_ratio_plus1": 2.585,
+        "primary_tissue_value": 4.5,
+        "unit": "TPM"
+      }
+    ],
+    "total_audited_records": 1433,
+    "total_cell_line_records": 678
+  },
+  "network_disabled": true,
+  "profile": "portal-cellline-mixing-v1",
+  "reproduced": true,
+  "runner_identity": "github-actions:52917079816",
+  "schema_version": "1.0",
+  "integrity": {
+    "report_sha256": "83561d8676dbd64099785829d10b66ad6ee30883bd33a405a9f03b9e432522c5",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "ETff1qsmuzBufJ4SjZaSlkkWnVnvuXJUbyQytqcI42cTYpN9/0gJejRpNM+PZJ9PNi3WQcKMethmIEvaHTtLDg==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "76cbfeb9927983c438dc2a6f0a621191d5df9d89c175b6ac4c78ad3a09744089",
+    "runner_identity": "github-actions:52917079816",
+    "git_commit_sha": "fd671b5960ddaf146321a4cf8b3541ad9b8152ba"
+  }
+}

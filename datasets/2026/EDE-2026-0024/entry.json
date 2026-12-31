@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "id": "EDE-2026-0024",
+  "domain": "bioinformatics",
+  "title": "PanCanAtlas EB++ matrix contains 3.97M NA values, 1.25M negatives, and 7 GDC-redacted records",
+  "submitted_at": "2026-12-28T03:38:18Z",
+  "submitted_by": {
+    "name": "Ben Kamholtz",
+    "handle": "@bennybuoy",
+    "orcid": "0009-0002-7144-2239"
+  },
+  "target": {
+    "portal": "GDC",
+    "accession": "TCGA-PANCAN",
+    "component": "EBPlusPlusAdjustPANCAN_IlluminaHiSeq_RNASeqV2.geneExp.tsv (20,531 x 11,069)",
+    "modality": "bulk_rnaseq",
+    "related_accessions": [
+      "TCGA-LAML",
+      "TCGA-UCEC",
+      "TCGA-STAD",
+      "TCGA-OV",
+      "TCGA-SKCM",
+      "TCGA-GN-A261"
+    ],
+    "species": "Homo sapiens"
+  },
+  "defect_class": "mechanical_file_defect",
+  "profile": "matrix-na-neg-and-redaction-leak-v1",
+  "summary": "A complete scan of all 227,257,639 values in the MD5-verified PanCanAtlas EB++ matrix finds 3,973,192 NA entries (1.75%) and 1,250,289 negative expression values (0.55%) concentrated in an exact 8-cancer, 1,751-sample block, alongside 7 exact-entity live GDC-redacted records.",
+  "finding": "The exact same 1,751 samples (15.82% of 11,069; Centers 13 and 31 both 99.3% affected; 25 of 33 TCGA cancers have 0 NA and 0 negative values) account for all NA and negative cells, including 173/173 LAML samples (3,766 NA genes each) and 598 UCEC/COAD/READ Illumina GA samples with all six canonical Y-chromosome sex genes set to NA. Zero entries fall at or below -1.0 (global min -0.991211), so log2(x+1) avoids NaN generation, though raw log2(x), sqrt(x), and count models break. EB++ also retains 7 exact live GDC-redacted entities absent from live GDC STAR-Counts, recount3, and TOIL, including SKCM TCGA-GN-A261-06A (redacted as benign myometrium/endometrium: MYH11 193,244, ESR1 20,203, PGR 16,041 vs MLANA 5.01 RSEM norm).",
+  "limitation": "PanCanAtlas EB++ is a frozen 2016-2018 historical batch-adjusted release intended for cross-cancer continuous analyses rather than count-based DE.",
+  "recommended_action": "Prefer native GDC STAR-Counts or recount3 raw counts with explicit center/platform covariates for DE modelling. If using EB++, drop the 7 GDC-redacted barcodes plus the 20 TCGA-CDR redacted barcodes, check cancer-specific NA blocks, and never pass EB++ into count models.",
+  "headline_metric": {
+    "label": "Corrupted cells and redacted records in PanCanAtlas EB++",
+    "expected": "0 negative RSEM counts and 0 live GDC-redacted records",
+    "observed": "3,973,192 NA + 1,250,289 negative (1,751 samples) + 7 GDC-redacted",
+    "unit": "matrix entries / samples"
+  },
+  "sources": [
+    {
+      "name": "EBPlusPlusAdjustPANCAN_IlluminaHiSeq_RNASeqV2.geneExp.tsv",
+      "url": "https://api.gdc.cancer.gov/data/3586c0da-64d0-4b74-a449-5ff4d9136611",
+      "retrieved_utc": "2026-12-28",
+      "sha256": "674b19b7ed9ae4c5ef35ee2824936429aa5d46c0735a3d180f41552fcbbdb658",
+      "size_bytes": 1882540959
+    },
+    {
+      "name": "gdc_tcga_biospecimen_annotations.json",
+      "url": "https://api.gdc.cancer.gov/annotations",
+      "retrieved_utc": "2026-12-28",
+      "sha256": "0b4f4e5013cb2da2d02b18eb598c5ae42371657217e6056d00f66bd5bf3d7c5e",
+      "size_bytes": 5023329
+    }
+  ],
+  "slice_sha256": "eae3cb4e1c1a0368b1e94b69a648d933ed79340eb881eac33827ca7ee4d48c17",
+  "upstream_status": {
+    "status": "unchanged",
+    "last_checked_utc": "2026-12-28",
+    "reporting_status": "no_public_tracker",
+    "notes": "Verified by complete scan of the MD5-verified PanCanAtlas EB++ matrix and cross-check against live GDC Release 46.0 redaction annotations. Frozen historical release with no public errata tracker."
+  },
+  "severity": "high"
+}

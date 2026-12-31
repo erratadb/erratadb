@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "id": "EDE-2026-0021",
+  "domain": "bioinformatics",
+  "title": "TCGA-KIRC aliquot TCGA-AK-3453-01A diverges sharply between GDC STAR-Counts and EB++",
+  "submitted_at": "2026-12-28T03:38:18Z",
+  "submitted_by": {
+    "name": "Ben Kamholtz",
+    "handle": "@bennybuoy",
+    "orcid": "0009-0002-7144-2239"
+  },
+  "target": {
+    "portal": "GDC",
+    "accession": "TCGA-AK-3453-01A",
+    "component": "KIRC plate 1277 aliquots TCGA-AK-3453-01A and TCGA-AK-3454-01A across GDC, TOIL, and EB++",
+    "modality": "bulk_rnaseq",
+    "related_accessions": [
+      "TCGA-KIRC",
+      "TCGA-AK-3454-01A"
+    ],
+    "species": "Homo sapiens"
+  },
+  "defect_class": "mechanical_file_defect",
+  "profile": "cross-mirror-aliquot-divergence-v1",
+  "summary": "Across 10,982 shared TCGA aliquots, TCGA-AK-3453-01A (clinical female) is the sole sample falling below r = 0.70 between native GDC STAR-Counts and PanCanAtlas EB++ (237-gene panel r = 0.5610 vs median 0.9475). In EB++, TCGA-AK-3453-01A matches its female clinical sex and shows a non-ccRCC profile, whereas in GDC STAR-Counts and Xena TOIL it closely resembles its consecutive male plate-1277 neighbour TCGA-AK-3454-01A.",
+  "finding": "In EB++, TCGA-AK-3453-01A expresses XIST 5,700, Y-markers near zero (KDM5D 0, UTY 0, RPS4Y1 1.34), CA9 0.66, KIT 1,358.39, CDH16 59,501.4, and SLC12A1 929.12 RSEM norm, while male TCGA-AK-3454-01A expresses XIST 2.72, RPS4Y1 847.81, and CA9 7,221.52. In native GDC STAR-Counts, TCGA-AK-3453-01A shifts to RPS4Y1 215.43, KDM5D 93.86, CA9 311.05, KIT 0.77, and XIST 8.41 CPM, correlating at r = 0.9400 with GDC TCGA-AK-3454-01A and r = 0.8849 with EB++ TCGA-AK-3454-01A across 17,407 genes (vs 0.8165 with EB++ TCGA-AK-3453-01A). recount3 metadata records two distinct legacy GDC file UUIDs for each exact 28-character barcode on plate 1277.",
+  "limitation": "The four legacy BAM UUIDs recorded in recount3 now return HTTP 404 on the live GDC active files endpoint, so direct BAM-level provenance mapping of each historical lane was not performed.",
+  "recommended_action": "Exclude TCGA-AK-3453-01A (and flag TCGA-AK-3454-01A for residual XIST 8.68 CPM) when using modern GDC STAR-Counts or UCSC Xena TOIL KIRC matrices; do not attempt to swap the two GDC columns because both GDC profiles resemble TCGA-AK-3454.",
+  "headline_metric": {
+    "label": "GDC STAR-Counts versus PanCanAtlas EB++ correlation for TCGA-AK-3453-01",
+    "expected": "r approx 0.9475 (10,982-sample TCGA median)",
+    "observed": "r = 0.5610 (237-gene panel); GDC 3453 vs GDC 3454 r = 0.9400",
+    "unit": "Pearson r"
+  },
+  "sources": [
+    {
+      "name": "EBPlusPlusAdjustPANCAN_IlluminaHiSeq_RNASeqV2.geneExp.tsv",
+      "url": "https://api.gdc.cancer.gov/data/3586c0da-64d0-4b74-a449-5ff4d9136611",
+      "retrieved_utc": "2026-12-28",
+      "sha256": "674b19b7ed9ae4c5ef35ee2824936429aa5d46c0735a3d180f41552fcbbdb658",
+      "size_bytes": 1882540959
+    },
+    {
+      "name": "tcga.tcga.KIRC.MD.gz",
+      "url": "https://recount-opendata.s3.amazonaws.com/recount3/release/human/data_sources/tcga/metadata/RC/KIRC/tcga.tcga.KIRC.MD.gz",
+      "retrieved_utc": "2026-12-27",
+      "sha256": "a53164302f19e854968927ca775d1d9177aa14dfdb30212230d821a059998d5a",
+      "size_bytes": 735472
+    }
+  ],
+  "slice_sha256": "10210ff19002bf0a769082cb0f624686fb824a6a9d31790dc00070b89d1c7fc5",
+  "upstream_status": {
+    "status": "active",
+    "last_checked_utc": "2026-12-28",
+    "reporting_status": "unreported",
+    "notes": "Verified across native GDC STAR-Counts, PanCanAtlas EB++, Xena TOIL, and recount3 legacy metadata; no upstream submission yet."
+  },
+  "severity": "high"
+}

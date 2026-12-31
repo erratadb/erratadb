@@ -1,0 +1,171 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0178",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3389/fgene.2022.919188",
+  "pmcid": "PMC9305067",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE153960",
+  "source_data_accession": "GSE153960",
+  "input_sha256": "cf9f2cd3a9ce36416425b3ef08f7435d78a1e64120955f1407298158e0f726e6",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Zhang Q, Zhao H, Luo M, et al. (2022). The Classification and Prediction of Ferroptosis-Related Genes in ALS: A Pilot Study. Frontiers in Genetics.",
+    "doi": "10.3389/fgene.2022.919188",
+    "pmcid": "PMC9305067",
+    "data_accession": "GSE153960",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9305067_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "cf9f2cd3a9ce36416425b3ef08f7435d78a1e64120955f1407298158e0f726e6",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9305067.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "35873477",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9305067/replay_PMC9305067.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group (GSE153960 GPL24676 ALS n=522 vs non-neurological controls n=190)",
+    "primary_contrast": "apeglm_primary",
+    "n_genes_tested": 31100,
+    "n_replaced": 461,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 712
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 19557,
+    "n_sig_delta_ge_1": 9,
+    "n_sig_same_sign": 8,
+    "n_sig_flips": 5,
+    "n_hidden_degs_gained": 14,
+    "n_overstated_degs_lost": 21,
+    "max_abs_delta_sig": 3.2202,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.908,
+      "voom_med_err_fixed": 1.066,
+      "methods": [
+        {
+          "method": "limma-voom (standard)",
+          "flip_agree": "4/5 (80.0%)"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "5/9 (55.6%)",
+          "flip_agree": "3/5 (60.0%)",
+          "spearman_bug_vs_fix": "0.488 -> 0.6241"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "9/9 (100.0%)",
+          "flip_agree": "4/5 (80.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000264940",
+        "symbol": "SNORD3C",
+        "baseMean": 8.2,
+        "padj": 3.799e-58,
+        "original_lfc": -5.6411,
+        "patched_lfc": -2.421,
+        "delta_lfc": 3.2202,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000128713",
+        "symbol": "HOXD11",
+        "baseMean": 1.2,
+        "padj": 0.0002045,
+        "original_lfc": 0.1424,
+        "patched_lfc": 2.9849,
+        "delta_lfc": 2.8425,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000187951",
+        "symbol": "ENSG00000187951",
+        "baseMean": 22.1,
+        "padj": 4.5e-08,
+        "original_lfc": -2.4387,
+        "patched_lfc": -0.3124,
+        "delta_lfc": 2.1263,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000229344",
+        "symbol": "MTCO2P12",
+        "baseMean": 1.7,
+        "padj": 4.04e-08,
+        "original_lfc": -3.1107,
+        "patched_lfc": -1.1446,
+        "delta_lfc": 1.9661,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000273542",
+        "symbol": "H4C12",
+        "baseMean": 0.7,
+        "padj": 0.01136,
+        "original_lfc": -0.2629,
+        "patched_lfc": -1.8142,
+        "delta_lfc": -1.5513,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000225972",
+        "symbol": "MTND1P23",
+        "baseMean": 165.0,
+        "padj": 3.201e-155,
+        "original_lfc": -3.4564,
+        "patched_lfc": -4.7398,
+        "delta_lfc": -1.2834,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000129988",
+        "symbol": "LBP",
+        "baseMean": 0.8,
+        "padj": 0.005274,
+        "original_lfc": -0.3703,
+        "patched_lfc": 0.8284,
+        "delta_lfc": 1.1987,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000158014",
+        "symbol": "SLC30A2",
+        "baseMean": 0.5,
+        "padj": 6.763e-05,
+        "original_lfc": -2.3372,
+        "patched_lfc": -1.1697,
+        "delta_lfc": 1.1675,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000114638",
+        "symbol": "UPK1B",
+        "baseMean": 5.7,
+        "padj": 1.194e-05,
+        "original_lfc": 0.1809,
+        "patched_lfc": 1.2012,
+        "delta_lfc": 1.0203,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000137673",
+        "symbol": "MMP7",
+        "baseMean": 1.0,
+        "padj": 8.49e-11,
+        "original_lfc": 1.5044,
+        "patched_lfc": 2.4628,
+        "delta_lfc": 0.9584,
+        "sign_flip": false
+      }
+    ]
+  }
+}

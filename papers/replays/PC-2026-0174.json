@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0174",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3390/nu15153406",
+  "pmcid": "PMC10421148",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE216375",
+  "source_data_accession": "GSE216375",
+  "input_sha256": "31d95cdc4db233319357822b3dc46a5919dcee9c2d8ba9eb030c6b74c7c208f8",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Yang G, Liu R, Rezaei S, et al. (2023). Uncovering the Gut–Liver Axis Biomarkers for Predicting Metabolic Burden in Mice. Nutrients.",
+    "doi": "10.3390/nu15153406",
+    "pmcid": "PMC10421148",
+    "data_accession": "GSE216375",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10421148_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "31d95cdc4db233319357822b3dc46a5919dcee9c2d8ba9eb030c6b74c7c208f8",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10421148.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "37571345",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10421148/replay_PMC10421148.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Pooled binary contrasts: ~ age (15m vs 5m, 16 vs 16; WT 8 vs 8), ~ diet (24 vs 24), ~ geno (24 vs 24)",
+    "primary_contrast": "Age_15m_vs_5m_all32 (apeglm)",
+    "n_genes_tested": 20426,
+    "n_replaced": 219,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 32
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 5246,
+    "n_sig_delta_ge_1": 12,
+    "n_sig_same_sign": 12,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 4,
+    "n_overstated_degs_lost": 6,
+    "max_abs_delta_sig": 6.9086,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.727,
+      "voom_med_err_fixed": 0.522,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "12/12 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.759 -> 0.7027"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "12/12 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.777 -> 0.6983"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "7/12 (58.3%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.5587 -> 0.6442"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "12/12 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSMUSG00000076666.3",
+        "symbol": "Ighv14-4",
+        "baseMean": 1.5,
+        "padj": 0.001974,
+        "original_lfc": 7.1108,
+        "patched_lfc": 0.2022,
+        "delta_lfc": -6.9086,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000096410.3",
+        "symbol": "Ighv1-19",
+        "baseMean": 1.9,
+        "padj": 0.03521,
+        "original_lfc": 4.8161,
+        "patched_lfc": 0.2523,
+        "delta_lfc": -4.5638,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000074375.4",
+        "symbol": "ENSMUSG00000074375.4",
+        "baseMean": 3.5,
+        "padj": 0.01554,
+        "original_lfc": 3.8213,
+        "patched_lfc": 0.1074,
+        "delta_lfc": -3.714,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000076695.8",
+        "symbol": "Ighv1-18",
+        "baseMean": 1.5,
+        "padj": 0.03084,
+        "original_lfc": 3.8056,
+        "patched_lfc": 0.1354,
+        "delta_lfc": -3.6701,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000075551.5",
+        "symbol": "Cyp3a41a",
+        "baseMean": 87.0,
+        "padj": 2.093e-06,
+        "original_lfc": 6.0179,
+        "patched_lfc": 3.7545,
+        "delta_lfc": -2.2634,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000094117.2",
+        "symbol": "ENSMUSG00000094117.2",
+        "baseMean": 1.9,
+        "padj": 0.02375,
+        "original_lfc": 3.0819,
+        "patched_lfc": 1.3904,
+        "delta_lfc": -1.6915,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000061540.4",
+        "symbol": "Orm2",
+        "baseMean": 787.8,
+        "padj": 0.001022,
+        "original_lfc": 2.569,
+        "patched_lfc": 0.9093,
+        "delta_lfc": -1.6597,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000030672.13",
+        "symbol": "Mylpf",
+        "baseMean": 48.6,
+        "padj": 0.005496,
+        "original_lfc": -0.0357,
+        "patched_lfc": -1.5159,
+        "delta_lfc": -1.4801,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000032849.15",
+        "symbol": "Abcc4",
+        "baseMean": 169.9,
+        "padj": 0.006504,
+        "original_lfc": 0.1212,
+        "patched_lfc": 1.5223,
+        "delta_lfc": 1.4011,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000095771.3",
+        "symbol": "Igkv14-111",
+        "baseMean": 4.9,
+        "padj": 1.804e-05,
+        "original_lfc": 4.9458,
+        "patched_lfc": 3.6817,
+        "delta_lfc": -1.2641,
+        "sign_flip": false
+      }
+    ]
+  }
+}

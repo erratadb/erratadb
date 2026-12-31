@@ -1,0 +1,165 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0189",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1371/journal.pcbi.1008329",
+  "pmcid": "PMC8055015",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "GTEx",
+  "input_sha256": "558c902c3b5645f17e435597aa820d7afce05658dd3d6b721bd18e466d22b20d",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Mironov A, Denisov S, Gress A, et al. (2021). An extended catalogue of tandem alternative splice sites in human tissue transcriptomes. PLOS Computational Biology.",
+    "doi": "10.1371/journal.pcbi.1008329",
+    "pmcid": "PMC8055015",
+    "data_accession": "GTEx",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC8055015_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "558c902c3b5645f17e435597aa820d7afce05658dd3d6b721bd18e466d22b20d",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC8055015.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "33826604",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC8055015/replay_PMC8055015.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ is_tissue (each GTEx v7 tissue vs all other 50 tissues)",
+    "primary_contrast": "is_tissue_target_vs_other",
+    "n_genes_tested": 603,
+    "n_replaced": 42,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 11215
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 528,
+    "n_sig_delta_ge_1": 6,
+    "n_sig_same_sign": 6,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 0,
+    "n_overstated_degs_lost": 3,
+    "max_abs_delta_sig": 1.9224,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 6.951,
+      "voom_med_err_fixed": 5.525,
+      "methods": [
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "6/6 (100.0%)",
+          "spearman_bug_vs_fix": "0.4332 -> 0.5248"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/6 (16.7%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000183640.4",
+        "symbol": "KRTAP8-1",
+        "baseMean": 8.8,
+        "padj": 0.01692,
+        "original_lfc": -3.0633,
+        "patched_lfc": -1.1408,
+        "delta_lfc": 1.9224,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000204897.6",
+        "symbol": "KRT25",
+        "baseMean": 103.4,
+        "padj": 0.03822,
+        "original_lfc": -2.1646,
+        "patched_lfc": -0.5734,
+        "delta_lfc": 1.5912,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000110245.7",
+        "symbol": "APOC3",
+        "baseMean": 2457.4,
+        "padj": 1.074e-112,
+        "original_lfc": -8.0471,
+        "patched_lfc": -6.777,
+        "delta_lfc": 1.27,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000198610.6",
+        "symbol": "AKR1C4",
+        "baseMean": 80.6,
+        "padj": 0.0004975,
+        "original_lfc": -2.2315,
+        "patched_lfc": -0.9702,
+        "delta_lfc": 1.2614,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000204571.4",
+        "symbol": "KRTAP5-11",
+        "baseMean": 2.9,
+        "padj": 8.495e-14,
+        "original_lfc": -4.087,
+        "patched_lfc": -2.8913,
+        "delta_lfc": 1.1957,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000183747.7",
+        "symbol": "ACSM2A",
+        "baseMean": 307.2,
+        "padj": 2.43e-96,
+        "original_lfc": -6.6224,
+        "patched_lfc": -5.5166,
+        "delta_lfc": 1.1057,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000148942.10",
+        "symbol": "SLC5A12",
+        "baseMean": 94.5,
+        "padj": 2.086e-30,
+        "original_lfc": -3.0594,
+        "patched_lfc": -2.1272,
+        "delta_lfc": 0.9322,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000005421.4",
+        "symbol": "PON1",
+        "baseMean": 180.7,
+        "padj": 2.048e-18,
+        "original_lfc": -2.5866,
+        "patched_lfc": -1.6718,
+        "delta_lfc": 0.9149,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000266949.1",
+        "symbol": "ENSG00000266949.1",
+        "baseMean": 35.8,
+        "padj": 1.083e-13,
+        "original_lfc": -3.4521,
+        "patched_lfc": -2.6184,
+        "delta_lfc": 0.8337,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000159455.7",
+        "symbol": "LCE2B",
+        "baseMean": 474.8,
+        "padj": 3.277e-117,
+        "original_lfc": -6.9215,
+        "patched_lfc": -7.6006,
+        "delta_lfc": -0.6792,
+        "sign_flip": false
+      }
+    ]
+  }
+}

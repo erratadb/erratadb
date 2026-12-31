@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0159",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3389/fonc.2020.01383",
+  "pmcid": "PMC7431518",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE143630",
+  "source_data_accession": "GSE143630, GSE155209, GSE155210",
+  "input_sha256": "161826afe2fcb51797223a69983506c2f81557184c03dfcde89b1718ec2b63ac",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Shih AJ, Murphy N, Kozel Z, et al. (2020). Prognostic Molecular Signatures for Metastatic Potential in Clinically Low-Risk Stage I and II Clear Cell Renal Cell Carcinomas. Frontiers in Oncology.",
+    "doi": "10.3389/fonc.2020.01383",
+    "pmcid": "PMC7431518",
+    "data_accession": "GSE143630, GSE155209, GSE155210",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC7431518_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "161826afe2fcb51797223a69983506c2f81557184c03dfcde89b1718ec2b63ac",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC7431518.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "32850445",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC7431518/replay_PMC7431518.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ stage + gender + metastatic (exact author 3-factor covariate model across 44 Stage I/II ccRCC FFPE tumors; 4 male cells >= 7: 10, 10, 8, 8)",
+    "primary_contrast": "stage_Stage2_vs_Stage1 (~ stage + gender + metastatic; exact paper covariate model, Supp Table 2)",
+    "n_genes_tested": 24840,
+    "n_replaced": 1923,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 44
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 740,
+    "n_sig_delta_ge_1": 22,
+    "n_sig_same_sign": 21,
+    "n_sig_flips": 7,
+    "n_hidden_degs_gained": 17,
+    "n_overstated_degs_lost": 1,
+    "max_abs_delta_sig": 5.2408,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.502,
+      "voom_med_err_fixed": 1.056,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "13/22 (59.1%)",
+          "flip_agree": "7/7 (100.0%)",
+          "spearman_bug_vs_fix": "0.306 -> 0.5864"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "13/22 (59.1%)",
+          "flip_agree": "5/7 (71.4%)",
+          "spearman_bug_vs_fix": "0.2344 -> 0.5372"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "17/22 (77.3%)",
+          "flip_agree": "7/7 (100.0%)",
+          "spearman_bug_vs_fix": "0.1817 -> 0.5183"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "19/22 (86.4%)",
+          "flip_agree": "7/7 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "PKP3",
+        "symbol": "PKP3",
+        "baseMean": 50.5,
+        "padj": 0.0006797,
+        "original_lfc": 0.0,
+        "patched_lfc": 5.2408,
+        "delta_lfc": 5.2408,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "IGHV4-59",
+        "symbol": "IGHV4-59",
+        "baseMean": 1900.6,
+        "padj": 3.847e-06,
+        "original_lfc": 0.0,
+        "patched_lfc": 3.952,
+        "delta_lfc": 3.952,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "IGHG4",
+        "symbol": "IGHG4",
+        "baseMean": 3880.7,
+        "padj": 1.316e-06,
+        "original_lfc": 0.0,
+        "patched_lfc": 3.683,
+        "delta_lfc": 3.683,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "IGLC3",
+        "symbol": "IGLC3",
+        "baseMean": 19532.3,
+        "padj": 2.529e-05,
+        "original_lfc": 0.0,
+        "patched_lfc": 3.3212,
+        "delta_lfc": 3.3212,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "IGKV1D-27",
+        "symbol": "IGKV1D-27",
+        "baseMean": 3.2,
+        "padj": 0.04104,
+        "original_lfc": 5.2472,
+        "patched_lfc": 2.2006,
+        "delta_lfc": -3.0466,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "IGLC6",
+        "symbol": "IGLC6",
+        "baseMean": 97.5,
+        "padj": 0.004048,
+        "original_lfc": 0.0,
+        "patched_lfc": 2.6784,
+        "delta_lfc": 2.6784,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "SNORD3B-1",
+        "symbol": "SNORD3B-1",
+        "baseMean": 19.9,
+        "padj": 0.0127,
+        "original_lfc": 0.0,
+        "patched_lfc": 2.4045,
+        "delta_lfc": 2.4045,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "PRDM9",
+        "symbol": "PRDM9",
+        "baseMean": 3.3,
+        "padj": 0.0005881,
+        "original_lfc": 2.1412,
+        "patched_lfc": -0.0,
+        "delta_lfc": -2.1413,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "GALNT17",
+        "symbol": "GALNT17",
+        "baseMean": 205.6,
+        "padj": 0.03953,
+        "original_lfc": 0.0,
+        "patched_lfc": 2.1243,
+        "delta_lfc": 2.1243,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "UNC13C",
+        "symbol": "UNC13C",
+        "baseMean": 397.6,
+        "padj": 0.01326,
+        "original_lfc": 0.0,
+        "patched_lfc": 1.9709,
+        "delta_lfc": 1.9709,
+        "sign_flip": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,150 @@
+id: EDB-2026-0001
+domain: "bioinformatics"
+title: "DESeq2::lfcShrink() pairs raw unreplaced counts with outlier-replaced dispersions for n >= 7 cohorts"
+discovered_at: "2026-10-01"
+submitted_at: "2026-12-11T08:00:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Jaret Arnold (@musharna): filed upstream thelovelab/DESeq2#136 (1 Oct 2026)"
+    - "Ben Kamholtz (@bennybuoy): calibration proof, 16-cohort TCGA audit, and 2,248-paper PMC meta-analysis"
+  prior_literature:
+    - "Youngblood et al. (Nature Communications 2023, PMC10560290): earliest documented local patch in published code"
+  notes: "Upstream #136 was filed on 2026-10-01 and initially closed as intended behavior; Ben Kamholtz's independent empirical TCGA audit began on 2026-11-25, after which opt-in useReplaced = TRUE landed in DESeq2 1.54.1 / 1.55.1."
+target:
+  package: "DESeq2"
+  ecosystem: "bioconductor"
+  affected_versions: "<1.55.6 by default (Bioconductor releases through 1.54.2 and devel <1.55.6; Docker-verified on 1.40.2, 1.42.1, 1.44.0, 1.46.0, 1.48.2, 1.50.2, 1.52.0, 1.54.2 release and 1.55.1, 1.55.3 devel; opt-in useReplaced = TRUE from 1.54.1 / 1.55.1; devel >= 1.55.6 removed Cook's replacement)"
+  affected_version_ranges:
+    - "<1.55.6"
+  default_affected_in_latest: true
+  component: "lfcShrink()"
+  source_locations:
+    - "R/lfcShrink.R :: lfcShrink (DESeq2 1.46.0:293-361; 1.54.2:248-420)"
+    - "R/core.R :: refitWithoutOutliers (DESeq2 1.46.0:2510-2585; 1.54.2:2571-2649; removed in 1.55.6)"
+  repo_url: "https://github.com/thelovelab/DESeq2"
+  downstream_exposure:
+    - name: "DESeq2 DE wrapper packages (9 of 31 audited)"
+      ecosystem: "bioconductor"
+      note: "Wrappers calling DESeq() + lfcShrink(type='apeglm'|'normal') with default settings inherit the mismatch automatically on n >= 7 designs."
+defect_kind: "statistical_miscalibration"
+failure_mode: "statistical_miscalibration"
+summary: |
+  Under default DESeq2 settings on any design cell with >= 7 replicates (minReplicatesForReplace = 7), DESeq() + lfcShrink(type = "apeglm" | "normal") silently pairs raw counts with outlier-replaced dispersions. Primarily this suppresses same-sign LFCs (80.6% of >= 2-fold shifted significant genes), crushing DEGs near zero, inflating nulls, and flipping signs in ~19.4%.
+
+  In R/core.R :: refitWithoutOutliers(), DESeq2 writes Cook-replaced counts to assays(dds)[["replaceCounts"]], refits dispersions and Wald p-values, and restores raw counts(dds). R/lfcShrink.R :: lfcShrink() then passes raw counts(dds) into apeglm and normal shrinkage (leaving default Wald padj untouched; svalue = TRUE and lfcThreshold > 0 shift). type = "ashr" and n < 7 designs are immune.
+
+  All Bioconductor releases through 3.24 (DESeq2 1.54.2) remain affected by default: commit 0bbdc838 (1.54.1 / 1.55.1) added opt-in useReplaced = TRUE (default FALSE) and commit aff1e4ff (1.54.2 / 1.55.3) warns only on sign flips. In Bioc 3.25 devel (>= 1.55.6, verified through 1.55.19), PR #141 / commit 06310087 removed Cook's replacement altogether (leaving Wald padj = NA).
+severity:
+  level: "critical"
+  trigger_conditions: "Standard DESeq() + lfcShrink(type = 'apeglm' | 'normal') on DESeq2 < 1.55.6 with >= 7 identical design-matrix rows in any group (default minReplicatesForReplace = 7, fitType != 'glmGamPoi') and at least one Cook's-replaced gene."
+  downstream_impact: "Silent fold-change suppression hiding true DEGs near zero below |LFC| >= 1, spurious inflation of null genes into ranked GSEA tails, miscalibrated s-values and lfcThreshold p-values, minority sign reversals contradicting Wald padj, and widespread GSEA/ORA pathway drift."
+  estimated_prevalence: "default_usage"
+  evidence_level: "literature_audited"
+  empirical_impact: >
+    Across a 2,248-paper PubMed Central census (2017-2026) with 190 live raw-count cohort replays (175 exposed,
+    15 controls), 80.6% of >= 2-fold shifted significant observations (15,226 of 18,892) stay same-sign: 7,729
+    hidden DEGs were recovered vs 4,839 lost (|LFC| >= 1, padj < 0.05 across 135 mapped exposed cohorts), 23,605
+    non-significant features shifted >= 2-fold (157/175 cohorts), and 21,685 standardized MSigDB pathway calls
+    changed (15,551 ranked GSEA across 88.1% [119/135] of mapped cohorts + 6,134 ORA across 65.2% [88/135]). In
+    an independent 16-cohort TCGA pan-cancer sweep (7,762 biopsies; 533,223 gene-cohort tests), 1,301 significant
+    (padj < 0.05) sign flips dropped to 0 after patching. Wild literature queries return 782 Europe PMC and 824 NCBI
+    PMC hits for "DESeq2" AND "lfcShrink" (plus 6,368 GitHub code hits for "DESeq2" "lfcShrink" "with"); ErrataDB paper checks also document 1 locally
+    patched study (PC-2026-0001 / PMC10560290) and 3 unaffected controls (PC-2026-0002..0004).
+  unaffected_regimes:
+    - "Small-replicate bench designs with < 7 replicates per identical design-matrix row (default minReplicatesForReplace = 7)."
+    - "Workflows using lfcShrink(type = 'ashr') (operates directly on outlier-cleaned Wald results rather than refitting raw counts, as verified in PC-2026-0004 / PMC12003172)."
+    - "Workflows exporting unshrunk DESeq2::results() MLE tables rather than lfcShrink() outputs (verified unaffected controls in PC-2026-0002 / PMC9305039 and PC-2026-0003 / PMC11058813)."
+    - "Workflows setting minReplicatesForReplace = Inf or fitType = 'glmGamPoi' (which forces minReplicatesForReplace <- Inf), or passing useReplaced = TRUE in DESeq2 1.54.1-1.54.2 (release) / 1.55.1-1.55.5 (devel) paired with the EDB-2026-0018 lfcSE == 0 mask."
+    - "Bioconductor 3.25 devel DESeq2 >= 1.55.6 (verified on 1.55.6, 1.55.13, and 1.55.19), where PR #141 / commit 06310087 removed automatic Cook's count replacement altogether (eliminating the replaced-dispersion vs raw-count mismatch, while leaving outlier counts unreplaced with Wald padj = NA)."
+breakage_scenarios:
+  - scenario: "True DE gene crushed near zero (same-sign hidden DEG, silent)"
+    workflow: "Standard DESeq2 workflow (dds <- DESeq(dds); lfcShrink(dds, coef = 2, type = 'apeglm')) on a 10 vs 10 cohort where a true +2.0 log2FC gene (G3) carries a single 3,250 count spike in one control sample."
+    expected_outcome: "Replaced-count shrinkage recovers +1.87 log2FC (Wald MLE +1.9114, padj = 1.19e-17; apeglm svalue = 2.72e-19; lfcThreshold = 1 svalue = 1.77e-06; normal lfcThreshold = 1 p = 3.45e-05 in DESeq2 >= 1.44.0, or 6.89e-05 in <= 1.42.1 prior to the greaterAbs update)."
+    broken_outcome: "Default lfcShrink() pulls shrunken log2FC down to +0.0146 (+0.01 rounded; staying same-sign so sign-flip warnings stay silent), hiding a real DEG under |LFC| >= 1 cutoffs while collapsing svalue to 0.184 (lfcThreshold = 1 svalue = 0.31; normal lfcThreshold = 1 p = NA)."
+    real_world_example: "PubMed Central 190-study replay compendium (whetstone.com.au/deseq2/compendium): 80.6% of >= 2-fold shifted significant observations stay same-sign, with 7,729 hidden DEGs recovered vs 4,839 lost across 135 mapped exposed cohorts. For example, in Otaki et al. (Nat Commun 2023, PMC10721793, GSE194244, 19 IPF vs 12 controls), the central receptor IFNGR1 (padj = 1.89e-3, MLE -1.18) was squashed to -0.08 by default apeglm and recovered to -1.09 after patching."
+  - scenario: "True null gene spuriously inflated into ranked GSEA and thresholded false positives"
+    workflow: "Ranking genes by shrunken log2FC for GSEA or calling lfcShrink(..., svalue = TRUE / lfcThreshold = 1) on a 10 vs 10 cohort where a true 0.0 log2FC null gene (G45) has a single 15,000 count spike in one treated sample."
+    expected_outcome: "Replaced-count shrinkage keeps the null gene near +0.0483 (+0.05 rounded; Wald MLE +0.0503, padj = 0.941; svalue = 0.122; lfcThreshold = 1 svalue = 0.795; normal lfcThreshold = 1 p = 1)."
+    broken_outcome: "Default lfcShrink() inflates the null gene to +3.9962 (+4.00 rounded) and plunges svalue to 9.44e-225 (lfcThreshold = 1 svalue = 1.14e-127), pushing single-sample noise to the top of ranked GSEA lists without triggering any sign-flip warning."
+    real_world_example: "Across the 175 exposed PMC cohorts, 23,605 non-significant features (padj >= 0.05 or NA) shifted >= 2-fold (89.7%, 157/175 studies), injecting 16,509 deduplicated non-significant genes into ranked GSEA across 122/135 mapped studies and altering 15,551 standardized fgseaMultilevel pathway calls across 88.1% (119/135) of mapped cohorts. Unreplaced spikes also inflated printed markers in PMC12403600 (FN1: +5.53 default vs +2.73 patched) and PMC8202013 (IGLV3-10: +4.50 default vs +2.43 patched)."
+  - scenario: "Opposite-sign reversal contradicting the significant Wald statistic (~19.4% minority)"
+    workflow: "Standard 10 vs 10 DESeq2 cohort where a true +2.0 log2FC gene (G1) carries an extreme 80,000 count spike in one control sample."
+    expected_outcome: "Replaced-count shrinkage recovers +1.4548 (+1.45 rounded) log2FC matching the +1.4851 Wald MLE (padj = 9.68e-17; svalue = 1.75e-18; lfcThreshold = 1 svalue = 1.44e-04)."
+    broken_outcome: "Default lfcShrink() flips shrunken log2FC negative to -4.4174 (-4.42 rounded) while leaving the positive-side Wald padj (9.68e-17) untouched and assigning svalue = 7.89e-149 (lfcThreshold = 1 svalue = 0) in the opposite direction."
+    real_world_example: "Across 16 TCGA cancer cohorts (7,762 biopsies; 533,223 gene-cohort tests; DOI 10.5281/zenodo.24589134), default lfcShrink(type = 'apeglm') produced 1,301 significant (padj < 0.05) sign reversals (falling to 0 with replaceCounts), including MYH7 in TCGA-BRCA (Wald MLE +1.42, padj = 4.46e-5, default apeglm -7.84 vs replaced-count +1.33) and KRTAP3-2 in TCGA-ESCA (Wald MLE +3.70, padj = 1.05e-2, default apeglm -6.29 vs replaced-count +3.15)."
+reproduction:
+  language: "r"
+  runtime_version: "4.4"
+  script_file: "repro.R"
+  env_file: "env.yaml"
+  expected_behavior: "lfcShrink() uses replaced counts matching replaced dispersions across all three outlier-replaced genes: recovering +1.87 log2FC on the true DE gene G3 (svalue = 2.72e-19), keeping the null gene G45 near +0.0483 log2FC (svalue = 0.122), and preserving +1.4548 log2FC on the extreme-spike DE gene G1."
+  actual_behavior: "Default lfcShrink() fits raw counts with spikes intact against replaced-count dispersions: crushing true DE gene G3 to +0.0146 log2FC (same-sign, silent; svalue 0.184), inflating null gene G45 to +3.9962 log2FC (svalue 9.44e-225), and flipping extreme-spike gene G1 to -4.4174 log2FC."
+workaround:
+  available: true
+  summary: "Exact bug-free computation for DESeq2 < 1.55.6: run lfcShrink() on a non-mutating copy of dds with replaceCounts substituted into counts (or pass useReplaced = TRUE in DESeq2 1.54.1-1.54.2 release / 1.55.1-1.55.5 devel) and mask any replaced all-zero rows (lfcSE == 0) before apeglm. Avoidance workarounds that change the estimator include switching to type = 'ashr' (normal-mixture prior on Wald results) or disabling Cook's replacement with minReplicatesForReplace = Inf."
+  snippet: |
+    # Exact bug-free replaced-count shrinkage for affected DESeq2 versions (< 1.55.6):
+    safe_lfcShrink <- function(dds, coef = NULL, contrast = NULL, res = NULL, type = "apeglm", ...) {
+      dds_use <- dds
+      if ("replaceCounts" %in% SummarizedExperiment::assayNames(dds_use) &&
+          isTRUE(any(S4Vectors::mcols(dds_use)$replace, na.rm = TRUE))) {
+        SummarizedExperiment::assays(dds_use)[["counts"]] <-
+          SummarizedExperiment::assays(dds_use)[["replaceCounts"]]
+      }
+      if (is.null(res)) {
+        if (!is.null(coef)) {
+          coef_name <- if (is.character(coef)) coef else DESeq2::resultsNames(dds_use)[coef]
+          res <- DESeq2::results(dds_use, name = coef_name)
+        } else if (!is.null(contrast)) {
+          res <- DESeq2::results(dds_use, contrast = contrast)
+        } else {
+          stop("Provide either coef or contrast (or precomputed res).")
+        }
+      }
+      # Also guard against apeglm prior-scale collapse when an outlier-replaced row becomes all-zero (lfcSE == 0):
+      zero_se <- !is.na(res$lfcSE) & res$lfcSE == 0
+      if (any(zero_se)) {
+        res$log2FoldChange[zero_se] <- NA_real_
+        res$lfcSE[zero_se] <- NA_real_
+      }
+      args <- list(dds = dds_use, res = res, type = type, ...)
+      if (!is.null(coef)) args$coef <- coef
+      if (!is.null(contrast)) args$contrast <- contrast
+      do.call(DESeq2::lfcShrink, args)
+    }
+  suggested_upstream_fix: "Default useReplaced = TRUE in lfcShrink() whenever replaceCounts exist (matching replaced dispersions) and mask nowZero (lfcSE == 0) rows before calling apeglm::apeglm()."
+  caveats: "safe_lfcShrink() (and opt-in useReplaced = TRUE in 1.54.1-1.54.2 / 1.55.1-1.55.5 paired with zero-SE masking) computes the exact replaced-count apeglm posterior matching DESeq()'s replaced dispersions (verified workaround_value = 1.87 == expected_value = 1.87 on G3). Passing useReplaced = TRUE alone without masking lfcSE == 0 rows still exposes cohorts to global apeglm prior collapse (EDB-2026-0018). By contrast, type = 'ashr' (different normal-mixture shrinkage prior) and minReplicatesForReplace = Inf (disabling Cook's replacement altogether, matching Bioconductor 3.25 devel >= 1.55.6 behaviour where outlier counts stay unreplaced and Wald padj becomes NA) are avoidance workarounds returning different estimators."
+  verified_by_agent: true
+maintainer_status:
+  status: "opt_in_mitigation_only"
+  upstream_issue_url: "https://github.com/thelovelab/DESeq2/issues/136"
+  upstream_commits:
+    - "0bbdc838 / 3f927b0 (Bioc 3.24 release 1.54.1: opt-in useReplaced = FALSE)"
+    - "aff1e4ff / 18cd09d (1.55.3 / 1.54.2: console warnings in the presence of outliers)"
+    - "06310087 (Bioc 3.25 devel 1.55.6+: removed Cook's count replacement; added detectOutliers())"
+    - "2a532a38 (Bioc 3.25 devel 1.55.13+: Huber regression outlier detection in detectOutliers())"
+  patched_in_version: "1.54.1 (opt-in useReplaced = TRUE only; release 1.54.2 default remains FALSE)"
+  patched_in_devel_version: "1.55.6 (behaviour changed: Cook's replacement removed in commit 06310087; release 1.54.2 remains opt-in only)"
+  last_checked_at: "2026-12-24T06:25:10Z"
+  notes: "Bioconductor release 3.24 (DESeq2 1.54.1-1.54.2) remains affected by default (opt-in useReplaced = TRUE added in commit 0bbdc83). On Bioconductor devel (3.25 / DESeq2 1.55.6-1.55.19), commit 06310087 removed automatic Cook's count replacement altogether and subsequent commits (2a532a38..4a39c016) replaced it with Huber regression outlier detection in detectOutliers(). Rather than matching replaced-count shrinkage, devel leaves outlier counts unreplaced and sets Wald padj = NA, changing shrunken LFC estimates for outlier genes (for example G45 +3.60 vs +0.05 and G1 -3.81 vs +1.45). Release users remain exposed by default until Bioconductor 3.25 ships."
+references:
+  - label: "Upstream Issue thelovelab/DESeq2#136 (Jaret Arnold)"
+    url: "https://github.com/thelovelab/DESeq2/issues/136"
+  - label: "Part 1 Audit & Zenodo Preprint (DOI: 10.5281/zenodo.24589134)"
+    url: "https://doi.org/10.5281/zenodo.24589134"
+  - label: "Part 2 All-Time Meta-Analysis (DOI: 10.5281/zenodo.24976063)"
+    url: "https://doi.org/10.5281/zenodo.24976063"
+  - label: "Interactive 190-Study Compendium"
+    url: "https://whetstone.com.au/deseq2/compendium"
+  - label: "Youngblood et al. (Nat Commun 2023, PMC10560290)"
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10560290/"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-27T12:14:09Z"
+  report_file: "verification.json"
+  execution_mode: "docker_isolated"

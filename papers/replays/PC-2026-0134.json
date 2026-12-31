@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0134",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3390/cancers14133134",
+  "pmcid": "PMC9264760",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE203174",
+  "source_data_accession": "GSE203174",
+  "input_sha256": "b4257a25e11c3f47957f12e9e3356e2f83816babfbaea1497cd4de93ff43fe31",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Azatyan A, Zaphiropoulos PG (2022). Circular and Fusion RNAs in Medulloblastoma Development. Cancers.",
+    "doi": "10.3390/cancers14133134",
+    "pmcid": "PMC9264760",
+    "data_accession": "GSE203174",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9264760_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "b4257a25e11c3f47957f12e9e3356e2f83816babfbaea1497cd4de93ff43fe31",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9264760.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "35804907",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9264760/replay_PMC9264760.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ subgroup (CB reference; SHH, WNT, Group3, Group4); circRNA 69 samples (CB 4 / SHH 22 / WNT 6 / G3 10 / G4 27) and mRNA 86 samples (CB 5 / SHH 23 / WNT 6 / G3 17 / G4 35)",
+    "primary_contrast": "subgroup_SHH_vs_CB",
+    "n_genes_tested": 31711,
+    "n_replaced": 1758,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 86
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 12467,
+    "n_sig_delta_ge_1": 106,
+    "n_sig_same_sign": 102,
+    "n_sig_flips": 28,
+    "n_hidden_degs_gained": 23,
+    "n_overstated_degs_lost": 48,
+    "max_abs_delta_sig": 11.6381,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.999,
+      "voom_med_err_fixed": 1.671,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "84/106 (79.2%)",
+          "flip_agree": "28/28 (100.0%)",
+          "spearman_bug_vs_fix": "0.6277 -> 0.8886"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "80/106 (75.5%)",
+          "flip_agree": "28/28 (100.0%)",
+          "spearman_bug_vs_fix": "0.6514 -> 0.8923"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "73/106 (68.9%)",
+          "flip_agree": "13/28 (46.4%)",
+          "spearman_bug_vs_fix": "0.3792 -> 0.4585"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "94/106 (88.7%)",
+          "flip_agree": "16/28 (57.1%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000164093.17",
+        "symbol": "PITX2",
+        "baseMean": 139.2,
+        "padj": 9.309e-36,
+        "original_lfc": 0.0,
+        "patched_lfc": 11.6381,
+        "delta_lfc": 11.6381,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000151790.9",
+        "symbol": "TDO2",
+        "baseMean": 2.6,
+        "padj": 0.01845,
+        "original_lfc": 9.8538,
+        "patched_lfc": 0.0,
+        "delta_lfc": -9.8538,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000177354.12",
+        "symbol": "C10orf71",
+        "baseMean": 2.5,
+        "padj": 0.0349,
+        "original_lfc": 9.5484,
+        "patched_lfc": 0.0,
+        "delta_lfc": -9.5484,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000104879.5",
+        "symbol": "CKM",
+        "baseMean": 22.0,
+        "padj": 0.009305,
+        "original_lfc": 9.5204,
+        "patched_lfc": 0.0,
+        "delta_lfc": -9.5204,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000287251.1",
+        "symbol": "ENSG00000287251.1",
+        "baseMean": 11.9,
+        "padj": 0.02012,
+        "original_lfc": 8.8094,
+        "patched_lfc": 0.0,
+        "delta_lfc": -8.8094,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000124343.14",
+        "symbol": "XG",
+        "baseMean": 11.7,
+        "padj": 0.01836,
+        "original_lfc": 8.68,
+        "patched_lfc": 0.0,
+        "delta_lfc": -8.68,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000005102.14",
+        "symbol": "MEOX1",
+        "baseMean": 7.1,
+        "padj": 0.0007282,
+        "original_lfc": 8.4774,
+        "patched_lfc": 0.0,
+        "delta_lfc": -8.4774,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000158022.7",
+        "symbol": "TRIM63",
+        "baseMean": 4.0,
+        "padj": 0.004719,
+        "original_lfc": 8.3128,
+        "patched_lfc": 0.0,
+        "delta_lfc": -8.3128,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000173698.18",
+        "symbol": "ADGRG2",
+        "baseMean": 83.0,
+        "padj": 0.04288,
+        "original_lfc": 8.1769,
+        "patched_lfc": 0.0,
+        "delta_lfc": -8.1769,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000254416.6",
+        "symbol": "LINC02732",
+        "baseMean": 7.3,
+        "padj": 0.0008985,
+        "original_lfc": 8.1117,
+        "patched_lfc": 0.0,
+        "delta_lfc": -8.1117,
+        "sign_flip": false
+      }
+    ]
+  }
+}

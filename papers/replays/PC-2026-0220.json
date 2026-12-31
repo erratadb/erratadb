@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0220",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1093/g3journal/jkac175",
+  "pmcid": "PMC9434142",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Zenodo:6806366",
+  "input_sha256": "92370590a5e0414fda8aded3beb28fa0d3a025ae395c9965777bca5b466f55f4",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Szenteczki MA, Godschalx AL, Gauthier J, et al. (2022). Transcriptomic analysis of deceptively pollinated Arum maculatum (Araceae) reveals association between terpene synthase expression in floral trap chamber and species-specific pollinator attraction. G3: Genes|Genomes|Genetics.",
+    "doi": "10.1093/g3journal/jkac175",
+    "pmcid": "PMC9434142",
+    "data_accession": "Zenodo:6806366",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9434142_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "92370590a5e0414fda8aded3beb28fa0d3a025ae395c9965777bca5b466f55f4",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9434142.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "35861391",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9434142/replay_PMC9434142.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ REGION (male floret anthesis: North n=7, South n=4 vs Gavre_FR n=5; verbatim Objective 3)",
+    "primary_contrast": "REGION_South_vs_Gavre_FR",
+    "n_genes_tested": 49441,
+    "n_replaced": 241,
+    "feature_type": "RNA-seq (transcripts / isoforms)",
+    "n_samples": 16
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 1541,
+    "n_sig_delta_ge_1": 2,
+    "n_sig_same_sign": 2,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 2,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 10.0876,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 5.4,
+      "voom_med_err_fixed": 2.203,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.8159 -> 0.8158"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.8319 -> 0.8284"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.6836 -> 0.688"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "2/2 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "TRINITY_DN13214_c1_g1_i40",
+        "symbol": "TRINITY_DN13214_c1_g1_i40",
+        "baseMean": 39.0,
+        "padj": 1.492e-08,
+        "original_lfc": -0.0,
+        "patched_lfc": -10.0876,
+        "delta_lfc": -10.0876,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "TRINITY_DN6545_c0_g1_i21",
+        "symbol": "TRINITY_DN6545_c0_g1_i21",
+        "baseMean": 11.1,
+        "padj": 0.02066,
+        "original_lfc": 0.0,
+        "patched_lfc": 3.388,
+        "delta_lfc": 3.388,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "TRINITY_DN3740_c0_g1_i8",
+        "symbol": "TRINITY_DN3740_c0_g1_i8",
+        "baseMean": 91.5,
+        "padj": 0.01616,
+        "original_lfc": 3.4927,
+        "patched_lfc": 3.5029,
+        "delta_lfc": 0.0102,
+        "sign_flip": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,117 @@
+diff --git a/src/pydeseq2/ds.py b/src/pydeseq2/ds.py
+index 1a8d470..fb17c66 100644
+--- a/src/pydeseq2/ds.py
++++ b/src/pydeseq2/ds.py
+@@ -384,18 +384,19 @@ class DeseqStats:
+         ----------
+         coeff
+             The LFC coefficient to shrink.
+-            Must be one of the columns of the LFC matrix, which are relative to the reference level of each factor.
++            Must be one of the columns of the LFC matrix, which are relative to the reference level of each factor, and must match the single coefficient tested by ``contrast`` (with weight ``+1``).
+             If None, the coefficient tested by ``contrast`` is shrunk, which requires ``contrast`` to be that coefficient alone, e.g. a level against the reference level of its factor.
+         adapt
+             Whether to use the MLE estimates of LFC to adapt the prior.
+             If False, the prior scale is set to 1.
+         """
++        contrast_values = np.asarray(self.contrast_vector)
++        tested = np.flatnonzero(contrast_values)
+         if coeff is None:
+-            tested = np.flatnonzero(self.contrast_vector)
+-            if len(tested) != 1 or np.asarray(self.contrast_vector)[tested[0]] != 1:
++            if len(tested) != 1 or contrast_values[tested[0]] != 1:
+                 raise ValueError(
+-                    "The contrast is not a single LFC coefficient, please provide coeff "
+-                    "or set the reference level of the design, e.g. with '~C(condition, contr.treatment(base=\"B\"))'."
++                    "The contrast is not a single LFC coefficient; set the reference level of the design, "
++                    "e.g. with '~C(condition, contr.treatment(base=\"B\"))', to shrink this contrast."
+                 )
+             coeff = self.LFC.columns[tested[0]]
+         if coeff not in self.LFC.columns:
+@@ -407,6 +408,12 @@ class DeseqStats:
+             )
+ 
+         coeff_idx = self.LFC.columns.get_loc(coeff)
++        if len(tested) != 1 or tested[0] != coeff_idx or contrast_values[coeff_idx] != 1:
++            raise ValueError(
++                f"The coeff '{coeff}' does not match the contrast vector {contrast_values.tolist()}. "
++                "lfc_shrink can only shrink the single coefficient tested by the contrast (with weight 1); "
++                "set the reference level of the design, e.g. with '~C(condition, contr.treatment(base=\"B\"))'."
++            )
+ 
+         design_matrix = self.design_matrix.values
+         size = 1.0 / self.dds.var["dispersions"].to_numpy()
+diff --git a/tests/test_pydeseq2.py b/tests/test_pydeseq2.py
+index b64a158..32daf5d 100644
+--- a/tests/test_pydeseq2.py
++++ b/tests/test_pydeseq2.py
+@@ -1014,6 +1014,70 @@ def test_write_h5ad(counts_df, metadata, tmp_path):
+             assert adata.uns[key][coeff] == pytest.approx(dds.uns[key][coeff])
+ 
+ 
++def test_lfc_shrink_respects_contrast_vector(counts_df, metadata):
++    """Test that lfc_shrink validates explicit coeff against contrast_vector (matching #544 reference-level rules)."""
++    dds = DeseqDataSet(counts=counts_df, metadata=metadata, design="~condition", quiet=True)
++    dds.deseq2()
++
++    # Forward reference-level contrast with explicit coeff matches coeff=None
++    ds_fwd = DeseqStats(dds, contrast=["condition", "B", "A"], quiet=True)
++    ds_fwd.summary()
++    ds_fwd.lfc_shrink(coeff="condition[T.B]")
++
++    # Reversed 2-level contrast ([0, -1]) must raise for both coeff=None and explicit coeff (per #544)
++    ds_rev = DeseqStats(dds, contrast=["condition", "A", "B"], quiet=True)
++    ds_rev.summary()
++    with pytest.raises(ValueError, match="reference level") as exc_rev_none:
++        ds_rev.lfc_shrink()
++    assert "please provide coeff" not in str(exc_rev_none.value)
++    with pytest.raises(ValueError, match="does not match the contrast vector") as exc_rev:
++        ds_rev.lfc_shrink(coeff="condition[T.B]")
++    assert "\n" not in str(exc_rev.value)
++
++    # Re-leveling the design baseline to B allows shrinking A vs B with explicit coeff
++    dds_ref_b = DeseqDataSet(
++        counts=counts_df, metadata=metadata, design='~C(condition, contr.treatment(base="B"))', quiet=True
++    )
++    dds_ref_b.deseq2()
++    ds_ref_b = DeseqStats(dds_ref_b, contrast=["condition", "A", "B"], quiet=True)
++    ds_ref_b.summary()
++    ds_ref_b.lfc_shrink(coeff="C(condition, contr.treatment(base='B'))[T.A]")
++    np.testing.assert_allclose(ds_ref_b.results_df["log2FoldChange"], -ds_fwd.results_df["log2FoldChange"], atol=1e-3)
++
++    # Scaled single-coefficient contrasts must be rejected cleanly for both coeff=None and explicit coeff
++    for scale in (2.0, -2.0):
++        ds_scaled = DeseqStats(dds, contrast=np.array([0.0, scale]), quiet=True)
++        ds_scaled.summary()
++        with pytest.raises(ValueError, match="not a single LFC coefficient") as exc_none:
++            ds_scaled.lfc_shrink()
++        assert "please provide coeff" not in str(exc_none.value)
++        with pytest.raises(ValueError, match="does not match the contrast vector"):
++            ds_scaled.lfc_shrink(coeff="condition[T.B]")
++
++    # Non-reference 3-level contrast must raise instead of silently overwriting C vs B with C vs A
++    meta3 = metadata.copy()
++    meta3.iloc[:6, meta3.columns.get_loc("condition")] = "C"
++    dds3 = DeseqDataSet(counts=counts_df, metadata=meta3, design="~condition", fit_type="mean", quiet=True)
++    dds3.deseq2()
++    ds_cb = DeseqStats(dds3, contrast=["condition", "C", "B"], quiet=True)
++    ds_cb.summary()
++    with pytest.raises(ValueError, match="not a single LFC coefficient") as exc_cb_none:
++        ds_cb.lfc_shrink()
++    assert "please provide coeff" not in str(exc_cb_none.value)
++    with pytest.raises(ValueError, match="does not match the contrast vector") as exc_cb:
++        ds_cb.lfc_shrink(coeff="condition[T.C]")
++    assert "\n" not in str(exc_cb.value)
++
++    # Mismatched single coefficient in a multifactor design must also raise cleanly
++    dds_mf = DeseqDataSet(counts=counts_df, metadata=metadata, design="~group + condition", quiet=True)
++    dds_mf.deseq2()
++    ds_mf = DeseqStats(dds_mf, contrast=["condition", "B", "A"], quiet=True)
++    ds_mf.summary()
++    with pytest.raises(ValueError, match="does not match the contrast vector") as exc_mf:
++        ds_mf.lfc_shrink(coeff="group[T.Y]")
++    assert "\n" not in str(exc_mf.value)
++
++
+ def assert_res_almost_equal(py_res, r_res, tol=0.02):
+     # check that the same p-values are NaN
+     assert (py_res.pvalue.isna() == r_res.pvalue.isna()).all()

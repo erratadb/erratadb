@@ -1,0 +1,171 @@
+{
+  "badge": "verified",
+  "container_image": "erratadb-sandbox-py:local",
+  "container_image_digest": "sha256:3bbe1ddbbd8d904b24e766fc2a758556a9d2f06f03b5b5051a258c8e1651e1a3",
+  "copy_lint_passed": true,
+  "entry_id": "EDE-2026-0002",
+  "evidence_table": {
+    "caption": "Cohorts: Alzheimers: 1/39 (38 disc.); Healthy: 8/8 (0 disc.) (log2(CPM+1)).",
+    "headers": [
+      "Sample ID",
+      "Cohort",
+      "Deposited SEX",
+      "Marker Profile",
+      "XIST log2CPM",
+      "Y-core med."
+    ],
+    "rows": [
+      [
+        "C_4870_OL_RNA_S68",
+        "Healthy",
+        "F",
+        "Concordant XX",
+        "10.12",
+        "0.48"
+      ],
+      [
+        "C_4942_OL_RNA_S90",
+        "Healthy",
+        "M",
+        "Concordant XY",
+        "4.00",
+        "5.21"
+      ],
+      [
+        "C_4954_OL_RNA_S28",
+        "Healthy",
+        "M",
+        "Concordant XY",
+        "3.41",
+        "5.22"
+      ],
+      [
+        "E_4920_OL_RNA_S1",
+        "Alzheimers",
+        "M",
+        "Discordant XX (high XIST / low Y)",
+        "10.18",
+        "0.57"
+      ],
+      [
+        "E_4934_OL_RNA_S40",
+        "Alzheimers",
+        "M",
+        "Discordant XX (high XIST / low Y)",
+        "8.98",
+        "1.02"
+      ],
+      [
+        "E_4988_OL_RNA_S16",
+        "Alzheimers",
+        "M",
+        "Discordant XX (high XIST / low Y)",
+        "9.29",
+        "0.23"
+      ],
+      [
+        "E_5000_OL_RNA_S58",
+        "Alzheimers",
+        "F",
+        "Discordant XY (Y+ / low XIST)",
+        "4.10",
+        "4.34"
+      ],
+      [
+        "E_5020_OL_RNA_S79",
+        "Alzheimers",
+        "M",
+        "Discordant XX (high XIST / low Y)",
+        "8.95",
+        "0.58"
+      ],
+      [
+        "E_5047_OL_RNA_S43",
+        "Alzheimers",
+        "F",
+        "Discordant XY (Y+ / low XIST)",
+        "5.01",
+        "4.40"
+      ],
+      [
+        "E_5082_OL_RNA_S80",
+        "Alzheimers",
+        "M",
+        "Discordant XX (high XIST / low Y)",
+        "8.83",
+        "0.85"
+      ],
+      [
+        "E_5107_OL_RNA_S98",
+        "Alzheimers",
+        "F",
+        "Discordant XY (Y+ / low XIST)",
+        "3.03",
+        "3.63"
+      ],
+      [
+        "E_5113_OL_RNA_S23",
+        "Alzheimers",
+        "F",
+        "Discordant XY (Y+ / low XIST)",
+        "4.16",
+        "5.07"
+      ],
+      [
+        "E_5184_OL_RNA_S46",
+        "Alzheimers",
+        "M",
+        "Discordant XX (high XIST / low Y)",
+        "7.53",
+        "0.60"
+      ]
+    ]
+  },
+  "executed_at": "2026-12-31T06:38:46Z",
+  "execution_mode": "isolated_docker_no_net",
+  "input_digests": {
+    "entry_json_sha256": "37934965c982991eae60dc9a1720328e3aba216b545b123c48c0ac528e2dd417",
+    "slice_json_sha256": "5713846d50c0b1eb9012dcefa2f7d7b178ff3c513720c6296526985d11e83675",
+    "sources_manifest_sha256": "0739ac36c49cf0e0aaca0594a1c729623a04f6252b908e9e359b69e23af6633b",
+    "verifier_sha256": "414a03f2bb76e68fe2679bf358678b5cdb38d771a7771bb80a6df2981a945386"
+  },
+  "metrics": {
+    "ambiguous_samples": 0,
+    "by_group": {
+      "Alzheimers": {
+        "ambiguous": 0,
+        "concordant": 1,
+        "discordant": 38,
+        "total": 39
+      },
+      "Healthy": {
+        "ambiguous": 0,
+        "concordant": 8,
+        "discordant": 0,
+        "total": 8
+      }
+    },
+    "concordant_samples": 9,
+    "discordance_rate": 0.8085,
+    "discordant_f_to_xy": 16,
+    "discordant_m_to_xx": 22,
+    "discordant_samples": 38,
+    "evaluable_samples": 47,
+    "total_samples": 47,
+    "xx_xy_axis_gap_lcpm": 4.425
+  },
+  "network_disabled": true,
+  "profile": "sex-label-mismatch-v1",
+  "reproduced": true,
+  "runner_identity": "github-actions:52917079816",
+  "schema_version": "1.0",
+  "integrity": {
+    "report_sha256": "3b08144c675c6cd09090264cc3d9ac8216f0fc4360d7ee26d61a6fd1ddd4f706",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "+oymxsYzwfPeTp9pWi2W+DwY2DGoWw3vPxi8IsELH4b0SBdY3PA+L53Md8sTLGdm5+VDmV3iDZDWEKMhvPqJCw==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "0d18063faf07fdf1263f10c5a753361ab425eac4e1087d2a49e222ba41933409",
+    "runner_identity": "github-actions:52917079816",
+    "git_commit_sha": "fd671b5960ddaf146321a4cf8b3541ad9b8152ba"
+  }
+}

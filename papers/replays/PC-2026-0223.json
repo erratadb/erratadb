@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0223",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1172/jci.insight.156657",
+  "pmcid": "PMC10077471",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE155923",
+  "source_data_accession": "GSE155923",
+  "input_sha256": "b5afee156596c9fcfba446898bf992fd0227c1b6ab4a05109ee38c45da931d99",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Kumari A, Gesumaria L, Liu YJ, et al. (2023). mTOR inhibition overcomes RSK3-mediated resistance to BET inhibitors in small cell lung cancer. JCI Insight.",
+    "doi": "10.1172/jci.insight.156657",
+    "pmcid": "PMC10077471",
+    "data_accession": "GSE155923",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10077471_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "b5afee156596c9fcfba446898bf992fd0227c1b6ab4a05109ee38c45da931d99",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10077471.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "36883564",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10077471/replay_PMC10077471.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ treatment (ref = Vehicle; Vehicle n=7, NHWD870+Everolimus n=7, Everolimus n=6, NHWD870 n=5; 14/25 samples in n>=7 cells; lcdb-wf default rowSums >= 1 and sensitivity rowSums >= 10)",
+    "primary_contrast": "treatment_NHWD870_Everolimus_vs_Vehicle",
+    "n_genes_tested": 25025,
+    "n_replaced": 3,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 25
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 10292,
+    "n_sig_delta_ge_1": 1,
+    "n_sig_same_sign": 0,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 0,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 1.0775,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 0.773,
+      "voom_med_err_fixed": 0.305,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000275895",
+        "symbol": "ENSG00000275895",
+        "baseMean": 34.4,
+        "padj": 0.0003002,
+        "original_lfc": 0.2778,
+        "patched_lfc": -0.7998,
+        "delta_lfc": -1.0775,
+        "sign_flip": true
+      }
+    ]
+  }
+}

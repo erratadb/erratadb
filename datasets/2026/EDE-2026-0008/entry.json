@@ -1,0 +1,172 @@
+{
+  "credit": {
+    "discovered_by": [
+      "Ben Kamholtz (@bennybuoy)"
+    ],
+    "notes": "Cross-checked GTEx v10 sample attributes against recount2 (SRP012682), recount3 (BONE_MARROW), TCGAbiolinks query.R, eyeIntegration 2022 chart labels, and Borzoi/NTv3 track catalogues on 22 December 2026 UTC."
+  },
+  "defect_class": "portal_comparator_mapping",
+  "discovered_at": "2026-12-22",
+  "domain": "bioinformatics",
+  "finding": "Offline verification under profile gtex-marrow-recount-v1 joined GTEx v10 SampleAttributesDS.txt against recount3, recount2, TCGAbiolinks, eyeIntegration, Borzoi, and NTv3. In GTEx v10, all 217 Bone Marrow IDs match K-562-SM-????? with SMTSD = Cells - Leukemia cell line (CML) and SMAFRZE = EXCLUDE.\n\nIn recount3 gtex.gtex.BONE_MARROW.MD.gz, all 204/204 sample IDs (204 unique rail IDs and K-562-SM-*.1 external IDs) match GTEx v10 K-562 records marked EXCLUDE: 102 carry SRA run accessions (SRR*) and 102 have NA in the run accession field. In recount2 SRP012682 rse_gene_bone_marrow.Rdata, all 102/102 records match recount3 on both sample ID and SRR accession, with SMAFRZE blank.\n\nTCGAbiolinks R/query.R TCGAquery_recount2 loads that SRP012682 file for project gtex and tissue bone_marrow. The eyeIntegration sample_count_2022.svg chart places Leukemia cell line (CML) under Bone Marrow. Two recount3 K-562 tracks (K-562-SM-5KM2I.1 and K-562-SM-7LG4B.1) appear in Borzoi targets_gtex.txt (tracks 7537, 7538: RNA:bone_marrow) and NTv3 functional_tracks_metadata.csv (tissue, bone_marrow, gtex).",
+  "headline_metric": {
+    "expected": "0 of 204 for a primary marrow reference",
+    "label": "K-562 sample IDs in recount3 BONE_MARROW",
+    "observed": "204 of 204",
+    "unit": "sample IDs"
+  },
+  "id": "EDE-2026-0008",
+  "limitation": "Sample counts across GTEx v10 (217), recount3 (204), and recount2 (102) overlap and all derive from technical runs of one cell line, K-562, rather than independent donors. The TCGAbiolinks check inspects static source lines of TCGAquery_recount2 in R/query.R without executing a live download. The eyeIntegration check verifies tissue-grouping labels in sample_count_2022.svg, which lists no individual sample IDs.\n\nShared track IDs in Borzoi and NTv3 prove catalogue metadata matches only; this entry does not inspect model weights, training loss, or downstream predictive benchmarks. Workflows using official GTEx portal releases filtered strictly to SMAFRZE == RNASEQ (which already omit all 217 K-562 records) are unaffected.",
+  "linked_papers": [
+    {
+      "citation": "Collado-Torres et al. (2017), Nature Biotechnology (recount2)",
+      "doi": "10.1038/nbt.3838",
+      "note": "Primary resource paper for recount2, which hosts SRP012682 rse_gene_bone_marrow.Rdata (102 K-562 records with blank SMAFRZE).",
+      "pmcid": "PMC6742427",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6742427/",
+      "year": 2017
+    },
+    {
+      "citation": "Wilks et al. (2021), Genome Biology (recount3)",
+      "doi": "10.1186/s13059-021-02533-6",
+      "note": "Primary resource paper for recount3, which hosts the GTEx BONE_MARROW metadata table (204 K-562 records flagged EXCLUDE).",
+      "pmcid": "PMC8628444",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8628444/",
+      "year": 2021
+    },
+    {
+      "citation": "Colaprico et al. (2016), Nucleic Acids Research (TCGAbiolinks)",
+      "doi": "10.1093/nar/gkv1507",
+      "note": "Primary paper for TCGAbiolinks, whose TCGAquery_recount2 function selects SRP012682 rse_gene_bone_marrow.Rdata for gtex / bone_marrow.",
+      "pmcid": "PMC4856967",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4856967/",
+      "year": 2016
+    },
+    {
+      "citation": "Swamy & McGaughey (2019), Investigative Ophthalmology & Visual Science (eyeIntegration)",
+      "doi": "10.1167/iovs.19-27106",
+      "note": "Primary paper for eyeIntegration; the 2022 sample chart groups Leukemia cell line (CML) under Bone Marrow.",
+      "pmcid": "PMC6660187",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6660187/",
+      "year": 2019
+    },
+    {
+      "citation": "Linder et al. (2025), Nature Genetics (Borzoi)",
+      "doi": "10.1038/s41588-024-02053-6",
+      "note": "Primary paper for Borzoi; the public targets_gtex.txt catalogue labels two recount3 K-562 tracks as RNA:bone_marrow.",
+      "pmcid": "PMC11985352",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11985352/",
+      "year": 2025
+    }
+  ],
+  "profile": "gtex-marrow-recount-v1",
+  "recommended_action": "Never treat GTEx Bone Marrow / BONE_MARROW in recount2, recount3, or TCGAbiolinks::TCGAquery_recount2 as a healthy primary bone marrow reference.\n\nAlways filter GTEx-derived RNA-seq tables on both detailed tissue (SMTSD, excluding Cells - Leukemia cell line (CML) and sibling cell-line labels such as EBV-transformed lymphocytes and cultured fibroblasts) and the release freeze flag (SMAFRZE == RNASEQ; in recount2, where SMAFRZE is blank, filter explicitly on SMTSD and drop K-562-SM-* IDs).\n\nSource healthy primary human bone marrow from dedicated multi-donor cohorts separately, and annotate Borzoi tracks 7537/7538 and matching NTv3 tracks (K-562-SM-5KM2I.1, K-562-SM-7LG4B.1) as K-562 cell-line RNA-seq when interpreting model outputs.",
+  "references": [
+    {
+      "label": "ErrataDB EDE-2026-0001 (GEPIA2, GEPIA3 & UCSCXenaShiny TCGA-LAML K-562 Comparator)",
+      "url": "https://erratadb.org/dataset/EDE-2026-0001/"
+    },
+    {
+      "label": "GTEx Portal v10 Sample Attributes",
+      "url": "https://storage.googleapis.com/adult-gtex/annotations/v10/metadata-files/GTEx_Analysis_v10_Annotations_SampleAttributesDS.txt"
+    },
+    {
+      "label": "recount3 GTEx BONE_MARROW Metadata",
+      "url": "https://recount-opendata.s3.amazonaws.com/recount3/release/human/data_sources/gtex/metadata/OW/BONE_MARROW/gtex.gtex.BONE_MARROW.MD.gz"
+    },
+    {
+      "label": "TCGAbiolinks R/query.R",
+      "url": "https://github.com/BioinformaticsFMRP/TCGAbiolinks/blob/master/R/query.R"
+    },
+    {
+      "label": "Borzoi GTEx Track Targets",
+      "url": "https://github.com/calico/borzoi/blob/main/examples/targets_gtex.txt"
+    },
+    {
+      "label": "InstaDeep NTv3 Functional Tracks Metadata",
+      "url": "https://huggingface.co/spaces/InstaDeepAI/ntv3_tracks/blob/main/data/functional_tracks_metadata.csv"
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "critical",
+  "slice_sha256": "6c568c75273bdde72886f04aabbf0bcbfa2e6326013ed7f0b277ee88fdebe3e0",
+  "sources": [
+    {
+      "name": "GTEx_Analysis_v10_Annotations_SampleAttributesDS.txt",
+      "retrieved_utc": "2026-12-22",
+      "sha256": "98c246b3855edf62cb050982a7ca50f3069d010624baea47ef84a9465900ca4b",
+      "size_bytes": 38497961,
+      "url": "https://storage.googleapis.com/adult-gtex/annotations/v10/metadata-files/GTEx_Analysis_v10_Annotations_SampleAttributesDS.txt"
+    },
+    {
+      "name": "rse_gene_bone_marrow.Rdata",
+      "retrieved_utc": "2026-12-22",
+      "sha256": "6184b063bcdd573e7ab68085eb5e70a7cd739110bf5ee0a958a0714c4cc2aa42",
+      "size_bytes": 16000253,
+      "url": "https://duffel.rail.bio/recount/v2/SRP012682/rse_gene_bone_marrow.Rdata"
+    },
+    {
+      "name": "gtex.gtex.BONE_MARROW.MD.gz",
+      "retrieved_utc": "2026-12-22",
+      "sha256": "5720ce9137031065d764c64eafd461f145b024be15932623fdf99bb9491ae799",
+      "size_bytes": 30997,
+      "url": "https://recount-opendata.s3.amazonaws.com/recount3/release/human/data_sources/gtex/metadata/OW/BONE_MARROW/gtex.gtex.BONE_MARROW.MD.gz"
+    },
+    {
+      "name": "query.R",
+      "retrieved_utc": "2026-12-22",
+      "sha256": "28e776002338c761216093a933350cf0893112d0a28929348d3e2f1e40504217",
+      "size_bytes": 37629,
+      "url": "https://raw.githubusercontent.com/BioinformaticsFMRP/TCGAbiolinks/master/R/query.R"
+    },
+    {
+      "name": "sample_count_2022.svg",
+      "retrieved_utc": "2026-12-22",
+      "sha256": "6bcde1ac2c2d059b23ba663c3689ca2f73e965761de611168a2b17530e14b9b6",
+      "size_bytes": 162854,
+      "url": "https://raw.githubusercontent.com/davemcg/eyeIntegration_app/master/inst/app/www/sample_count_2022.svg"
+    },
+    {
+      "name": "targets_gtex.txt",
+      "retrieved_utc": "2026-12-22",
+      "sha256": "3d46b79e4af58d4b585064f602a311a6d80405d843a3300049d44e6a4493eac3",
+      "size_bytes": 14773,
+      "url": "https://raw.githubusercontent.com/calico/borzoi/main/examples/targets_gtex.txt"
+    },
+    {
+      "name": "functional_tracks_metadata.csv",
+      "retrieved_utc": "2026-12-22",
+      "sha256": "a34a045d78e64022fc3d35193baf8165146b3d378762f70cc87a1a46a40cf65a",
+      "size_bytes": 1235296,
+      "url": "https://huggingface.co/spaces/InstaDeepAI/ntv3_tracks/resolve/main/data/functional_tracks_metadata.csv"
+    }
+  ],
+  "submitted_at": "2026-12-22T15:00:00Z",
+  "submitted_by": {
+    "handle": "@bennybuoy",
+    "name": "Ben Kamholtz"
+  },
+  "summary": "GTEx contains zero primary healthy human bone marrow RNA-seq samples: all 217 Bone Marrow records in GTEx v10 sample attributes come from a single female chronic myeloid leukaemia cell line, K-562, and carry the official exclusion flag SMAFRZE = EXCLUDE.\n\nHowever, major downstream recomputes and wrappers expose these records under the coarse Bone Marrow tissue label: recount3 BONE_MARROW serves 204 of 204 K-562 runs, recount2 SRP012682 serves 102 of 102 K-562 runs with SMAFRZE left blank, and TCGAbiolinks::TCGAquery_recount2 selects that recount2 file directly for gtex bone_marrow.\n\nThe same cell-line records also appear under Bone Marrow in the eyeIntegration 2022 sample chart and as RNA:bone_marrow / tissue bone_marrow tracks in the Borzoi and NTv3 genomic foundation-model catalogues. Queries selecting broad tissue labels without filtering SMTSD or SMAFRZE silently substitute a cancer cell line for primary marrow.",
+  "target": {
+    "accession": "SRP012682",
+    "component": "Bone Marrow in recount2 and recount3, compared with GTEx v10 sample annotations",
+    "modality": "bulk_rnaseq",
+    "portal": "GTEx",
+    "related_accessions": [
+      "GTEX",
+      "recount2",
+      "recount3",
+      "TCGAbiolinks",
+      "eyeIntegration",
+      "Borzoi",
+      "NTv3"
+    ],
+    "species": "Homo sapiens"
+  },
+  "title": "All 204 GTEx bone marrow sample IDs in recount3 belong to K-562, including the 102 in recount2",
+  "upstream_status": {
+    "last_checked_utc": "2026-12-22",
+    "notes": "All seven pinned public files (GTEx v10 sample attributes, recount2 SRP012682, recount3 BONE_MARROW, TCGAbiolinks R/query.R, eyeIntegration sample_count_2022.svg, Borzoi targets_gtex.txt, and NTv3 functional_tracks_metadata.csv) were verified on 2026-12-22 UTC. GTEx v10 already flags all 217 K-562 records as SMAFRZE = EXCLUDE; upstream GitHub issues for downstream wrappers and track catalogues have not yet been filed.",
+    "status": "active"
+  }
+}

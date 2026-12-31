@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0160",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1186/s13048-024-01556-4",
+  "pmcid": "PMC11613732",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA-OV",
+  "input_sha256": "aa060635c03e958adb7c8a5db29a2e7b4f5ec97343d1324a676048220abd8aa7",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Carey KM, Young CD, Clark AJ, et al. (2024). Subtype-specific analysis of gene co-expression networks and immune cell profiling reveals high grade serous ovarian cancer subtype linkage to variable immune microenvironment. Journal of Ovarian Research.",
+    "doi": "10.1186/s13048-024-01556-4",
+    "pmcid": "PMC11613732",
+    "data_accession": "TCGA-OV",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11613732_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "aa060635c03e958adb7c8a5db29a2e7b4f5ec97343d1324a676048220abd8aa7",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11613732.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "39627836"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ tss + condition (N=389 TCGA-OV 4 subtypes)",
+    "primary_contrast": "6 pairwise subtypes",
+    "n_genes_tested": 22132,
+    "n_replaced": 75,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 389
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 11518,
+    "n_sig_delta_ge_1": 21,
+    "n_sig_same_sign": 17,
+    "n_sig_flips": 4,
+    "n_hidden_degs_gained": 4,
+    "n_overstated_degs_lost": 4,
+    "max_abs_delta_sig": 2.9834,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.467,
+      "voom_med_err_fixed": 0.444,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "19/21 (90.5%)",
+          "flip_agree": "4/4 (100.0%)",
+          "spearman_bug_vs_fix": "0.7421 -> 0.8507"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "19/21 (90.5%)",
+          "flip_agree": "4/4 (100.0%)",
+          "spearman_bug_vs_fix": "0.767 -> 0.8623"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "18/21 (85.7%)",
+          "flip_agree": "4/4 (100.0%)",
+          "spearman_bug_vs_fix": "0.6436 -> 0.7655"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "20/21 (95.2%)",
+          "flip_agree": "4/4 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000158516.12",
+        "symbol": "CPA2",
+        "baseMean": 24.7,
+        "padj": 0.008637,
+        "original_lfc": 3.6036,
+        "patched_lfc": 0.6202,
+        "delta_lfc": -2.9834,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000116183.11",
+        "symbol": "PAPPA2",
+        "baseMean": 31.6,
+        "padj": 5.17e-13,
+        "original_lfc": 3.6444,
+        "patched_lfc": 1.6713,
+        "delta_lfc": -1.9731,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000151655.19",
+        "symbol": "ITIH2",
+        "baseMean": 49.6,
+        "padj": 2.063e-11,
+        "original_lfc": 3.1873,
+        "patched_lfc": 1.348,
+        "delta_lfc": -1.8392,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000282639.1",
+        "symbol": "IGHV3-64D",
+        "baseMean": 224.7,
+        "padj": 2.719e-05,
+        "original_lfc": -0.0065,
+        "patched_lfc": -1.8156,
+        "delta_lfc": -1.8091,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000178343.5",
+        "symbol": "SHISA3",
+        "baseMean": 40.1,
+        "padj": 1.138e-05,
+        "original_lfc": 2.8865,
+        "patched_lfc": 1.1964,
+        "delta_lfc": -1.6901,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000091704.10",
+        "symbol": "CPA1",
+        "baseMean": 76.7,
+        "padj": 6.15e-09,
+        "original_lfc": 3.4657,
+        "patched_lfc": 1.805,
+        "delta_lfc": -1.6607,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000106927.12",
+        "symbol": "AMBP",
+        "baseMean": 27.5,
+        "padj": 1.247e-06,
+        "original_lfc": 2.6825,
+        "patched_lfc": 1.0389,
+        "delta_lfc": -1.6436,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000163286.9",
+        "symbol": "ALPG",
+        "baseMean": 2199.7,
+        "padj": 6.71e-09,
+        "original_lfc": 0.7264,
+        "patched_lfc": 2.2938,
+        "delta_lfc": 1.5673,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000213139.8",
+        "symbol": "CRYGS",
+        "baseMean": 103.3,
+        "padj": 3.581e-05,
+        "original_lfc": -0.9223,
+        "patched_lfc": 0.6425,
+        "delta_lfc": 1.5648,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000185269.12",
+        "symbol": "NOTUM",
+        "baseMean": 959.8,
+        "padj": 4.793e-08,
+        "original_lfc": 3.1382,
+        "patched_lfc": 1.587,
+        "delta_lfc": -1.5513,
+        "sign_flip": false
+      }
+    ]
+  }
+}

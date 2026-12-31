@@ -1,0 +1,158 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0197",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41467-021-25040-5",
+  "pmcid": "PMC8390461",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC8390461)",
+  "input_sha256": "054dbda143fe67a157904d209b3bf092b6f6b1468bbe28ea83a69406ac7b8a0f",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Sarma A, Christenson SA, Byrne A, et al. (2021). Tracheal aspirate RNA sequencing identifies distinct immunological features of COVID-19 ARDS. Nature Communications.",
+    "doi": "10.1038/s41467-021-25040-5",
+    "pmcid": "PMC8390461",
+    "data_accession": "Open-data supplement (PMC8390461)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC8390461_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "054dbda143fe67a157904d209b3bf092b6f6b1468bbe28ea83a69406ac7b8a0f",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC8390461.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "34446707"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ dx (N=52, apeAdapt=FALSE)",
+    "primary_contrast": "COVID vs Other/No-ARDS",
+    "n_genes_tested": 17716,
+    "n_replaced": 1273,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 52
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 325,
+    "n_sig_delta_ge_1": 4,
+    "n_sig_same_sign": 3,
+    "n_sig_flips": 2,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 2.4839,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.798,
+      "voom_med_err_fixed": 1.175,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "3/4 (75.0%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.2107 -> 0.5367"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "4/4 (100.0%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.2781 -> 0.5742"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "3/4 (75.0%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.052 -> 0.2889"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "4/4 (100.0%)",
+          "flip_agree": "2/2 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000172967",
+        "symbol": "XKR3",
+        "baseMean": 7.6,
+        "padj": 0.04788,
+        "original_lfc": -0.2868,
+        "patched_lfc": 2.1971,
+        "delta_lfc": 2.4839,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000286231",
+        "symbol": "ENSG00000286231",
+        "baseMean": 15.7,
+        "padj": 0.006553,
+        "original_lfc": 1.6646,
+        "patched_lfc": 3.1264,
+        "delta_lfc": 1.4618,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000166450",
+        "symbol": "PRTG",
+        "baseMean": 7.3,
+        "padj": 0.02953,
+        "original_lfc": 4.9964,
+        "patched_lfc": 3.8542,
+        "delta_lfc": -1.1422,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000125207",
+        "symbol": "PIWIL1",
+        "baseMean": 4.2,
+        "padj": 0.04647,
+        "original_lfc": 3.5849,
+        "patched_lfc": 2.4668,
+        "delta_lfc": -1.1181,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000154227",
+        "symbol": "CERS3",
+        "baseMean": 15.6,
+        "padj": 0.04129,
+        "original_lfc": 3.7076,
+        "patched_lfc": 2.8395,
+        "delta_lfc": -0.8681,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000156232",
+        "symbol": "WHAMM",
+        "baseMean": 229.8,
+        "padj": 0.04774,
+        "original_lfc": -0.0069,
+        "patched_lfc": 0.7428,
+        "delta_lfc": 0.7498,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000104918",
+        "symbol": "RETN",
+        "baseMean": 112.5,
+        "padj": 0.03853,
+        "original_lfc": 2.1622,
+        "patched_lfc": 1.4827,
+        "delta_lfc": -0.6795,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000007372",
+        "symbol": "PAX6",
+        "baseMean": 39.8,
+        "padj": 0.04216,
+        "original_lfc": 1.9423,
+        "patched_lfc": 1.4084,
+        "delta_lfc": -0.5339,
+        "sign_flip": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0166",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1186/s13293-023-00520-z",
+  "pmcid": "PMC10199522",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE80810",
+  "source_data_accession": "GSE80810, E-MTAB-3929",
+  "input_sha256": "c0b5008c729347e643e69d3e5eb18abc5e1a15889005e2845cf64bb2ec1ee837",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Richardson V, Engel N, Kulathinal RJ (2023). Comparative developmental genomics of sex-biased gene expression in early embryogenesis across mammals. Biology of Sex Differences.",
+    "doi": "10.1186/s13293-023-00520-z",
+    "pmcid": "PMC10199522",
+    "data_accession": "GSE80810, E-MTAB-3929",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10199522_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "c0b5008c729347e643e69d3e5eb18abc5e1a15889005e2845cf64bb2ec1ee837",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10199522.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "37208698",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10199522/replay_PMC10199522.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm_and_normal",
+    "design_formula": "~ sex_stage (E-MTAB-3929, 1,529 human embryonic cells E3-E7, 821F vs 708M, poscounts)",
+    "primary_contrast": "Human_E7_F_vs_M_apeglm",
+    "n_genes_tested": 15844,
+    "n_replaced": 3317,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 1529
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 2725,
+    "n_sig_delta_ge_1": 17,
+    "n_sig_same_sign": 16,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 14,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 5.4085,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 0.4,
+      "voom_med_err_fixed": 1.653,
+      "methods": [
+        {
+          "method": "limma-voom (standard)",
+          "flip_agree": "1/1 (100.0%)"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "2/17 (11.8%)",
+          "flip_agree": "0/1 (0.0%)",
+          "spearman_bug_vs_fix": "0.0764 -> 0.0876"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "14/17 (82.4%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "KDM5D",
+        "symbol": "KDM5D",
+        "baseMean": 28.8,
+        "padj": 6.733e-201,
+        "original_lfc": -5.2745,
+        "patched_lfc": -10.683,
+        "delta_lfc": -5.4085,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "C2CD4C",
+        "symbol": "C2CD4C",
+        "baseMean": 1.6,
+        "padj": 0.01639,
+        "original_lfc": 0.1044,
+        "patched_lfc": 4.2109,
+        "delta_lfc": 4.1065,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ITGB7",
+        "symbol": "ITGB7",
+        "baseMean": 3.0,
+        "padj": 0.008371,
+        "original_lfc": 0.0248,
+        "patched_lfc": 3.2455,
+        "delta_lfc": 3.2207,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LINC01419",
+        "symbol": "LINC01419",
+        "baseMean": 0.9,
+        "padj": 0.008221,
+        "original_lfc": 0.0866,
+        "patched_lfc": 2.977,
+        "delta_lfc": 2.8904,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "FBXO41",
+        "symbol": "FBXO41",
+        "baseMean": 2.1,
+        "padj": 0.000453,
+        "original_lfc": 0.2903,
+        "patched_lfc": 2.8018,
+        "delta_lfc": 2.5115,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "BLACE",
+        "symbol": "BLACE",
+        "baseMean": 4.7,
+        "padj": 0.02226,
+        "original_lfc": 0.0638,
+        "patched_lfc": -2.3793,
+        "delta_lfc": -2.4431,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "LOC100129518",
+        "symbol": "LOC100129518",
+        "baseMean": 0.9,
+        "padj": 0.003399,
+        "original_lfc": 0.212,
+        "patched_lfc": 2.5689,
+        "delta_lfc": 2.3569,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "MAGEC1",
+        "symbol": "MAGEC1",
+        "baseMean": 6.0,
+        "padj": 0.0003914,
+        "original_lfc": 0.1606,
+        "patched_lfc": 2.3153,
+        "delta_lfc": 2.1547,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "MAGEB16",
+        "symbol": "MAGEB16",
+        "baseMean": 1.2,
+        "padj": 0.0262,
+        "original_lfc": 0.1333,
+        "patched_lfc": 2.2753,
+        "delta_lfc": 2.142,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LGALS3BP",
+        "symbol": "LGALS3BP",
+        "baseMean": 3.1,
+        "padj": 0.01203,
+        "original_lfc": 0.1384,
+        "patched_lfc": 2.2164,
+        "delta_lfc": 2.078,
+        "sign_flip": false
+      }
+    ]
+  }
+}

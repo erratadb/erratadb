@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0169",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41586-024-08261-8",
+  "pmcid": "PMC12704925",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC12704925)",
+  "input_sha256": "33a2262e0814a29bddf8a8b48f97b22566857e4481f03b2f29741f3eea26387c",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Steffin D, Ghatwai N, Montalbano A, et al. (2025). Interleukin-15-armoured GPC3 CAR T cells for patients with solid cancers. Nature.",
+    "doi": "10.1038/s41586-024-08261-8",
+    "pmcid": "PMC12704925",
+    "data_accession": "Open-data supplement (PMC12704925)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12704925_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "33a2262e0814a29bddf8a8b48f97b22566857e4481f03b2f29741f3eea26387c",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12704925.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "39604730",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC12704925/replay_PMC12704925.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Published DESeq2 cohort design (see audit dossier)",
+    "primary_contrast": "IL-15 GPC3-CAR T (LRT+useT+svalue)",
+    "n_genes_tested": 22192,
+    "n_replaced": 169,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 21
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 9624,
+    "n_sig_delta_ge_1": 16,
+    "n_sig_same_sign": 11,
+    "n_sig_flips": 5,
+    "n_hidden_degs_gained": 13,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 5.3358,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.428,
+      "voom_med_err_fixed": 0.762,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "12/16 (75.0%)",
+          "flip_agree": "5/5 (100.0%)",
+          "spearman_bug_vs_fix": "0.7688 -> 0.7703"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "12/16 (75.0%)",
+          "flip_agree": "5/5 (100.0%)",
+          "spearman_bug_vs_fix": "0.7884 -> 0.7824"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "12/16 (75.0%)",
+          "flip_agree": "5/5 (100.0%)",
+          "spearman_bug_vs_fix": "0.5617 -> 0.7189"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "16/16 (100.0%)",
+          "flip_agree": "5/5 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "TWIST1",
+        "symbol": "TWIST1",
+        "baseMean": 1.5,
+        "padj": 0.007469,
+        "original_lfc": -0.2309,
+        "patched_lfc": -5.5668,
+        "delta_lfc": -5.3358,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "STON2",
+        "symbol": "STON2",
+        "baseMean": 1.6,
+        "padj": 0.001289,
+        "original_lfc": 0.4469,
+        "patched_lfc": -3.3172,
+        "delta_lfc": -3.7642,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "CCL22",
+        "symbol": "CCL22",
+        "baseMean": 1.2,
+        "padj": 0.0133,
+        "original_lfc": -8.4053,
+        "patched_lfc": -5.201,
+        "delta_lfc": 3.2043,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LMX1B",
+        "symbol": "LMX1B",
+        "baseMean": 0.7,
+        "padj": 0.03833,
+        "original_lfc": 5.0523,
+        "patched_lfc": 2.1916,
+        "delta_lfc": -2.8608,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "TUBB1",
+        "symbol": "TUBB1",
+        "baseMean": 3.4,
+        "padj": 0.0249,
+        "original_lfc": 3.9554,
+        "patched_lfc": 1.2379,
+        "delta_lfc": -2.7175,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "C9orf135",
+        "symbol": "C9orf135",
+        "baseMean": 4.7,
+        "padj": 0.0003018,
+        "original_lfc": -7.9828,
+        "patched_lfc": -5.2811,
+        "delta_lfc": 2.7017,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LINC02087",
+        "symbol": "LINC02087",
+        "baseMean": 1.3,
+        "padj": 0.02846,
+        "original_lfc": -0.0304,
+        "patched_lfc": -2.5526,
+        "delta_lfc": -2.5221,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "CSTA",
+        "symbol": "CSTA",
+        "baseMean": 0.8,
+        "padj": 0.01254,
+        "original_lfc": -0.2,
+        "patched_lfc": 2.3066,
+        "delta_lfc": 2.5066,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "PITX1",
+        "symbol": "PITX1",
+        "baseMean": 5.7,
+        "padj": 0.03492,
+        "original_lfc": 3.8042,
+        "patched_lfc": 1.3951,
+        "delta_lfc": -2.4091,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "MIR3945HG",
+        "symbol": "MIR3945HG",
+        "baseMean": 1.8,
+        "padj": 0.01163,
+        "original_lfc": -0.3699,
+        "patched_lfc": -2.499,
+        "delta_lfc": -2.129,
+        "sign_flip": false
+      }
+    ]
+  }
+}

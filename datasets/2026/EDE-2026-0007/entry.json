@@ -1,0 +1,82 @@
+{
+  "credit": {
+    "discovered_by": [
+      "Ben Kamholtz (@bennybuoy)"
+    ],
+    "notes": "Detected during automated primary-matrix sex-concordance screening and verified directly against all 60 samples in the NCBI GEO FTP raw counts and series matrix."
+  },
+  "defect_class": "sex_label_mismatch",
+  "discovered_at": "2026-12-22",
+  "domain": "bioinformatics",
+  "finding": "Offline verification under profile sex-label-mismatch-v1 normalised all 60 libraries (library sizes 3.09M to 14.31M) from GSE122897_readCounts_raw.txt.gz to log2(CPM + 1) across XIST and five Y-core markers (RPS4Y1, DDX3Y, KDM5D, UTY, EIF1AY) using default two-axis thresholds (xist_high=5.2, xist_low=5.0, y_high=3.2, y_low=1.8, min_axis_margin=2.0).\n\nAll 60 samples separate with 0 ambiguous calls and an 11.037 log2(CPM + 1) empty gap on (XIST minus Y-core median) between 38 XX samples (XIST 7.58 to 9.87, Y-core median 0.00 to 0.66) and 22 XY samples (XIST 0.21 to 2.08, Y-core median 5.04 to 7.15).\n\nSix samples (10.0%) are strictly discordant across both axes: CO6 (Control, GSM3487842: XIST 8.34, Y-core 0.25), IA6 (Unknown IA, GSM3487858: XIST 8.11, Y-core 0.00), and IA14 (Ruptured IA, GSM3487866: XIST 8.84, Y-core 0.00) are annotated Male; IA22 (GSM3487874: XIST 1.01, Y-core 5.72), IA26 (GSM3487878: XIST 0.28, Y-core 6.91), and IA36 (GSM3487888: XIST 1.30, Y-core 6.60) in Ruptured IA are annotated Female.\n\nLinked studies: Kleinloog et al. (2016) and PMC13296927.",
+  "headline_metric": {
+    "expected": "60 / 60 concordant",
+    "label": "Samples concordant with deposited Sex in GSE122897",
+    "observed": "54 / 60 concordant (6 discordant: 3 M as XX, 3 F as XY)",
+    "unit": "samples"
+  },
+  "id": "EDE-2026-0007",
+  "limitation": "This check compares deposited Sex annotations in GSE122897_series_matrix.txt.gz directly against measured XIST and 5-gene Y-core counts in GSE122897_readCounts_raw.txt.gz.\n\nIt cannot determine whether the six discordant labels (CO6, IA6, IA14, IA22, IA26, IA36) arose from clinical chart entry, spreadsheet export, or physical sample swaps (in which case rupture status or age could also be affected), and does not audit other clinical metadata or downstream biological claims of the linked studies.\n\nAll 21 Unruptured IA samples and 54 of 60 samples overall agree with deposited Sex, and unadjusted contrasts excluding Sex are unaffected by the Sex field itself unless specimen labels were swapped across clinical arms.",
+  "linked_papers": [
+    {
+      "citation": "Kleinloog et al. (2016), Stroke",
+      "doi": "10.1161/STROKEAHA.116.012541",
+      "note": "Primary study depositing NCBI GEO series GSE122897.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27026628/",
+      "year": 2016
+    },
+    {
+      "citation": "Biomedicines (2026)",
+      "note": "Secondary reanalysis using GSE122897 (n=58 samples with known rupture status).",
+      "pmcid": "PMC13296927",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13296927/",
+      "year": 2026
+    }
+  ],
+  "profile": "sex-label-mismatch-v1",
+  "recommended_action": "Infer sample chromosomal sex directly from XIST and the 5-gene Y-core (RPS4Y1, DDX3Y, KDM5D, UTY, EIF1AY) on log2(CPM + 1) before fitting sex-adjusted or sex-stratified aneurysm rupture contrasts on GSE122897.\n\nBecause four of the six mismatches occur inside Ruptured IA (17/21 concordant; shifting true Ruptured IA composition from 17F/4M to 15F/6M), run sensitivity analyses both after updating inferred sex and after excluding CO6 (GSM3487842), IA6 (GSM3487858), IA14 (GSM3487866), IA22 (GSM3487874), IA26 (GSM3487878), and IA36 (GSM3487888) in case clinical group labels were swapped alongside sex.",
+  "references": [
+    {
+      "label": "NCBI GEO Series GSE122897",
+      "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE122897"
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "high",
+  "slice_sha256": "62b41248ce4637065327a130e6039019a43577f5a836b3a54945a4773040477c",
+  "sources": [
+    {
+      "name": "GSE122897_readCounts_raw.txt.gz",
+      "retrieved_utc": "2026-12-22",
+      "sha256": "a3ff37d1dba4f538c0cb541ccadb8544afc19f9abd138d352fe01ff4f40fd4fd",
+      "size_bytes": 2101809,
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE122nnn/GSE122897/suppl/GSE122897_readCounts_raw.txt.gz"
+    },
+    {
+      "name": "GSE122897_series_matrix.txt.gz",
+      "retrieved_utc": "2026-12-22",
+      "sha256": "dd5c40babda7e0dcdc3bb23e0376c1c8a9f249cbc8087d47225074edff90d9d2",
+      "size_bytes": 4352,
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE122nnn/GSE122897/matrix/GSE122897_series_matrix.txt.gz"
+    }
+  ],
+  "submitted_at": "2026-12-22T07:10:00Z",
+  "submitted_by": {
+    "handle": "@bennybuoy",
+    "name": "Ben Kamholtz"
+  },
+  "summary": "In NCBI GEO bulk RNA-seq series GSE122897 (n=60 human intracranial cortical artery and aneurysm wall samples: 16 Control, 21 Ruptured IA, 21 Unruptured IA, and 2 Unknown IA), deposited Sex annotations in GSE122897_series_matrix.txt.gz match XIST and five Y-chromosome markers (RPS4Y1, DDX3Y, KDM5D, UTY, EIF1AY) in 54 of 60 samples (21/21 Unruptured IA, 15/16 Control, 17/21 Ruptured IA, and 1/2 Unknown IA), but exhibit exact two-axis discordance in 6 of 60 samples (10.0%): 3 samples annotated Male (CO6, IA6, IA14) show XX profiles and 3 Ruptured IA samples annotated Female (IA22, IA26, IA36) show XY profiles.\n\nBecause 4 of the 6 mismatches fall in the female-predominant Ruptured IA arm (19.0% of ruptured samples), sex-adjusted or sex-stratified aneurysm rupture models inherit biased sex covariates and inflated within-sex variance.",
+  "target": {
+    "accession": "GSE122897",
+    "component": "GSE122897_series_matrix.txt.gz (Sex) & GSE122897_readCounts_raw.txt.gz",
+    "modality": "bulk_rnaseq",
+    "portal": "GEO",
+    "species": "Homo sapiens"
+  },
+  "title": "GEO GSE122897 deposited Sex metadata is discordant in 6 of 60 intracranial aneurysm samples (3 M as XX, 3 F as XY)",
+  "upstream_status": {
+    "last_checked_utc": "2026-12-22",
+    "notes": "Verified live HTTP 200 byte-length matches on NCBI GEO FTP for both GSE122897_readCounts_raw.txt.gz (2,101,809 bytes) and GSE122897_series_matrix.txt.gz (4,352 bytes) on 2026-12-22 UTC; both deposited files remain active and unchanged. NCBI GEO does not maintain a public errata tracker for series metadata, and upstream notification to the submitting group has not yet been logged.",
+    "status": "active"
+  }
+}

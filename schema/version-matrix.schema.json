@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://erratadb.org/api/v1/schemas/version-matrix.schema.json",
+  "title": "ErrataDBVersionMatrix",
+  "description": "Draft 2020-12 JSON Schema validating per-entry version_matrix.yaml files recording Docker-verified package versions, open-ended affected version ranges, and read-only git history provenance hints.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "entry_id", "tested_versions"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "entry_id": {
+      "type": "string",
+      "pattern": "^EDB-[0-9]{4}-[0-9]{4}$",
+      "description": "ErrataDB entry identifier matching the parent entry directory."
+    },
+    "effective_affected_ranges": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Machine-evaluable OR-ed affected version range clauses ('*' or comma-separated AND comparators such as '>=0.5.0' or '<4.1.2'). Applied to compiled indexes without altering entry.yaml digests.",
+      "items": {
+        "$ref": "#/$defs/VersionRangeClause"
+      }
+    },
+    "first_affected_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "\\S",
+      "description": "Earliest Docker-verified affected package version."
+    },
+    "fixed_in_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "\\S",
+      "description": "Earliest Docker-verified fixed (not_reproduced) release package version."
+    },
+    "fixed_in_devel_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "\\S",
+      "description": "Earliest Docker-verified fixed (not_reproduced) Bioconductor devel package version (does not close open release ranges)."
+    },
+    "latest_upstream_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "\\S",
+      "description": "Latest upstream release version observed on PyPI, CRAN, or Bioconductor."
+    },
+    "latest_devel_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "\\S",
+      "description": "Latest upstream Bioconductor devel version observed."
+    },
+    "last_upstream_check_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+      "description": "ISO-8601 timestamp of the most recent upstream package registry check."
+    },
+    "open_ended_until_fixed": {
+      "type": "boolean",
+      "description": "True when unfixed or opt-in-only advisories retain an open upper bound ('*' or '>=X') so future releases remain flagged until automated verification confirms a fix."
+    },
+    "tested_versions": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Docker sandbox execution records across tested package versions.",
+      "items": {
+        "$ref": "#/$defs/TestedVersion"
+      }
+    },
+    "git_origin": {
+      "$ref": "#/$defs/GitOrigin"
+    }
+  },
+  "$defs": {
+    "VersionRangeClause": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^(?:\\*|(?:===|==|!=|<=|>=|~=|<|>)\\s*[vV]?[0-9][0-9A-Za-z._\\-+!*]*(?:\\s*,\\s*(?:===|==|!=|<=|>=|~=|<|>)\\s*[vV]?[0-9][0-9A-Za-z._\\-+!*]*)*)$"
+    },
+    "TestedVersion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "ecosystem", "status", "checked_at", "method"],
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "\\S",
+          "description": "Exact installed package version tested inside the sandbox."
+        },
+        "ecosystem": {
+          "type": "string",
+          "enum": ["bioconductor", "cran", "pypi", "bioconda", "github", "cli"]
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["release", "devel"],
+          "description": "Upstream distribution channel ('release' default; 'devel' for Bioconductor devel branch tests)."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "reproduced",
+            "not_reproduced",
+            "api_incompatible",
+            "install_unavailable"
+          ],
+          "description": "Deterministic outcome classification for this tested version."
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+          "description": "ISO-8601 timestamp when this version was tested."
+        },
+        "released_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Optional upstream release date (YYYY-MM-DD) for this package version."
+        },
+        "bioc_release": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$",
+          "description": "Optional Bioconductor release cycle (e.g. '3.20') shipping this version."
+        },
+        "method": {
+          "type": "string",
+          "enum": ["sandbox_docker", "backtest_bisect", "upstream_watch"],
+          "description": "Execution provenance method that produced this version test record."
+        },
+        "expected_value": {
+          "type": ["number", "string", "boolean", "null"],
+          "description": "Expected reference value reported by the MRE."
+        },
+        "actual_value": {
+          "type": ["number", "string", "boolean", "null"],
+          "description": "Actual observed value reported by the MRE."
+        },
+        "metric_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "\\S",
+          "description": "Optional metric name reported by the MRE for this version run."
+        },
+        "max_abs_diff": {
+          "type": ["number", "null"],
+          "description": "Optional maximum absolute discrepancy reported by the MRE for this version."
+        },
+        "workaround_value": {
+          "type": ["number", "string", "boolean", "null"],
+          "description": "Optional value observed after applying the inline workaround on this version."
+        },
+        "discrepancy_resolved": {
+          "type": ["boolean", "null"],
+          "description": "Optional boolean indicating whether the inline workaround resolved the discrepancy on this version."
+        },
+        "behavior_changed": {
+          "type": "boolean",
+          "description": "True when the original internal defect no longer reproduces because upstream changed or removed the underlying feature rather than matching the prior reference output."
+        },
+        "behavior_change_summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "\\S",
+          "description": "Concise one-line description of the upstream behaviour change on this version."
+        },
+        "opt_in_fix_available": {
+          "type": "boolean",
+          "description": "True when this version still reproduces the bug by default but provides an opt-in argument/flag (off by default) verified to resolve it."
+        },
+        "opt_in_fix_arg": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "\\S",
+          "description": "Exact opt-in argument/flag verified on this version (e.g. 'useReplaced = TRUE')."
+        },
+        "significance_note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "pattern": "\\S",
+          "description": "Optional note explaining significance or behavioral nuances observed on this version."
+        },
+        "examples": {
+          "type": "array",
+          "maxItems": 12,
+          "description": "Optional multi-example container measurements captured for this tested version.",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "container_image": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "\\S",
+          "description": "Container image tag or digest used during isolated sandbox execution."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "pattern": "\\S",
+          "description": "Optional concise technical note on the tested outcome or metric."
+        }
+      }
+    },
+    "GitOrigin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repo_url",
+        "source_locations",
+        "earliest_commit_sha",
+        "earliest_commit_date",
+        "earliest_commit_subject",
+        "checked_at",
+        "evidence_kind"
+      ],
+      "properties": {
+        "repo_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^/\\s]+/[^\\s]+$",
+          "description": "Canonical https:// upstream git repository URL."
+        },
+        "source_locations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "\\S"
+          },
+          "description": "Upstream source file paths inspected in git history."
+        },
+        "earliest_commit_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{7,40}$",
+          "description": "Earliest relevant commit SHA touching the referenced source location(s)."
+        },
+        "earliest_commit_date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(?:T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2}))?$",
+          "description": "Commit date (ISO-8601 date or date-time) for earliest_commit_sha."
+        },
+        "earliest_commit_subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "pattern": "\\S",
+          "description": "One-line git commit subject for earliest_commit_sha."
+        },
+        "first_containing_tag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "\\S",
+          "description": "Optional earliest git tag containing earliest_commit_sha."
+        },
+        "origin_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "\\S",
+          "description": "Optional earliest package release version traced from git history / initial report (non-executed provenance)."
+        },
+        "origin_release_date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Optional upstream release date (YYYY-MM-DD) of origin_version."
+        },
+        "origin_bioc_release": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$",
+          "description": "Optional Bioconductor release cycle (e.g. '3.6') for origin_version."
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+          "description": "ISO-8601 timestamp when read-only git origin lookup was executed."
+        },
+        "evidence_kind": {
+          "type": "string",
+          "const": "git_history_hint",
+          "description": "Explicit marker distinguishing non-executed git provenance from Docker sandbox execution."
+        }
+      }
+    }
+  }
+}

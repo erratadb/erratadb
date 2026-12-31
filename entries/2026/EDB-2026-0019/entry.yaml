@@ -1,0 +1,122 @@
+id: EDB-2026-0019
+domain: "bioinformatics"
+title: "apeglm(method = 'nbinomCR') asymmetrically crushes down-regulated log2 fold changes toward zero under narrow prior scales"
+discovered_at: "2026-12-23"
+submitted_at: "2026-12-23T11:55:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Ben Kamholtz (@bennybuoy): mirror-image negative-binomial proof and nbinomCppRoutine L-BFGS / optimNbinomHess trace"
+  notes: "Reproduces in apeglm(method = 'nbinomCR') (the C++ negative-binomial routine hardcoded as the default apeMethod = 'nbinomCR' inside DESeq2::lfcShrink(type = 'apeglm')) across narrow empirical prior scales (0.001 to 0.10) independently of DESeq2 zero-SE rows. Standalone apeglm::apeglm() defaults to method = 'general' and prior.scale = 1."
+target:
+  package: "apeglm"
+  ecosystem: "bioconductor"
+  affected_versions: "Since commit db10055f (apeglm 1.1.24) through release 1.36.0 and devel 1.37.0 (Docker-verified across 1.22.1-1.36.0 release and 1.37.0 devel)"
+  affected_version_ranges:
+    - "*"
+  default_affected_in_latest: false
+  component: "apeglm(method = 'nbinomCR')"
+  source_locations:
+    - "R/apeglm.R :: nbinomCppRoutine (apeglm 1.28.0:655-681)"
+    - "R/apeglm.R :: apeglm.single (apeglm 1.28.0:486-488, 517-522)"
+    - "R/alternateOptim.R :: optimNbinomHess (apeglm 1.28.0:72-77)"
+  repo_url: "https://github.com/azhu513/apeglm"
+  downstream_exposure:
+    - name: "DESeq2::lfcShrink(type = 'apeglm')"
+      ecosystem: "bioconductor"
+      note: "Hardcodes apeMethod = 'nbinomCR' by default, exposing standard DESeq2 shrinkage workflows whenever empirical prior.scale <= 0.10 (including all prior-collapse studies in EDB-2026-0018)."
+defect_kind: "numerical_instability"
+failure_mode: "silent_corruption"
+summary: |
+  apeglm's fast C++ routine method = "nbinomCR" (default inside DESeq2::lfcShrink(type = "apeglm")) silently crushes down-regulated LFCs toward zero while preserving mirror-image up-regulated genes whenever prior.scale <= 0.10. At prior.scale = 0.05, exact +3 vs -3 mirror counts yield +2.7458 vs -0.0177 log2FC (asymmetry 2.7281) with no warning.
+
+  In R/apeglm.R :: nbinomCppRoutine() (commits b45a5bb1 / db10055f, apeglm 1.1.24), dual-start L-BFGS runs out from (0.1, -0.1) and out2 from (-0.1, 0.1), but unconditionally keeps out$betas and discards out2; R/alternateOptim.R :: optimNbinomHess() then restarts BFGS inside that zero-basin trap. Standalone apeglm() defaults (method = "general", prior.scale = 1) are immune.
+
+  Exposure hits standard DESeq2 apeglm runs whenever empirical prior.scale <= 0.10, either naturally on low-signal cohorts or via EDB-2026-0018 zero-SE prior collapse. Verified reproduced with zero warnings across all tested apeglm versions through Bioconductor release 1.36.0 and devel 1.37.0.
+severity:
+  level: "high"
+  trigger_conditions: "DESeq2::lfcShrink(type = 'apeglm') (which hardcodes apeMethod = 'nbinomCR' by default) or direct apeglm(..., method = 'nbinomCR') whenever the empirical or supplied prior.scale falls in the narrow bimodal-posterior regime (<= 0.10), independently of DESeq2 Cook's replacement."
+  downstream_impact: "Silent directional bias where down-regulated genes collapse near zero while equal-magnitude up-regulated genes stay near the signal mode, breaking reference-level symmetry, skewing volcano plots, and erasing down-regulated DEGs."
+  estimated_prevalence: "common_option"
+  evidence_level: "literature_audited"
+  empirical_impact: >
+    Wild prevalence queries return 1,573 Europe PMC and 1,720 NCBI PMC mentions of apeglm, 6,184 GitHub code
+    matches for "apeglm" with "method", and 782 Europe PMC / 824 NCBI PMC mentions of DESeq2 with lfcShrink
+    (where apeMethod = "nbinomCR" is hardcoded by default). Direct standalone apeglm(..., method = "nbinomCR")
+    user scripts with narrow prior.scale were not individually enumerated; however, in the isolated MRE across
+    apeglm 1.22.1 through 1.36.0 release and 1.37.0 devel, mirror asymmetry is 2.7456 at prior.scale = 0.001,
+    2.7429 at 0.02, 2.7281 at 0.05 (+2.7458 UP vs -0.0177 DOWN), and 2.6529 at 0.10 before dropping to 0.0075
+    at 0.20. Via DESeq2::lfcShrink(type = "apeglm"), live reference-level reversal checks on published nowZero = 0
+    cohorts (independent of EDB-2026-0018) also demonstrate large directional swings: PMC12270913 (Nature Aging
+    2025, GSE288795, n = 4-5/cell, Kidney Male prior.scale = 0.0163: 32 DEGs [6 UP / 26 DOWN] jumped 3.22x to
+    103 [103 UP / 0 DOWN] on swapping reference levels; Muscle Male prior.scale = 0.0899: 45 -> 60 DEGs),
+    PMC11578155 (IOVS 2024, GSE273435, protein_coding filter, prior.scale = 0.0182: 3 -> 42 DEGs, 14.0x jump),
+    and PMC10676314 (Human Genetics 2023, GSE237022, natural 0.001 floor after masking all 24 nowZero rows:
+    20/30 DOWN DEGs crushed vs 0/30 UP).
+  unaffected_regimes:
+    - "Standalone apeglm::apeglm() calls using default method = 'general' and prior.scale = 1 (or DESeq2::lfcShrink(..., type = 'apeglm', apeMethod = 'general'))."
+    - "Calls with wide empirical or fixed prior.scale (>= 0.20, where mirror asymmetry drops to 0.0075 in the MRE and the posterior is unimodal)."
+    - "DESeq2::lfcShrink() workflows using type = 'ashr' or type = 'normal', or passing apeAdapt = FALSE (fixed prior.scale = 1.0)."
+breakage_scenarios:
+  - scenario: "Mirror-image UP (+3 log2FC) and DOWN (-3 log2FC) genes receive wildly asymmetric posterior estimates"
+    workflow: "Two identical negative-binomial genes with swapped group counts (100 vs 800 and 800 vs 100 across 6 vs 6 replicates, dispersion 0.5) shrunk with apeglm(method = 'nbinomCR', prior.scale = 0.05)."
+    expected_outcome: "Under a symmetric zero-centred Cauchy prior, mirror-image count profiles produce opposite-sign log2 fold changes of equal magnitude (+2.7458 and -2.7458, matching posterior SD ~0.624)."
+    broken_outcome: "method = 'nbinomCR' returns +2.7458 log2FC (SE 0.6241) for the UP gene and collapses the exact mirror DOWN gene to -0.0177 log2FC (SE 0.0557; mirror asymmetry 2.7281) with no warning or error; asymmetry remains >= 2.65 across prior.scale 0.001 to 0.10."
+    real_world_example: "Direct standalone apeglm(method = 'nbinomCR') wild scripts were not separately counted, but via DESeq2::lfcShrink(type = 'apeglm') (hardcoded apeMethod = 'nbinomCR'), live replay of PMC10676314 (Singh et al., Human Genetics 2023, GSE237022, 7 KAT6A vs 8 Control) confirmed that even after masking all 24 nowZero rows (natural prior.scale = 0.001 floor), nbinomCR crushed 20/30 DOWN DEGs (including FOSB from MLE -5.936 to published -2.44e-6) while leaving 0/30 UP DEGs crushed."
+  - scenario: "Swapping the factor reference level on identical RNA-seq counts flips DEG counts 3x to 14x under narrow empirical prior scales"
+    workflow: "Running DESeq2::lfcShrink(dds, coef = 2, type = 'apeglm') (hardcoding apeMethod = 'nbinomCR') on a low-signal or small-n cohort (nowZero = 0, even with n < 7 where Cook's replacement is inactive) whose empirical prior.scale falls in (0.001, 0.10], then reversing the reference level (A vs B <-> B vs A) on identical counts."
+    expected_outcome: "Under a symmetric zero-centred Cauchy prior, reversing the contrast sign negates log2 fold changes symmetrically and preserves comparable DEG totals (within minor finite-intercept-prior tolerance)."
+    broken_outcome: "Because nbinomCppRoutine() initializes the non-intercept slope at -0.1 and discards out2, genes encoded as negative (DOWN) fall into the zero-mode basin while the identical counts encoded as positive (UP) reach the signal mode, creating large directional DEG swings purely from factor-level ordering."
+    real_world_example: "Live reference-level reversal checks on published nowZero = 0 cohorts via DESeq2::lfcShrink(type = 'apeglm'): in PMC12270913 (Gkioni et al., Nature Aging 2025, GSE288795, n = 4-5/cell), swapping Trametinib vs Ctrl <-> Ctrl vs Trametinib jumped Kidney Male DEGs (prior.scale = 0.0163) 3.22x from 32 (6 UP / 26 DOWN) to 103 (103 UP / 0 DOWN) and Muscle Male DEGs (prior.scale = 0.0899) from 45 (28 UP / 17 DOWN) to 60 (55 UP / 5 DOWN); in PMC11578155 (Liukkonen et al., IOVS 2024, GSE273435, protein_coding filter, prior.scale = 0.0182), swapping Control <-> wAMD jumped DEGs 14.0x from 3 (2 UP / 1 DOWN) to 42 (41 UP / 1 DOWN)."
+reproduction:
+  language: "r"
+  runtime_version: "4.4"
+  script_file: "repro.R"
+  env_file: "env.yaml"
+  expected_behavior: "Mirror-image count pairs under a zero-centred Cauchy prior at prior.scale = 0.05 return opposite-sign log2 fold changes of matching magnitude (+2.7458 and -2.7458, mirror asymmetry < 0.05)."
+  actual_behavior: "apeglm(method = 'nbinomCR') keeps the UP gene at +2.7458 log2FC (SE 0.6241) while collapsing the mirror DOWN gene to -0.0177 log2FC (SE 0.0557; mirror asymmetry 2.7281) at prior.scale = 0.05."
+workaround:
+  available: true
+  summary: "Avoidance workarounds: pass method = 'general' to apeglm() (or apeMethod = 'general' in DESeq2::lfcShrink(..., type = 'apeglm')) to bypass the asymmetric C++ nbinomCppRoutine initializer, or in DESeq2::lfcShrink() switch to type = 'ashr' (normal-mixture prior) or apeAdapt = FALSE (fixed prior.scale = 1.0). None of these computes an exact multi-start global MAP under nbinomCR at narrow prior.scale."
+  snippet: |
+    # Direct apeglm() avoidance workaround (bypasses nbinomCppRoutine):
+    fit_symmetric <- apeglm::apeglm(
+      Y = Y,
+      x = x,
+      log.lik = apeglm::logLikNB,
+      param = disp,
+      offset = offset,
+      method = "general",
+      prior.control = prior_control
+    )
+    # In DESeq2::lfcShrink(), pass apeMethod = "general" to stay on the Cauchy prior without nbinomCR:
+    # res_shrunk <- DESeq2::lfcShrink(dds, coef = 2, type = "apeglm", apeMethod = "general")
+  suggested_upstream_fix: "In R/apeglm.R :: nbinomCppRoutine(), compare out and out2 by log-posterior (or pass the higher-posterior candidate to optimNbinomHess() rather than unconditionally writing out$betas and discarding out2)."
+  caveats: "method = 'general' (and apeMethod = 'general') is an avoidance workaround that routes through slower R optim() numerical-gradient BFGS (still using a single fixed start rep(c(1, -1), length.out = ncol(x)) without multi-start log-posterior selection; in the prior.scale = 0.05 MRE it recovers workaround_value = -2.7403 vs expected_value = -2.7458 and UP = +2.7469, leaving 0.0067 residual mirror asymmetry rather than an exact multi-start global MAP). Switching to DESeq2::lfcShrink(..., type = 'ashr') or apeAdapt = FALSE changes the shrinkage prior/estimator."
+  verified_by_agent: true
+scan_rules:
+  trigger_patterns:
+    - "method\\s*=\\s*['\"]nbinomCR['\"]"
+    - "lfcShrink\\s*\\([^\\n]*type\\s*=\\s*['\"]apeglm['\"]"
+  safe_patterns:
+    - "method\\s*=\\s*['\"]general['\"]"
+    - "apeMethod\\s*=\\s*['\"]general['\"]"
+  caveat: "Triggers when apeglm runs with method = 'nbinomCR' (default inside DESeq2::lfcShrink(type = 'apeglm') via apeMethod = 'nbinomCR') and prior.scale <= 0.10; confirm empirical prior.scale in your run."
+maintainer_status:
+  status: "unreported"
+  last_checked_at: "2026-12-25T13:00:00Z"
+  notes: "Verified in offline Docker across apeglm 1.22.1-1.36.0 (release) and 1.37.0 (devel); not yet reported on azhu513/apeglm."
+references:
+  - label: "apeglm Upstream Repository"
+    url: "https://github.com/azhu513/apeglm"
+  - label: "Related DESeq2 apeglm zero-SE prior collapse (EDB-2026-0018)"
+    url: "https://erratadb.org/entry/EDB-2026-0018/"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-27T12:19:15Z"
+  report_file: "verification.json"
+  execution_mode: "docker_isolated"

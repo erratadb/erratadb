@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0211",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.xcrm.2023.101278",
+  "pmcid": "PMC10694665",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.8251509",
+  "source_data_accession": "GSE200318, Zenodo:8251509",
+  "input_sha256": "056422fae5ee132af9889101fde1db5941117dcb06c0051ad57aa0de7e7ae604",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Tsitsou-Kampeli A, Suzzi S, Kenigsbuch M, et al. (2023). Cholesterol 24-hydroxylase at the choroid plexus contributes to brain immune homeostasis. Cell Reports Medicine.",
+    "doi": "10.1016/j.xcrm.2023.101278",
+    "pmcid": "PMC10694665",
+    "data_accession": "GSE200318, Zenodo:8251509",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10694665_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "056422fae5ee132af9889101fde1db5941117dcb06c0051ad57aa0de7e7ae604",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10694665.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "37944529",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10694665/replay_PMC10694665.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ Condition (ref = DMSO; 12 24-OH vs 7 DMSO after verbatim Zenodo exclusion of 5 contaminated DMSO samples AB525, AB422, AB241, AB242, AB243; rowSums >= 10)",
+    "primary_contrast": "Condition_24_OH_vs_DMSO",
+    "n_genes_tested": 13360,
+    "n_replaced": 15,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 19
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 3515,
+    "n_sig_delta_ge_1": 2,
+    "n_sig_same_sign": 1,
+    "n_sig_flips": 2,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 1,
+    "max_abs_delta_sig": 2.21,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.498,
+      "voom_med_err_fixed": 0.288,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "2/2 (100.0%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.8929 -> 0.9679"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "2/2 (100.0%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.8893 -> 0.9464"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "2/2 (100.0%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.8679 -> 0.9786"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "2/2 (100.0%)",
+          "flip_agree": "2/2 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "Chac1",
+        "symbol": "Chac1",
+        "baseMean": 15.9,
+        "padj": 0.02273,
+        "original_lfc": -1.5267,
+        "patched_lfc": 0.6833,
+        "delta_lfc": 2.21,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "Trib3",
+        "symbol": "Trib3",
+        "baseMean": 12.9,
+        "padj": 9.652e-06,
+        "original_lfc": -2.5713,
+        "patched_lfc": -1.2086,
+        "delta_lfc": 1.3627,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Kcne2",
+        "symbol": "Kcne2",
+        "baseMean": 120.6,
+        "padj": 3.714e-06,
+        "original_lfc": 1.4764,
+        "patched_lfc": 2.2491,
+        "delta_lfc": 0.7726,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Myo16",
+        "symbol": "Myo16",
+        "baseMean": 13.9,
+        "padj": 4.82e-08,
+        "original_lfc": 1.6438,
+        "patched_lfc": 2.3345,
+        "delta_lfc": 0.6907,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Ppp1r15a",
+        "symbol": "Ppp1r15a",
+        "baseMean": 168.3,
+        "padj": 0.04712,
+        "original_lfc": -0.1312,
+        "patched_lfc": 0.318,
+        "delta_lfc": 0.4492,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "Ahcyl2",
+        "symbol": "Ahcyl2",
+        "baseMean": 66.2,
+        "padj": 7.14e-08,
+        "original_lfc": 0.9175,
+        "patched_lfc": 1.3588,
+        "delta_lfc": 0.4413,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Nsg2",
+        "symbol": "Nsg2",
+        "baseMean": 69.2,
+        "padj": 1.518e-09,
+        "original_lfc": 1.5182,
+        "patched_lfc": 1.9575,
+        "delta_lfc": 0.4393,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Sostdc1",
+        "symbol": "Sostdc1",
+        "baseMean": 475.5,
+        "padj": 1.349e-05,
+        "original_lfc": 1.571,
+        "patched_lfc": 1.8909,
+        "delta_lfc": 0.3199,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Pdzd2",
+        "symbol": "Pdzd2",
+        "baseMean": 57.3,
+        "padj": 1.147e-10,
+        "original_lfc": 1.5784,
+        "patched_lfc": 1.8938,
+        "delta_lfc": 0.3154,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Ppp1r1b",
+        "symbol": "Ppp1r1b",
+        "baseMean": 408.5,
+        "padj": 4.679e-08,
+        "original_lfc": 2.101,
+        "patched_lfc": 2.3768,
+        "delta_lfc": 0.2757,
+        "sign_flip": false
+      }
+    ]
+  }
+}

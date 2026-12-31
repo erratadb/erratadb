@@ -1,0 +1,126 @@
+schema_version: '1.0'
+entry_id: EDB-2026-0015
+effective_affected_ranges:
+- <5.0.1
+- '>=5.1.0, <5.1.2'
+open_ended_until_fixed: false
+first_affected_version: 3.42.4
+latest_upstream_version: 5.0.1
+last_upstream_check_at: '2026-12-27T12:16:08Z'
+tested_versions:
+- version: 3.42.4
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:16:08Z'
+  method: backtest_bisect
+  bioc_release: '3.17'
+  released_at: '2023-04-26'
+  expected_value: 0.1011
+  actual_value: -6.5581
+  metric_name: gene1_predFC_abs_error_log2
+  max_abs_diff: 6.6592
+  workaround_value: 0.1011
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 4.0.16
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:16:08Z'
+  method: backtest_bisect
+  bioc_release: '3.18'
+  released_at: '2023-10-25'
+  expected_value: 0.1011
+  actual_value: -6.5581
+  metric_name: gene1_predFC_abs_error_log2
+  max_abs_diff: 6.6592
+  workaround_value: 0.1011
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 4.2.2
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:16:08Z'
+  method: backtest_bisect
+  bioc_release: '3.19'
+  released_at: '2024-05-01'
+  expected_value: 0.1011
+  actual_value: -6.5581
+  metric_name: gene1_predFC_abs_error_log2
+  max_abs_diff: 6.6592
+  workaround_value: 0.1011
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 4.4.2
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:12:53Z'
+  method: sandbox_docker
+  bioc_release: '3.20'
+  released_at: '2024-10-30'
+  expected_value: 0.1011
+  actual_value: -6.5581
+  metric_name: gene1_predFC_abs_error_log2
+  max_abs_diff: 6.6592
+  workaround_value: 0.1011
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 4.6.3
+  ecosystem: bioconductor
+  status: install_unavailable
+  checked_at: '2026-12-27T12:16:08Z'
+  method: backtest_bisect
+  bioc_release: '3.21'
+  released_at: '2025-04-16'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Stage A binary install unavailable: Error: R package missing after Stage
+    A: edgeR
+
+    Execution halted'
+- version: 4.8.2
+  ecosystem: bioconductor
+  status: install_unavailable
+  checked_at: '2026-12-27T12:16:08Z'
+  method: backtest_bisect
+  bioc_release: '3.22'
+  released_at: '2025-10-30'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Stage A binary install unavailable: Error: R package missing after Stage
+    A: edgeR
+
+    Execution halted'
+- version: 4.10.7
+  ecosystem: bioconductor
+  status: install_unavailable
+  checked_at: '2026-12-27T12:16:08Z'
+  method: backtest_bisect
+  bioc_release: '3.23'
+  released_at: '2026-04-29'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Stage A binary install unavailable: Error: R package missing after Stage
+    A: edgeR
+
+    Execution halted'
+- version: 5.0.1
+  ecosystem: bioconductor
+  status: install_unavailable
+  checked_at: '2026-12-27T12:16:08Z'
+  method: backtest_bisect
+  bioc_release: '3.24'
+  released_at: '2026-11-26'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Stage A binary install unavailable: Error: R package missing after Stage
+    A: edgeR
+
+    Execution halted'
+git_origin:
+  repo_url: https://git.bioconductor.org/packages/edgeR
+  source_locations:
+  - R/predFC.R
+  earliest_commit_sha: 40084d48914b948541a4f7b3919f603ace2c7597
+  earliest_commit_date: '2012-01-12T05:16:43Z'
+  earliest_commit_subject: New function predFC for damping down fold changes.
+  checked_at: '2026-12-27T12:12:59Z'
+  evidence_kind: git_history_hint
+  origin_release_date: '2014-10-14'
+  origin_bioc_release: '3.0'
+fixed_in_version: 5.0.1

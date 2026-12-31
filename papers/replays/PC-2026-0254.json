@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0254",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41467-024-54371-2",
+  "pmcid": "PMC11603064",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE262368",
+  "source_data_accession": "GSE262368, GSE274102",
+  "input_sha256": "4d13d6f55df757d5b8b368f7dcd83debfb5372d6ebcae9a724a36d0f0b7041a1",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Yen A, Sarafinovska S, Chen X, et al. (2024). MYT1L deficiency impairs excitatory neuron trajectory during cortical development. Nature Communications.",
+    "doi": "10.1038/s41467-024-54371-2",
+    "pmcid": "PMC11603064",
+    "data_accession": "GSE262368, GSE274102",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11603064_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "4d13d6f55df757d5b8b368f7dcd83debfb5372d6ebcae9a724a36d0f0b7041a1",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11603064.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "39604385",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC11603064/replay_PMC11603064.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "UNAFFECTED_WORKFLOW_CONTROL",
+    "design_formula": "~ genotype (per-cluster pseudobulk across 36 P1 clusters; WT n=8 vs Het n=4)",
+    "primary_contrast": "genotype_Het_vs_WT",
+    "n_genes_tested": 3047,
+    "n_replaced": 1,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 12
+  },
+  "replay_finding": {
+    "published_status": "safe",
+    "mechanism": "Methods cite DESeq2 shrinkage, but direct comparison against published tables confirmed unshrunk DESeq2::results() MLEs were exported."
+  }
+}

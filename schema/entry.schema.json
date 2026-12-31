@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://erratadb.org/api/v1/schemas/entry.schema.json",
+  "title": "ErrataDBEntry",
+  "description": "Schema for an execution-verified scientific software correctness erratum.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "submitted_at",
+    "target",
+    "failure_mode",
+    "summary",
+    "severity",
+    "breakage_scenarios",
+    "reproduction",
+    "workaround",
+    "maintainer_status",
+    "verification"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^EDB-([0-9]{4}-[0-9]{4}|DRAFT-[0-9]+)$"
+    },
+    "domain": {
+      "type": "string",
+      "enum": [
+        "bioinformatics",
+        "statistics",
+        "scientific-computing",
+        "machine-learning",
+        "geosciences",
+        "physics",
+        "other"
+      ],
+      "default": "bioinformatics",
+      "description": "Primary scientific research domain of the affected software."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 160
+    },
+    "discovered_at": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Original discovery date (YYYY-MM-DD), distinct from submitted_at and verification.verified_at."
+    },
+    "submitted_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "submitted_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "handle": { "type": "string" },
+        "orcid": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$"
+        },
+        "anonymous": { "type": "boolean", "default": false },
+        "agent_assisted": { "type": "boolean", "default": true }
+      }
+    },
+    "credit": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Transparent discovery attribution (distinct from who filed the ErrataDB record).",
+      "properties": {
+        "discovered_by": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "prior_literature": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "notes": { "type": "string" }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package", "ecosystem", "affected_versions", "component"],
+      "properties": {
+        "package": { "type": "string", "minLength": 1 },
+        "ecosystem": {
+          "type": "string",
+          "enum": ["bioconductor", "cran", "pypi", "bioconda", "github", "cli"]
+        },
+        "affected_versions": {
+          "type": "string",
+          "description": "Human-readable summary of affected versions (e.g., '<=1.54.0 (default still affected in 1.54.1/1.55.3 unless useReplaced=TRUE)')."
+        },
+        "affected_version_ranges": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Machine-evaluable OR-ed version clauses for erratadb check (comma-separated AND clauses per element, e.g. ['<1.54.1', '>=1.55.0, <1.55.1'] or ['*']).",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "default_affected_in_latest": {
+          "type": "boolean",
+          "default": false,
+          "description": "True if the latest released package version still exhibits this bug under default settings."
+        },
+        "component": {
+          "type": "string",
+          "description": "Function, method, class, C/C++ routine, or CLI subcommand."
+        },
+        "source_locations": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Verified file:line references in upstream source."
+        },
+        "repo_url": { "type": "string", "format": "uri" },
+        "downstream_exposure": {
+          "type": "array",
+          "description": "Downstream wrappers, vendored copies, or AI skill packs known to inherit this defect.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "note"],
+            "properties": {
+              "name": { "type": "string" },
+              "ecosystem": { "type": "string" },
+              "note": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "defect_kind": {
+      "type": "string",
+      "enum": [
+        "code_defect",
+        "numerical_instability",
+        "statistical_miscalibration",
+        "paper_code_discrepancy",
+        "default_or_approximation_trap"
+      ],
+      "default": "code_defect"
+    },
+    "failure_mode": {
+      "type": "string",
+      "enum": [
+        "silent_corruption",
+        "statistical_miscalibration",
+        "data_drop_or_misalignment",
+        "crash_or_hang"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 40,
+      "maxLength": 2500
+    },
+    "severity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "trigger_conditions", "downstream_impact"],
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": ["critical", "high", "moderate", "low"],
+          "description": "Severity level: critical, high, moderate, or low."
+        },
+        "trigger_conditions": { "type": "string" },
+        "downstream_impact": { "type": "string" },
+        "estimated_prevalence": {
+          "type": "string",
+          "enum": ["default_usage", "common_option", "edge_case", "rare"]
+        },
+        "evidence_level": {
+          "type": "string",
+          "enum": ["synthetic_mre", "real_cohort_verified", "literature_audited"],
+          "default": "synthetic_mre"
+        },
+        "empirical_impact": {
+          "type": "string",
+          "description": "Verified paired before-vs-after numbers on real public cohorts or published studies (separate from the synthetic MRE)."
+        },
+        "unaffected_regimes": {
+          "type": "array",
+          "description": "Honest negative-control boundaries: regimes where workflows are confirmed NOT affected.",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "breakage_scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Proof-carrying real-world breakage scenarios demonstrating concretely how the bug corrupts or breaks scientific software workflows.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["scenario", "workflow", "expected_outcome", "broken_outcome"],
+        "properties": {
+          "scenario": { "type": "string", "minLength": 5 },
+          "workflow": { "type": "string", "minLength": 10 },
+          "expected_outcome": { "type": "string", "minLength": 5 },
+          "broken_outcome": { "type": "string", "minLength": 5 },
+          "real_world_example": { "type": "string" }
+        }
+      }
+    },
+    "reproduction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "runtime_version",
+        "script_file",
+        "env_file",
+        "expected_behavior",
+        "actual_behavior"
+      ],
+      "properties": {
+        "language": { "type": "string", "enum": ["r", "python"] },
+        "runtime_version": { "type": "string" },
+        "script_file": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+        "patch_file": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+        "env_file": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+        "expected_behavior": { "type": "string" },
+        "actual_behavior": { "type": "string" }
+      }
+    },
+    "workaround": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["available", "summary"],
+      "properties": {
+        "available": { "type": "boolean" },
+        "summary": { "type": "string" },
+        "snippet": {
+          "type": "string",
+          "description": "Copy-pasteable local workaround, guard, or monkey-patch snippet."
+        },
+        "suggested_upstream_fix": {
+          "type": "string",
+          "description": "Optional concise suggested code patch or design fix for upstream maintainers."
+        },
+        "caveats": { "type": "string" },
+        "verified_by_agent": { "type": "boolean", "default": false }
+      }
+    },
+    "maintainer_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "unreported",
+            "reported_no_response",
+            "reported_via_email",
+            "acknowledged",
+            "disputed_by_maintainer",
+            "claimed_design_choice",
+            "documented_limitation",
+            "wontfix",
+            "tracker_locked",
+            "no_public_tracker",
+            "unmaintained_upstream",
+            "opt_in_mitigation_only",
+            "patched_on_main_unreleased",
+            "patched_in_devel",
+            "patched_in_release",
+            "partially_patched"
+          ]
+        },
+        "upstream_issue_url": { "type": "string", "format": "uri" },
+        "upstream_pr_url": { "type": "string", "format": "uri" },
+        "staging_pr_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional link to an external or personal staging-fork pull request (distinct from true upstream PRs)."
+        },
+        "upstream_commit_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional direct link to an upstream merge commit (e.g. git.bioconductor.org or GitHub commit URL)."
+        },
+        "upstream_commits": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "patched_in_version": { "type": "string" },
+        "patched_in_devel_version": { "type": "string" },
+        "reported_at": { "type": "string", "format": "date" },
+        "last_checked_at": { "type": "string", "format": "date-time" },
+        "notes": { "type": "string" },
+        "maintainer_reply": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Optional formal technical response submitted directly by an upstream maintainer (Right of Reply).",
+          "properties": {
+            "author": { "type": "string" },
+            "posted_at": { "type": "string", "format": "date-time" },
+            "url": { "type": "string", "format": "uri" },
+            "summary": { "type": "string" },
+            "direct_submission": {
+              "type": "boolean",
+              "default": false,
+              "description": "True only when the reply was directly submitted by an upstream maintainer via Right of Reply (rather than summarized from a public upstream tracker)."
+            },
+            "source_channel": {
+              "type": "string",
+              "enum": ["public_forum_or_tracker", "official_contact_email", "right_of_reply"],
+              "description": "Where this response came from: a public forum/tracker/manual (with URL), a direct report via the official maintainer contact email, or a formal Right of Reply submitted for publication."
+            }
+          }
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "url"],
+        "properties": {
+          "label": { "type": "string" },
+          "url": { "type": "string", "format": "uri" }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["badge", "verified_at"],
+      "properties": {
+        "badge": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "verified",
+            "workaround_verified",
+            "unreproducible",
+            "needs_clarification",
+            "disputed"
+          ]
+        },
+        "verified_at": { "type": "string", "format": "date-time" },
+        "report_file": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+        "execution_mode": {
+          "type": "string",
+          "enum": ["docker_isolated", "cloudrun_isolated", "local_verified", "pending"]
+        },
+        "agent_model": { "type": "string" }
+      }
+    },
+    "scan_rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional declarative static-scanner rules enabling high-precision detection across arbitrary packages without hardcoded scanner evaluators.",
+      "properties": {
+        "package_aliases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "description": "Optional alternative import/module names or package aliases (e.g. ['sklearn'] for scikit-learn)."
+        },
+        "trigger_patterns": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "description": "Safe regex strings matched against masked code lines to detect vulnerable usage."
+        },
+        "safe_patterns": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "description": "Safe regex strings matched against masked code lines to detect explicit safe or patched mitigations."
+        },
+        "caveat": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional static-scan caveat surfaced alongside scanner findings."
+        }
+      }
+    }
+  }
+}

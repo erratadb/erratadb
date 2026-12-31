@@ -1,0 +1,114 @@
+schema_version: '1.0'
+entry_id: EDB-2026-0017
+effective_affected_ranges:
+- '>=0.1.0'
+open_ended_until_fixed: true
+first_affected_version: 0.1.0
+latest_upstream_version: 0.2.4
+last_upstream_check_at: '2026-12-26T12:54:32Z'
+tested_versions:
+- version: 0.1.0
+  ecosystem: cran
+  status: reproduced
+  checked_at: '2026-12-26T12:54:32Z'
+  method: backtest_bisect
+  expected_value: 2
+  actual_value: 1
+  metric_name: recovered_overlapping_modules
+  max_abs_diff: 1.0
+  workaround_value: 2
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 0.1.1
+  ecosystem: cran
+  status: reproduced
+  checked_at: '2026-12-26T12:54:32Z'
+  method: backtest_bisect
+  expected_value: 2
+  actual_value: 1
+  metric_name: recovered_overlapping_modules
+  max_abs_diff: 1.0
+  workaround_value: 2
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 0.1.2
+  ecosystem: cran
+  status: reproduced
+  checked_at: '2026-12-26T12:54:32Z'
+  method: backtest_bisect
+  expected_value: 2
+  actual_value: 1
+  metric_name: recovered_overlapping_modules
+  max_abs_diff: 1.0
+  workaround_value: 2
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 0.2.0
+  ecosystem: cran
+  status: reproduced
+  checked_at: '2026-12-26T12:54:32Z'
+  method: backtest_bisect
+  expected_value: 2
+  actual_value: 1
+  metric_name: recovered_overlapping_modules
+  max_abs_diff: 1.0
+  workaround_value: 2
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 0.2.1
+  ecosystem: cran
+  status: reproduced
+  checked_at: '2026-12-26T12:54:32Z'
+  method: backtest_bisect
+  expected_value: 2
+  actual_value: 1
+  metric_name: recovered_overlapping_modules
+  max_abs_diff: 1.0
+  workaround_value: 2
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 0.2.2
+  ecosystem: cran
+  status: reproduced
+  checked_at: '2026-12-26T12:54:32Z'
+  method: backtest_bisect
+  expected_value: 2
+  actual_value: 1
+  metric_name: recovered_overlapping_modules
+  max_abs_diff: 1.0
+  workaround_value: 2
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 0.2.3
+  ecosystem: cran
+  status: reproduced
+  checked_at: '2026-12-26T12:54:32Z'
+  method: backtest_bisect
+  expected_value: 2
+  actual_value: 1
+  metric_name: recovered_overlapping_modules
+  max_abs_diff: 1.0
+  workaround_value: 2
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 0.2.4
+  ecosystem: cran
+  status: reproduced
+  checked_at: '2026-12-26T12:53:11Z'
+  method: sandbox_docker
+  expected_value: 2
+  actual_value: 1
+  metric_name: recovered_overlapping_modules
+  max_abs_diff: 1.0
+  workaround_value: 2
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+git_origin:
+  repo_url: https://github.com/huangzhii/lmQCM
+  source_locations:
+  - R/localMaximumQCM.R
+  earliest_commit_sha: 108e377f9ee87fc06262f020057bae0d9b1c184a
+  earliest_commit_date: '2018-03-14T16:08:32-04:00'
+  earliest_commit_subject: update
+  checked_at: '2026-12-26T12:53:15Z'
+  evidence_kind: git_history_hint

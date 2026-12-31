@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0227",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1186/s40575-025-00141-2",
+  "pmcid": "PMC12063443",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE284559",
+  "source_data_accession": "GSE284559",
+  "input_sha256": "75aed44366dad9dd3242de832edd887f7abb72899d76b5a078fe3a006286e2e4",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Arnold SA, Llorens JEA, Cullen J, et al. (2025). Differential gene expression analysis in French bulldog high grade oligodendroglioma: breed-associated differences in tumor and tumor microenvironment gene expression. Companion Animal Health and Genetics.",
+    "doi": "10.1186/s40575-025-00141-2",
+    "pmcid": "PMC12063443",
+    "data_accession": "GSE284559",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12063443_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "75aed44366dad9dd3242de832edd887f7abb72899d76b5a078fe3a006286e2e4",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12063443.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42135822",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC12063443/replay_PMC12063443.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ breed (French_bulldog n=11 vs Control [4 boxers + 3 Boston terriers] n=7; unadjusted categorical design confirmed in XML Methods & DRUM readme_Arnold.txt)",
+    "primary_contrast": "breed_French_bulldog_vs_Control",
+    "n_genes_tested": 20885,
+    "n_replaced": 1000,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 18
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 58,
+    "n_sig_delta_ge_1": 1,
+    "n_sig_same_sign": 0,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 0,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 4.209,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 4.317,
+      "voom_med_err_fixed": 0.109,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.444 -> 0.7067"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.5996 -> 0.7315"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.4531 -> 0.672"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSCAFG00000016691_ANGPTL7",
+        "symbol": "ENSCAFG00000016691_ANGPTL7",
+        "baseMean": 20.1,
+        "padj": 0.04128,
+        "original_lfc": 2.8898,
+        "patched_lfc": -1.3191,
+        "delta_lfc": -4.209,
+        "sign_flip": true
+      }
+    ]
+  }
+}

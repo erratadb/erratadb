@@ -1,0 +1,136 @@
+{
+  "credit": {
+    "discovered_by": [
+      "Ben Kamholtz (@bennybuoy)"
+    ],
+    "notes": "Verified directly against recount3 S3 GTEx BLOOD/SKIN metadata, recount2 SRP012682 Rdata colData, TCGAbiolinks query.R, and Borzoi/NTv3 track catalogues on 26 December 2026 UTC."
+  },
+  "defect_class": "portal_comparator_mapping",
+  "domain": "bioinformatics",
+  "finding": "In recount3 GTEx BLOOD (1,048 runs; 1,030 unique SAMPIDs), 196 runs (18.7%; 188 SAMPIDs) are Cells - EBV-transformed lymphocytes, of which 182 remain inside SMAFRZE=RNASEQ (182 of 947, 19.2%). In recount3 GTEx SKIN (1,940 runs; 1,934 unique SAMPIDs), 520 runs (26.8%; 520 SAMPIDs) are Cells - Cultured fibroblasts, of which 504 remain inside SMAFRZE=RNASEQ (504 of 1,815, 27.8%). In recount2 SRP012682 (also wrapped by TCGAbiolinks::TCGAquery_recount2), rse_gene_blood.Rdata bundles 139 of 595 runs (23.4%; 118 of 511 USE ME) as EBV-transformed lymphocytes and rse_gene_skin.Rdata bundles 306 of 974 runs (31.4%; 284 of 891 USE ME) as transformed fibroblasts. In both Borzoi (targets_gtex.txt) and NTv3 (functional_tracks_metadata.csv), track GTEX-1I4MK-0002-SM-EZ6M9.1 (1 of 3 blood tracks) is EBV-transformed lymphocytes and GTEX-139TS-0008-SM-62LDG.1 (1 of 3 skin tracks) is cultured fibroblasts.",
+  "headline_metric": {
+    "expected": "0 cell-line runs in primary tissue buckets",
+    "label": "Cell-line runs pooled in recount3 BLOOD & SKIN (plus 1/3 AI tracks each)",
+    "observed": "196/1,048 BLOOD (18.7%); 520/1,940 SKIN (26.8%)",
+    "unit": "RNA-seq runs"
+  },
+  "id": "EDE-2026-0011",
+  "limitation": "These two GTEx cell-line groups are donor-derived non-cancer cell lines (EBV-immortalised B cells and cultured primary dermal fibroblasts), retained in GTEx RNASEQ freezes under explicit SMTSD labels for eQTL studies; this record documents broad-bucket mixing in downstream recomputes and model track labels rather than an upstream error in GTEx's freeze definition. Track metadata matches confirm label assignment in Borzoi and NTv3 catalogues without retraining either model.",
+  "linked_papers": [
+    {
+      "citation": "Dam et al. (2026), Frontiers in Molecular Medicine",
+      "doi": "10.3389/fmmed.2026.1763390",
+      "note": "Benchmarks CD19 exon 2 skipping against recount3/snapcount GTEx BLOOD (n = 1,048, pooling 852 Whole Blood and 196 EBV-transformed B-lymphocyte runs) labelled as healthy whole blood.",
+      "pmcid": "PMC12935319",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12935319/",
+      "year": 2026
+    },
+    {
+      "citation": "Kim et al. (2020), Scientific Reports",
+      "doi": "10.1038/s41598-020-69082-z",
+      "note": "Compares 470 TCGA-SKCM tumours against 974 unfiltered recount2 GTEx skin samples (via TCGAbiolinks::TCGAquery_recount2), which pool 306 transformed fibroblasts with 668 primary skin samples.",
+      "pmcid": "PMC7378165",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7378165/",
+      "year": 2020
+    },
+    {
+      "citation": "Burkhart et al. (2023), Patterns",
+      "doi": "10.1016/j.patter.2023.100758",
+      "note": "Clean prior art: explicitly identified and removed 306 transformed fibroblasts, 139 EBV lymphocytes, and 102 CML cell-line samples from recount2 GTEx.",
+      "pmcid": "PMC10382942",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10382942/",
+      "year": 2023
+    }
+  ],
+  "profile": "portal-cellline-mixing-v1",
+  "recommended_action": "Do not rely on SMAFRZE == 'RNASEQ' alone when using recount3 or recount2 GTEx BLOOD or SKIN as primary tissue baselines. Filter both SMAFRZE == 'RNASEQ' (or 'USE ME' in recount2) and !grepl('^Cells - ', SMTSD) to isolate primary Whole Blood or primary Skin (Sun Exposed / Not Sun Exposed). When interpreting Borzoi or NTv3 GTEx predictions, treat GTEX-1I4MK-0002-SM-EZ6M9.1 as EBV-transformed lymphocytes and GTEX-139TS-0008-SM-62LDG.1 as cultured dermal fibroblasts.",
+  "schema_version": "1.0",
+  "slice_sha256": "3af4cb6712eb4301c06df54f6a31c0cc52340edd75c706b925dc19a032e22bbf",
+  "sources": [
+    {
+      "name": "GTEx_Analysis_v10_Annotations_SampleAttributesDS.txt",
+      "retrieved_utc": "2026-12-26",
+      "sha256": "98c246b3855edf62cb050982a7ca50f3069d010624baea47ef84a9465900ca4b",
+      "size_bytes": 38497961,
+      "url": "https://storage.googleapis.com/adult-gtex/annotations/v10/metadata-files/GTEx_Analysis_v10_Annotations_SampleAttributesDS.txt"
+    },
+    {
+      "name": "gtex.gtex.BLOOD.MD.gz",
+      "retrieved_utc": "2026-12-26",
+      "sha256": "981795e5af8910c2a6c80cafff6b422d796729d38ea1993ae6be5d747e16e85f",
+      "size_bytes": 169147,
+      "url": "https://recount-opendata.s3.amazonaws.com/recount3/release/human/data_sources/gtex/metadata/OD/BLOOD/gtex.gtex.BLOOD.MD.gz"
+    },
+    {
+      "name": "gtex.gtex.SKIN.MD.gz",
+      "retrieved_utc": "2026-12-26",
+      "sha256": "246f2ffcfadf82d011515c7e810fd0145a1c5db48936c35562b1d58f504e3db4",
+      "size_bytes": 339490,
+      "url": "https://recount-opendata.s3.amazonaws.com/recount3/release/human/data_sources/gtex/metadata/IN/SKIN/gtex.gtex.SKIN.MD.gz"
+    },
+    {
+      "name": "rse_gene_blood.Rdata",
+      "retrieved_utc": "2026-12-26",
+      "sha256": "ebc27e3d60a85469cf91fb61df4fbeda9c091c2c8ece8e9d5f8b22bd4a63c043",
+      "size_bytes": 79525356,
+      "url": "https://duffel.rail.bio/recount/v2/SRP012682/rse_gene_blood.Rdata"
+    },
+    {
+      "name": "rse_gene_skin.Rdata",
+      "retrieved_utc": "2026-12-26",
+      "sha256": "3590189144246d7a67102dec625e1c4b380842f97b02241fd0e0c3ab5a79a710",
+      "size_bytes": 139927461,
+      "url": "https://duffel.rail.bio/recount/v2/SRP012682/rse_gene_skin.Rdata"
+    },
+    {
+      "name": "query.R",
+      "retrieved_utc": "2026-12-26",
+      "sha256": "28e776002338c761216093a933350cf0893112d0a28929348d3e2f1e40504217",
+      "size_bytes": 37629,
+      "url": "https://raw.githubusercontent.com/BioinformaticsFMRP/TCGAbiolinks/master/R/query.R"
+    },
+    {
+      "name": "targets_gtex.txt",
+      "retrieved_utc": "2026-12-26",
+      "sha256": "3d46b79e4af58d4b585064f602a311a6d80405d843a3300049d44e6a4493eac3",
+      "size_bytes": 14773,
+      "url": "https://raw.githubusercontent.com/calico/borzoi/main/examples/targets_gtex.txt"
+    },
+    {
+      "name": "functional_tracks_metadata.csv",
+      "retrieved_utc": "2026-12-26",
+      "sha256": "a34a045d78e64022fc3d35193baf8165146b3d378762f70cc87a1a46a40cf65a",
+      "size_bytes": 1235296,
+      "url": "https://huggingface.co/spaces/InstaDeepAI/ntv3_tracks/resolve/main/data/functional_tracks_metadata.csv"
+    }
+  ],
+  "submitted_at": "2026-12-26T09:00:00Z",
+  "submitted_by": {
+    "handle": "@bennybuoy",
+    "name": "Ben Kamholtz"
+  },
+  "summary": "GTEx includes donor-derived EBV-transformed lymphocytes (immortalised B-cell lines) under broad organ SMTS=Blood and cultured dermal fibroblasts under SMTS=Skin, keeping both inside its SMAFRZE=RNASEQ analysis freeze with explicit SMTSD prefixes ('Cells - '). Because recount3 and recount2 partition GTEx projects by broad SMTS without separating cell lines, loading BLOOD or SKIN (even after filtering SMAFRZE=RNASEQ) pulls 18.7-23.4% EBV lymphocytes into blood and 26.8-31.9% cultured fibroblasts into skin. Downstream, 1 of 3 GTEx RNA:blood tracks and 1 of 3 RNA:skin tracks in Borzoi and NTv3 resolve to these cell lines.",
+  "target": {
+    "accession": "SRP012682",
+    "component": "GTEx BLOOD and SKIN projects in recount3 and recount2, plus Borzoi and NTv3 GTEx tracks",
+    "modality": "bulk_rnaseq",
+    "portal": "GTEx",
+    "related_accessions": [
+      "GTEX",
+      "recount2",
+      "recount3",
+      "TCGAbiolinks",
+      "Borzoi",
+      "NTv3"
+    ],
+    "species": "Homo sapiens"
+  },
+  "title": "recount3 and recount2 GTEx BLOOD and SKIN projects bundle 19-31% EBV lymphocytes and cultured fibroblasts, and 1 of 3 Borzoi and NTv3 blood and skin tracks are cell lines",
+  "upstream_status": {
+    "last_checked_utc": "2026-12-26",
+    "notes": "Verified live S3 recount3 metadata, recount2 SRP012682 Rdata files, TCGAbiolinks query.R, Borzoi targets_gtex.txt, and NTv3 functional_tracks_metadata.csv on 26 December 2026 UTC.",
+    "status": "active"
+  },
+  "severity": "high",
+  "discovered_at": "2026-12-26"
+}

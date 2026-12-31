@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0119",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1371/journal.pcbi.1014134",
+  "pmcid": "PMC13061324",
+  "source_repo_url": "https://github.com/kdavydzenka/deconveilCaseStudies",
+  "source_data_accession": "TCGA",
+  "input_sha256": "8a667f31cbed23b991aec8d6c370dd5410f2d1c60ae5219071a05aa0c9419813",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Davydzenka K, Caravagna G, Sanguinetti G (2026). Extending differential gene expression testing to handle genome aneuploidy in cancer. PLOS Computational Biology.",
+    "doi": "10.1371/journal.pcbi.1014134",
+    "pmcid": "PMC13061324",
+    "data_accession": "TCGA",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13061324_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "8a667f31cbed23b991aec8d6c370dd5410f2d1c60ae5219071a05aa0c9419813",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13061324.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "41894415",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13061324/replay_PMC13061324.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition (matched TCGA Primary Tumor vs Solid Tissue Normal; normal=0 vs tumor=1; gene filter: mean_normal >= 10)",
+    "primary_contrast": "BRCA (matched 111 tumor vs 111 normal)",
+    "n_genes_tested": 22206,
+    "n_replaced": 1702,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 222
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 17079,
+    "n_sig_delta_ge_1": 360,
+    "n_sig_same_sign": 238,
+    "n_sig_flips": 195,
+    "n_hidden_degs_gained": 189,
+    "n_overstated_degs_lost": 189,
+    "max_abs_delta_sig": 9.8896,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.404,
+      "voom_med_err_fixed": 0.57,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "328/360 (91.1%)",
+          "flip_agree": "188/195 (96.4%)",
+          "spearman_bug_vs_fix": "0.379 -> 0.7871"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "327/360 (90.8%)",
+          "flip_agree": "185/195 (94.9%)",
+          "spearman_bug_vs_fix": "0.4408 -> 0.8268"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "323/360 (89.7%)",
+          "flip_agree": "174/195 (89.2%)",
+          "spearman_bug_vs_fix": "0.3417 -> 0.7401"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "320/360 (88.9%)",
+          "flip_agree": "186/195 (95.4%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "MYH7",
+        "symbol": "MYH7",
+        "baseMean": 6.6,
+        "padj": 0.02669,
+        "original_lfc": -8.9715,
+        "patched_lfc": 0.9182,
+        "delta_lfc": 9.8896,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "MYH2",
+        "symbol": "MYH2",
+        "baseMean": 17.6,
+        "padj": 1.386e-09,
+        "original_lfc": -11.0021,
+        "patched_lfc": -1.2178,
+        "delta_lfc": 9.7843,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "NRAP",
+        "symbol": "NRAP",
+        "baseMean": 7.3,
+        "padj": 0.0008471,
+        "original_lfc": -8.8941,
+        "patched_lfc": 0.8721,
+        "delta_lfc": 9.7662,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "COX6A2",
+        "symbol": "COX6A2",
+        "baseMean": 1.3,
+        "padj": 1.108e-06,
+        "original_lfc": -7.187,
+        "patched_lfc": 1.6835,
+        "delta_lfc": 8.8705,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "AGBL1",
+        "symbol": "AGBL1",
+        "baseMean": 1.3,
+        "padj": 0.0007751,
+        "original_lfc": -7.2104,
+        "patched_lfc": 1.1219,
+        "delta_lfc": 8.3323,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ACTN2",
+        "symbol": "ACTN2",
+        "baseMean": 58.9,
+        "padj": 3.168e-20,
+        "original_lfc": -5.9724,
+        "patched_lfc": 2.3209,
+        "delta_lfc": 8.2933,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "SLN",
+        "symbol": "SLN",
+        "baseMean": 11.2,
+        "padj": 3.41e-09,
+        "original_lfc": -6.7975,
+        "patched_lfc": 1.462,
+        "delta_lfc": 8.2595,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "MYLPF",
+        "symbol": "MYLPF",
+        "baseMean": 12.9,
+        "padj": 0.003643,
+        "original_lfc": -7.6379,
+        "patched_lfc": 0.4723,
+        "delta_lfc": 8.1102,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "LMOD2",
+        "symbol": "LMOD2",
+        "baseMean": 4.5,
+        "padj": 0.03109,
+        "original_lfc": -8.4499,
+        "patched_lfc": -0.4923,
+        "delta_lfc": 7.9576,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "MYL2",
+        "symbol": "MYL2",
+        "baseMean": 6.0,
+        "padj": 1.301e-05,
+        "original_lfc": -8.9476,
+        "patched_lfc": -1.1378,
+        "delta_lfc": 7.8097,
+        "sign_flip": false
+      }
+    ]
+  }
+}

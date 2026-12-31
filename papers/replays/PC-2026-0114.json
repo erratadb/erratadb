@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0114",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1167/iovs.63.5.17",
+  "pmcid": "PMC9123517",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE179603",
+  "source_data_accession": "GSE179603",
+  "input_sha256": "27b55a1727ad28e55ff3809521d512ae1ff864931e8a7fae64e0aa0d778b4051",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Laich Y, Wolf J, Hajdu RI, et al. (2022). Single-Cell Protein and Transcriptional Characterization of Epiretinal Membranes From Patients With Proliferative Vitreoretinopathy. Investigative Ophthalmology & Visual Science.",
+    "doi": "10.1167/iovs.63.5.17",
+    "pmcid": "PMC9123517",
+    "data_accession": "GSE179603",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9123517_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "27b55a1727ad28e55ff3809521d512ae1ff864931e8a7fae64e0aa0d778b4051",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9123517.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "35579905",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9123517/replay_PMC9123517.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "normal",
+    "design_formula": "~ group (PVR n=10, macular-pucker ERM/Gliosis n=10, macular-hole ILM n=7; all >= 7); paper: DESeq2 1.30.1 default params with lfcShrink type='normal'",
+    "primary_contrast": "PVR_vs_ILM (PVR n=10 vs macular-hole ILM n=7; ~ group, lfcShrink type='normal')",
+    "n_genes_tested": 30302,
+    "n_replaced": 3054,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 27
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 9297,
+    "n_sig_delta_ge_1": 470,
+    "n_sig_same_sign": 129,
+    "n_sig_flips": 343,
+    "n_hidden_degs_gained": 252,
+    "n_overstated_degs_lost": 1,
+    "max_abs_delta_sig": 8.0231,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 3.031,
+      "voom_med_err_fixed": 0.987,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "451/470 (96.0%)",
+          "flip_agree": "339/343 (98.8%)",
+          "spearman_bug_vs_fix": "0.62 -> 0.6811"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "439/470 (93.4%)",
+          "flip_agree": "323/343 (94.2%)",
+          "spearman_bug_vs_fix": "0.6689 -> 0.6373"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "459/470 (97.7%)",
+          "flip_agree": "342/343 (99.7%)",
+          "spearman_bug_vs_fix": "0.4345 -> 0.697"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "469/470 (99.8%)",
+          "flip_agree": "343/343 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000171401",
+        "symbol": "KRT13",
+        "baseMean": 11.5,
+        "padj": 0.001384,
+        "original_lfc": -4.7321,
+        "patched_lfc": 3.291,
+        "delta_lfc": 8.0231,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000106819",
+        "symbol": "ASPN",
+        "baseMean": 56.8,
+        "padj": 1.901e-08,
+        "original_lfc": -3.1578,
+        "patched_lfc": 4.6787,
+        "delta_lfc": 7.8364,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000272844",
+        "symbol": "ENSG00000272844",
+        "baseMean": 3.7,
+        "padj": 0.002905,
+        "original_lfc": -3.6583,
+        "patched_lfc": 3.3671,
+        "delta_lfc": 7.0254,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000148798",
+        "symbol": "INA",
+        "baseMean": 14.7,
+        "padj": 0.03213,
+        "original_lfc": -4.2541,
+        "patched_lfc": 2.7388,
+        "delta_lfc": 6.9929,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000276127",
+        "symbol": "ENSG00000276127",
+        "baseMean": 5.1,
+        "padj": 0.02852,
+        "original_lfc": -4.6814,
+        "patched_lfc": 2.1601,
+        "delta_lfc": 6.8414,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000261002",
+        "symbol": "VPS39-DT",
+        "baseMean": 1.7,
+        "padj": 0.02431,
+        "original_lfc": -4.1735,
+        "patched_lfc": 2.5552,
+        "delta_lfc": 6.7287,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000265413",
+        "symbol": "ENSG00000265413",
+        "baseMean": 6.3,
+        "padj": 3.086e-05,
+        "original_lfc": -2.5481,
+        "patched_lfc": 4.1488,
+        "delta_lfc": 6.6969,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000228252",
+        "symbol": "COL6A4P2",
+        "baseMean": 3.4,
+        "padj": 0.02929,
+        "original_lfc": -3.5669,
+        "patched_lfc": 2.8989,
+        "delta_lfc": 6.4658,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000265478",
+        "symbol": "ENSG00000265478",
+        "baseMean": 2.9,
+        "padj": 0.002256,
+        "original_lfc": -2.9731,
+        "patched_lfc": 3.467,
+        "delta_lfc": 6.4401,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000239774",
+        "symbol": "TTC14-DT",
+        "baseMean": 5.3,
+        "padj": 0.03141,
+        "original_lfc": -3.5784,
+        "patched_lfc": 2.7766,
+        "delta_lfc": 6.355,
+        "sign_flip": true
+      }
+    ]
+  }
+}

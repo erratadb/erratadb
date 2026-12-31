@@ -1,0 +1,154 @@
+id: EDB-2026-0008
+domain: "bioinformatics"
+title: "sva::ComBat_seq(shrink = TRUE) underflows NB densities to 0.0 and silently disables shrinkage in large batches (onset observed at n >= 54 in TCGA)"
+discovered_at: "2026-12-01"
+submitted_at: "2026-12-11T08:35:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Ben Kamholtz (@bennybuoy): diagnosed linear-space prod(dnbinom(...)) underflow across 89 TCGA batches and authored log-sum-exp PR #2"
+  notes: "Staged fix PR bennybuoy/sva-bioc-fixes#2 and upstream issue jtleek/sva-devel#66 were filed on 2026-12-01."
+target:
+  package: "sva"
+  ecosystem: "bioconductor"
+  affected_versions: "All tested Bioconductor release and devel versions (verified 3.48.0-3.62.1 release and 3.63.1 devel; unfixed, open-ended)"
+  affected_version_ranges:
+    - "*"
+  default_affected_in_latest: false
+  component: "ComBat_seq(shrink = TRUE) / monte_carlo_int_NB()"
+  source_locations:
+    - "R/helper_seq.R :: monte_carlo_int_NB (sva 3.54.0:8-42)"
+  repo_url: "https://github.com/jtleek/sva-devel"
+defect_kind: "numerical_instability"
+failure_mode: "statistical_miscalibration"
+summary: |
+  In Bioconductor sva, enabling empirical Bayes shrinkage via sva::ComBat_seq(..., shrink = TRUE) (and optionally shrink.disp = TRUE) silently disables shrinkage in large batches (empirical onset at n = 54 across 89 TCGA batches; 98.7-100% unshrunk at n >= 72) and reverts to raw unshrunk gene-wise GLM estimates with zero console warning.
+
+  In R/helper_seq.R :: monte_carlo_int_NB (sva 3.54.0:L8-42, since commit 8cfff1f24359 on 2019-12-20), multiplying NB densities in linear space via prod(dnbinom(...)) below a commented-out log-space attempt underflows binary64 past -708.40 / -745.13 to sum(LH) == 0, triggering unshrunk gamma_hat/phi_hat fallback and NaN weights. Default shrink = FALSE and small batches are immune.
+
+  Sandbox verification reproduced 100% unshrunk fallback at n = 150 across Bioconductor sva 3.48.0 through release 3.62.1 and devel 3.63.1. Although Bioconductor git still ships releases (3.62.1 / 3.63.1), the GitHub mirror jtleek/sva-devel has had zero commits since 2020; issue jtleek/sva-devel#66 and staged fix PR bennybuoy/sva-bioc-fixes#2 remain unmerged with no response.
+severity:
+  level: "high"
+  trigger_conditions: "ComBat_seq(..., shrink = TRUE) (with shrink.disp = FALSE or TRUE) when cumulative per-gene NB log-likelihood drops into IEEE-754 binary64 underflow (normal underflow below ~-708.4; subnormal rounding to exact 0.0 below ~-745.13), mathematically governed by batch sample size, count scale, and dispersion (observed onset at n >= 54 in TCGA cohorts, 98.7-100% disabled at n >= 72 in TCGA, n ~ 85-100 in lower-depth FFPE, and 100% at n = 150 in synthetic NB draws; gene.subset.n does not prevent underflow)."
+  downstream_impact: "Empirical Bayes shrinkage silently turns off on large batches while remaining active on smaller batches in the same cohort, shifting adjusted counts (up to 527,694 counts), biasing log2FCs (up to 1.056), and flipping downstream DESeq2/limma DE calls with zero warnings."
+  estimated_prevalence: "common_option"
+  evidence_level: "real_cohort_verified"
+  empirical_impact: >
+    Across 12 TCGA cohorts (89 Tissue Source Site [TSS] batches, n = 20-227, 150 top-expressed genes/cohort): 0.0%
+    unshrunk across all 58 / 58 batches with n <= 53, sharp onset at n = 54 (1.3% BRCA AC, 3.3% HNSC CR), ramping
+    through n = 55-69 (36.0% STAD n = 62, 90.0% KIRC n = 67, 96.0% BRCA n = 69), and 98.7-100.0% unshrunk across
+    all 23 / 23 batches with n >= 72 (max |delta gamma| = 3.8484 in KIRC; PR #2 log-sum-exp achieves 0.0% unshrunk
+    across all 89 / 89 batches). Across 6 end-to-end TCGA ComBat_seq(shrink = TRUE, shrink.disp = TRUE) + DESeq2
+    Tumor-vs-Normal panels (200 genes/cohort), PR #2 altered 56.5-100.0% of genes (max |delta Count| = 527,694 in
+    THCA), shifted |delta LFC| up to 1.056 (PRAD), and flipped 2-12 padj < 0.05 DEGs per 200-gene panel (BRCA: 12,
+    COAD: 9, PRAD: 8, THCA: 8, KIRC: 7, LUAD: 2). In a live shrink = TRUE, shrink.disp = FALSE replay on Ma et al.
+    (Mol. Cancer Res. 2023, PMC9991973, GSE214940, n = 392 FFPE prostate stroma), 98.0-100.0% of genes were altered
+    across k = 2..4 partitions (max |delta Count| = 87,594; 1-2 discordant limma p < 1e-3 genes), dropping to 0.0%
+    at balanced K = 6, 8 (n <= 66). Sensitivity replays on Lee et al. (Nat. Commun. 2024, GSE213647, n = 632) and
+    O'Grady et al. (Commun. Biol. 2025, GSE255724, n = 123) confirmed split-batch underflow (max |delta Count| =
+    44,978 and 45,527). In the isolated sandbox minimal reproducible example (MRE; sva 3.54.0-3.63.1, G = 80, n = 150,
+    gene.subset.n = 40), 100% (1.0) of genes reverted to raw gamma_hat vs 0% (0.0) with log-sum-exp (max_abs_shrinkage_shift = 0.5806).
+    Audit dossier wild prevalence: 9 NCBI PMC hits, 2 Europe PMC hits, and 352 GitHub code hits for
+    sva + ComBat_seq + shrink (plus verified published adoption in Yang et al., Plants 2026, PMC13363898).
+  unaffected_regimes:
+    - "Default ComBat_seq(shrink = FALSE), which bypasses monte_carlo_int_NB() completely."
+    - "Small batches where cumulative per-gene NB log-likelihood stays above IEEE-754 binary64 underflow (0.0% unshrunk across all 58 / 58 TCGA TSS batches with n <= 53, including all 8 TCGA-LUSC batches n = 20-53; exact onset shifts higher in lower-depth FFPE data, e.g. 0.0% affected in Ma et al. GSE214940 balanced K = 6 [n <= 66] and K = 8 [n = 49])."
+    - "Small-batch published shrink = TRUE cohorts well below the underflow threshold, such as Hu & Chen (Front. Genet. 2026, PMC13135866, n = 16, <= 10/batch) and Yang et al. (Plants 2026, PMC13363898, 15 maize datasets, mean ~19/batch)."
+    - "Continuous microarray or VST ComBat() workflows (which do not call monte_carlo_int_NB(); see EDB-2026-0007 for ComBat(par.prior = FALSE) underflow)."
+breakage_scenarios:
+  - scenario: "ComBat_seq(shrink = TRUE) silently returns unshrunk estimates for 100% of genes in a large batch"
+    workflow: "Calling ComBat_seq(counts, batch = batch, shrink = TRUE) (optionally with shrink.disp = TRUE) on a cohort containing a batch with n = 150 samples (or n >= 72 in standard-depth RNA-seq)."
+    expected_outcome: "gamma_star (and phi_star when shrink.disp = TRUE) posterior estimates shrink toward the empirical Bayes prior across genes with finite Monte Carlo weights."
+    broken_outcome: "Linear-space prod(dnbinom(...)) underflows to 0.0, causing monte_carlo_int_NB() to return gamma_star == gamma_hat (and phi_star == phi_hat) unchanged for 98.7-100% of genes with NaN weights and zero console warning."
+    real_world_example: "12-cohort TCGA 89-batch sweep: 98.7-100% unshrunk across all 23 / 23 batches with n >= 72 (max |delta gamma| = 3.8484 in KIRC); verified MRE at n = 150 yields 100% unshrunk vs 0% with log-sum-exp (max shift = 0.5806)."
+  - scenario: "Asymmetric multi-batch cohort suffers silent split shrinkage and flips downstream DESeq2 DEGs"
+    workflow: "Running ComBat_seq(counts, batch = batch, group = group, shrink = TRUE, shrink.disp = TRUE) on a multi-center cohort combining small batches (n <= 50) and large batches (n >= 75), followed by DESeq2 differential expression."
+    expected_outcome: "All batches receive consistent empirical Bayes shrinkage across genes."
+    broken_outcome: "Small batches are shrunk while large batches silently revert to unshrunk gene-wise GLM parameters inside the same harmonized matrix, distorting batch-corrected counts and flipping downstream DEGs."
+    real_world_example: "6 end-to-end TCGA DESeq2 panels: PR #2 shifted |delta Count| up to 527,694, |delta LFC| up to 1.056 (PRAD), and flipped 2-12 padj < 0.05 DEGs per 200-gene panel (BRCA: 12, COAD: 9, PRAD: 8, THCA: 8, KIRC: 7, LUAD: 2); Lee et al. (GSE213647) sensitivity replay left n = 383 and 169 batches 100% unshrunk while shrinking n = 80."
+  - scenario: "Large clinical FFPE RNA-seq cohort using shrink = TRUE before voom/limma loses shrinkage silently"
+    workflow: "Harmonizing an n = 392 FFPE cohort with ComBat_seq(counts, batch = batch, shrink = TRUE, shrink.disp = FALSE) followed by cyclic-loess voom/limma."
+    expected_outcome: "Empirical Bayes mean-effect shrinkage regularizes noisy batch parameters uniformly across all partitions."
+    broken_outcome: "Batches exceeding ~85-100 samples underflow even at lower FFPE sequencing depth, leaving 98-100% of genes altered relative to exact log-sum-exp shrinkage."
+    real_world_example: "Ma et al. (Mol. Cancer Res. 2023, PMC9991973, GSE214940, n = 392): live shrink = TRUE sensitivity replays altered 98.0-100.0% of genes at k = 2..4 (max |delta Count| = 87,594, 1-2 discordant limma p < 1e-3 genes)."
+reproduction:
+  language: "r"
+  runtime_version: "4.4"
+  script_file: "repro.R"
+  env_file: "env.yaml"
+  expected_behavior: "Log-space Monte Carlo NB integration produces shrunken gamma_star estimates (0% collapsed to raw gamma_hat, finite weights) at n = 150 using identical sampled gene subsets."
+  actual_behavior: "Stock sva:::monte_carlo_int_NB() underflows prod(dnbinom(...)) to 0.0 and silently returns gamma_star == gamma_hat for 100% of genes at n = 150."
+workaround:
+  available: true
+  summary: "For exact bug-free NB empirical Bayes shrinkage, bind the log-sum-exp monte_carlo_int_NB_fix() replacement into a cloned ComBat_seq wrapper (verified in repro.R) or apply attached PATCH-001.patch. Leaving shrink = FALSE is only an avoidance workaround returning unshrunk gene-wise GLM estimates (and passing gene.subset.n does NOT avoid underflow)."
+  snippet: |
+    # Exact log-sum-exp replacement for sva:::monte_carlo_int_NB() bound into a non-mutating ComBat_seq wrapper:
+    monte_carlo_int_NB_fix <- function(dat, mu, gamma, phi, gene.subset.n) {
+      weights <- pos_res <- list()
+      for (i in 1:nrow(dat)) {
+        m_i <- mu[-i, !is.na(dat[i, ])]
+        x <- dat[i, !is.na(dat[i, ])]
+        gamma_sub <- gamma[-i]
+        phi_sub <- phi[-i]
+        if (!is.null(gene.subset.n) & is.numeric(gene.subset.n) & length(gene.subset.n) == 1) {
+          mcint_ind <- sample(1:(nrow(dat) - 1), gene.subset.n, replace = FALSE)
+          m_i <- m_i[mcint_ind, ]
+          gamma_sub <- gamma_sub[mcint_ind]
+          phi_sub <- phi_sub[mcint_ind]
+          G_sub <- gene.subset.n
+        } else {
+          G_sub <- nrow(dat) - 1
+        }
+        log_LH <- sapply(1:G_sub, function(j) {
+          sum(dnbinom(x, mu = m_i[j, ], size = 1 / phi_sub[j], log = TRUE))
+        })
+        log_LH[is.na(log_LH)] <- -Inf
+        max_log_LH <- suppressWarnings(max(log_LH))
+        if (!is.finite(max_log_LH)) {
+          pos_res[[i]] <- c(gamma.star = as.numeric(gamma[i]), phi.star = as.numeric(phi[i]))
+          weights[[i]] <- as.matrix(rep(NA_real_, G_sub))
+        } else {
+          LH <- exp(log_LH - max_log_LH)
+          w_norm <- LH / sum(LH)
+          nz <- w_norm > 0
+          pos_res[[i]] <- c(
+            gamma.star = sum(gamma_sub[nz] * w_norm[nz]),
+            phi.star = sum(phi_sub[nz] * w_norm[nz])
+          )
+          weights[[i]] <- as.matrix(w_norm)
+        }
+      }
+      pos_res <- do.call(rbind, pos_res)
+      weights <- do.call(cbind, weights)
+      list(gamma_star = pos_res[, "gamma.star"], phi_star = pos_res[, "phi.star"], weights = weights)
+    }
+    env_fix <- new.env(parent = asNamespace("sva"))
+    env_fix$monte_carlo_int_NB <- monte_carlo_int_NB_fix
+    ComBat_seq_fix <- sva::ComBat_seq
+    environment(ComBat_seq_fix) <- env_fix
+    adj <- ComBat_seq_fix(counts, batch = batch, shrink = TRUE)
+  suggested_upstream_fix: "Compute sum(dnbinom(..., log = TRUE)) with shifted log-sum-exp weights in R/helper_seq.R :: monte_carlo_int_NB (sva 3.54.0:28-36; attached PATCH-001.patch / bennybuoy/sva-bioc-fixes PR #2, commit 138bb4a)."
+  caveats: "ComBat_seq_fix above matches attached PATCH-001.patch (commit 138bb4a) and repro.R verbatim, computing the exact log-sum-exp NB empirical Bayes posterior without underflow (restoring unshrunk fraction from 1.0 to 0.0 in verification.json, and matching linear-space monte_carlo_int_NB() on small n = 10 batches to 2.78e-17). By contrast, leaving shrink = FALSE is an avoidance option that skips empirical Bayes shrinkage altogether and returns unshrunk gene-wise GLM estimates (the same unshrunk estimator that buggy shrink = TRUE silently degenerates into on n >= 72 batches). Reducing gene.subset.n does NOT avoid underflow because underflow is driven by sample count n inside prod(dnbinom(x, ...)), not by the number of Monte Carlo candidate genes. Remember that ComBat_seq() outputs remain subject to match_quantiles() tail extrapolation (EDB-2026-0006), so pair ComBat_seq_fix with the EDB-2026-0006 post-adjustment guard or model batch directly in DESeq2/edgeR/limma."
+  verified_by_agent: true
+maintainer_status:
+  status: "reported_no_response"
+  upstream_issue_url: "https://github.com/jtleek/sva-devel/issues/66"
+  staging_pr_url: "https://github.com/bennybuoy/sva-bioc-fixes/pull/2"
+  last_checked_at: "2026-12-24T11:43:51Z"
+  notes: "Open on jtleek/sva-devel#66; live in Bioconductor sva release 3.62.1 and devel 3.63.1."
+references:
+  - label: "Upstream Issue jtleek/sva-devel#66"
+    url: "https://github.com/jtleek/sva-devel/issues/66"
+  - label: "Log-Sum-Exp Fix PR bennybuoy/sva-bioc-fixes#2"
+    url: "https://github.com/bennybuoy/sva-bioc-fixes/pull/2"
+  - label: "sva / ComBat Audit (Whetstone)"
+    url: "https://whetstone.com.au/combat-seq/"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-27T12:27:32Z"
+  report_file: "verification.json"
+  execution_mode: "docker_isolated"

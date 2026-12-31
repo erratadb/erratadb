@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0104",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41541-025-01234-6",
+  "pmcid": "PMC12357944",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "GTEx",
+  "input_sha256": "d404ed334642d075b51ee2c8f45a49e49e091838dce4b6498ff32f8afc6b71dc",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Chiaro J, Peltonen K, Õunap K, et al. (2025). Proteogenomic approach to immunopeptidomics of ovarian tumors identifies shared peptide vaccine candidates. npj Vaccines.",
+    "doi": "10.1038/s41541-025-01234-6",
+    "pmcid": "PMC12357944",
+    "data_accession": "GTEx",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12357944_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "d404ed334642d075b51ee2c8f45a49e49e091838dce4b6498ff32f8afc6b71dc",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12357944.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "40819132"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition (N=206: 11 HGSC vs 195 GTEx, lfcThreshold=1)",
+    "primary_contrast": "HGSC vs GTEx",
+    "n_genes_tested": 47703,
+    "n_replaced": 2470,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 206
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 32710,
+    "n_sig_delta_ge_1": 692,
+    "n_sig_same_sign": 489,
+    "n_sig_flips": 213,
+    "n_hidden_degs_gained": 268,
+    "n_overstated_degs_lost": 23,
+    "max_abs_delta_sig": 11.8262,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.651,
+      "voom_med_err_fixed": 1.542,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "514/692 (74.3%)",
+          "flip_agree": "197/213 (92.5%)",
+          "spearman_bug_vs_fix": "0.7083 -> 0.8059"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "515/692 (74.4%)",
+          "flip_agree": "188/213 (88.3%)",
+          "spearman_bug_vs_fix": "0.7245 -> 0.7959"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "467/692 (67.5%)",
+          "flip_agree": "176/213 (82.6%)",
+          "spearman_bug_vs_fix": "0.5642 -> 0.8016"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "602/692 (87.0%)",
+          "flip_agree": "205/213 (96.2%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000207392",
+        "symbol": "SNORA20",
+        "baseMean": 5.5,
+        "padj": 0.00244,
+        "original_lfc": 9.4053,
+        "patched_lfc": -2.4209,
+        "delta_lfc": -11.8262,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000251733",
+        "symbol": "SCARNA8",
+        "baseMean": 2.5,
+        "padj": 0.02129,
+        "original_lfc": 8.5506,
+        "patched_lfc": -3.2569,
+        "delta_lfc": -11.8074,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000212588",
+        "symbol": "SNORA26",
+        "baseMean": 44.0,
+        "padj": 1.463e-14,
+        "original_lfc": 6.107,
+        "patched_lfc": -4.9865,
+        "delta_lfc": -11.0935,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000274309",
+        "symbol": "SNORA71E",
+        "baseMean": 5.0,
+        "padj": 0.0001168,
+        "original_lfc": 6.2704,
+        "patched_lfc": -4.6329,
+        "delta_lfc": -10.9033,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000221164",
+        "symbol": "SNORA11F",
+        "baseMean": 3.4,
+        "padj": 0.007863,
+        "original_lfc": 8.5146,
+        "patched_lfc": -2.3407,
+        "delta_lfc": -10.8554,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000206612",
+        "symbol": "SNORA2A",
+        "baseMean": 3.7,
+        "padj": 0.001609,
+        "original_lfc": 6.5978,
+        "patched_lfc": -4.0336,
+        "delta_lfc": -10.6314,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000276884",
+        "symbol": "ENSG00000276884",
+        "baseMean": 2.9,
+        "padj": 0.007721,
+        "original_lfc": 6.7299,
+        "patched_lfc": -3.5975,
+        "delta_lfc": -10.3274,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000200983",
+        "symbol": "SNORA3A",
+        "baseMean": 7.4,
+        "padj": 0.0007604,
+        "original_lfc": 8.144,
+        "patched_lfc": -2.083,
+        "delta_lfc": -10.2271,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000273587",
+        "symbol": "SNORA78",
+        "baseMean": 5.6,
+        "padj": 0.001805,
+        "original_lfc": 7.7018,
+        "patched_lfc": -2.461,
+        "delta_lfc": -10.1629,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000226499",
+        "symbol": "ENSG00000226499",
+        "baseMean": 5.5,
+        "padj": 4.922e-05,
+        "original_lfc": 4.5179,
+        "patched_lfc": -4.7945,
+        "delta_lfc": -9.3123,
+        "sign_flip": true
+      }
+    ]
+  }
+}

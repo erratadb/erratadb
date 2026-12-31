@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0125",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1186/s12935-023-02863-4",
+  "pmcid": "PMC9922463",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE200175",
+  "source_data_accession": "GSE200175",
+  "input_sha256": "2e89867163da4f14a729208a1eca52b046583ede39df6e371d5f7ff40f71cb4b",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Saksis R, Rogoza O, Niedra H, et al. (2023). Transcriptome of GH-producing pituitary neuroendocrine tumours and models are significantly affected by somatostatin analogues. Cancer Cell International.",
+    "doi": "10.1186/s12935-023-02863-4",
+    "pmcid": "PMC9922463",
+    "data_accession": "GSE200175",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9922463_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "2e89867163da4f14a729208a1eca52b046583ede39df6e371d5f7ff40f71cb4b",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9922463.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "36774501",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9922463/replay_PMC9922463.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition (GH n=21 vs NFPA n=61, filter >=10 counts in >=7 samples); ~ therapy (SSA yes n=11 vs no n=9)",
+    "primary_contrast": "GH_vs_NFPA",
+    "n_genes_tested": 22668,
+    "n_replaced": 1601,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 82
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 10111,
+    "n_sig_delta_ge_1": 254,
+    "n_sig_same_sign": 210,
+    "n_sig_flips": 53,
+    "n_hidden_degs_gained": 192,
+    "n_overstated_degs_lost": 46,
+    "max_abs_delta_sig": 9.1069,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.378,
+      "voom_med_err_fixed": 0.62,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "204/254 (80.3%)",
+          "flip_agree": "52/53 (98.1%)",
+          "spearman_bug_vs_fix": "0.5864 -> 0.8302"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "188/254 (74.0%)",
+          "flip_agree": "53/53 (100.0%)",
+          "spearman_bug_vs_fix": "0.6328 -> 0.873"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "188/254 (74.0%)",
+          "flip_agree": "47/53 (88.7%)",
+          "spearman_bug_vs_fix": "0.4712 -> 0.733"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "252/254 (99.2%)",
+          "flip_agree": "52/53 (98.1%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000268297.1",
+        "symbol": "CLEC4GP1",
+        "baseMean": 7.0,
+        "padj": 1.437e-05,
+        "original_lfc": -0.2982,
+        "patched_lfc": -9.4051,
+        "delta_lfc": -9.1069,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000176798.3",
+        "symbol": "OR51L1",
+        "baseMean": 5.3,
+        "padj": 3.341e-07,
+        "original_lfc": -0.0464,
+        "patched_lfc": -6.6601,
+        "delta_lfc": -6.6137,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000254251.1",
+        "symbol": "ENSG00000254251",
+        "baseMean": 6.8,
+        "padj": 2.977e-07,
+        "original_lfc": -2.0088,
+        "patched_lfc": -6.9655,
+        "delta_lfc": -4.9567,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000164651.17",
+        "symbol": "SP8",
+        "baseMean": 5.2,
+        "padj": 3.999e-07,
+        "original_lfc": 1.5542,
+        "patched_lfc": 6.3846,
+        "delta_lfc": 4.8304,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000257178.5",
+        "symbol": "ENSG00000257178.5",
+        "baseMean": 3.5,
+        "padj": 0.003097,
+        "original_lfc": 0.448,
+        "patched_lfc": 5.1842,
+        "delta_lfc": 4.7362,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000197984.4",
+        "symbol": "OR51A8P",
+        "baseMean": 30.6,
+        "padj": 3.571e-11,
+        "original_lfc": -2.3242,
+        "patched_lfc": -7.0248,
+        "delta_lfc": -4.7006,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000285960.1",
+        "symbol": "ENSG00000285960.1",
+        "baseMean": 41.5,
+        "padj": 2.166e-08,
+        "original_lfc": -0.6826,
+        "patched_lfc": -5.1979,
+        "delta_lfc": -4.5153,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000163395.17",
+        "symbol": "IGFN1",
+        "baseMean": 2.3,
+        "padj": 0.003997,
+        "original_lfc": 2.03,
+        "patched_lfc": -2.466,
+        "delta_lfc": -4.496,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000169208.3",
+        "symbol": "OR10G3",
+        "baseMean": 25.6,
+        "padj": 5.107e-08,
+        "original_lfc": 0.0396,
+        "patched_lfc": -4.1215,
+        "delta_lfc": -4.1611,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000248810.2",
+        "symbol": "LINC02432",
+        "baseMean": 114.7,
+        "padj": 6.481e-11,
+        "original_lfc": 0.0074,
+        "patched_lfc": -4.1389,
+        "delta_lfc": -4.1464,
+        "sign_flip": true
+      }
+    ]
+  }
+}

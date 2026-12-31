@@ -1,0 +1,123 @@
+id: EDB-2026-0014
+domain: "bioinformatics"
+title: "limma moderated omnibus F-tests use shared unweighted cov.coefficients under 2D precision weights"
+discovered_at: "2026-12-03"
+submitted_at: "2026-12-11T09:05:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Ben Kamholtz (@bennybuoy): analytical 2D-weight omnibus F-test and basis-invariance MRE, exact_moderated_F() R helper, and O(1)-memory C QR Wald projection patch (PATCH-001)"
+target:
+  package: "limma"
+  ecosystem: "bioconductor"
+  affected_versions: "* (all current Bioconductor release <=4.0.1 and devel <=4.1.5 versions, including limma 4.0+ one-step lmFit(contrasts=))"
+  affected_version_ranges:
+    - "*"
+  default_affected_in_latest: true
+  component: "eBayes()$F / classifyTestsF() / topTable(coef = 1:k)"
+  source_locations:
+    - "R/lmfit.R :: lm.series (limma 4.0.1:180-198)"
+    - "R/lmfit.R :: gls.series (limma 4.0.1:362-379)"
+    - "R/ebayes.R :: eBayes (limma 4.0.1:23)"
+    - "R/decidetests.R :: classifyTestsF (limma 4.0.1:180-189,215-225)"
+  repo_url: "https://git.bioconductor.org/packages/limma"
+defect_kind: "default_or_approximation_trap"
+failure_mode: "statistical_miscalibration"
+summary: |
+  Per ?contrasts.fit and ?MArrayLM, storing one unweighted cov.coefficients matrix reflects limma's 2002-2004 runtime and memory design when gene-varying weights were uncommon. Through release 4.0.1 and devel 4.1.5, moderated omnibus F-tests (eBayes()$F, topTable(fit, coef = 1:k), nestedF / hierarchical decideTests()) still pass through classifyTestsF() using that shared matrix, even with one-step lmFit(..., contrasts = cm).
+
+  In R/lmfit.R (lm.series 4.0.1:180-198; gls.series 4.0.1:362-379), limma stores one unweighted cov.coefficients from QR <- qr(design), which R/decidetests.R :: classifyTestsF (4.0.1:180-189, 215-225) applies to every gene. Under 2D precision weights or gene-varying NAs, equivalent contrast bases give different omnibus F-statistics (F = 2.0 and 125.8582 vs exact 101.0 in the 6-sample MRE).
+
+  While limma >= 4.0.0 added one-step lmFit(..., contrasts = cm) for exact 1-df moderated t-tests under method = 'ls', omnibus F-tests remain unweighted through limma 4.1.5. An O(1)-memory C QR Wald projection patch (PATCH-001) and a pure-R helper (exact_moderated_F()) are provided below; published-literature replays are deferred pending a follow-up write-up.
+severity:
+  level: "moderate"
+  trigger_conditions: "Any multi-coefficient / ANOVA / time-course omnibus F-test (eBayes()$F, eBayes()$F.p.value, topTable(coef = 1:k), or decideTests(..., method = 'nestedF' | 'hierarchical')) on a 2D-weighted voom() or voomWithQualityWeights() fit (or a fit with gene-varying missing values), even in limma >= 4.0.0 using one-step lmFit(..., contrasts = cm)."
+  downstream_impact: "Biased moderated omnibus F-statistics and loss of contrast-basis invariance under 2D gene-varying weights (in the 6-sample analytical sandbox MRE: F = 2.0 for (B - A, C - A) and F = 125.8582 for (A - B, C - B) instead of exact 101.0 for both)."
+  estimated_prevalence: "default_usage"
+  evidence_level: "synthetic_mre"
+  empirical_impact: >
+    Self-contained synthetic sandbox MRE verification only (literature replays temporarily withheld from this
+    record pending a dedicated write-up): on the 6-sample 3-group ANOVA fixture with gene-varying weights,
+    equivalent rank-2 contrast bases produce F = 2.0 for (B - A, C - A) and F = 125.8582 for (A - B, C - B),
+    whereas the exact per-gene weighted Wald F-statistic equals 101.0 identically for both bases.
+  unaffected_regimes:
+    - "Unweighted fits or 1D sample-only weights tagged via asMatrixWeights(w, dim(E)) with attr(W, 'arrayweights') = TRUE and zero missing values."
+    - "Single-coefficient (1-df) moderated t-tests when fitted via limma >= 4.0.0 one-step lmFit(..., contrasts = cm) or direct coefficient re-parameterization (contrastAsCoef())."
+    - "decideTests(..., method = 'separate' | 'global') when paired with exact per-gene contrast SEs (uses marginal moderated t-statistics rather than omnibus F.p.value)."
+breakage_scenarios:
+  - scenario: "Two algebraically equivalent contrast matrices for the same 3-group ANOVA give different F-statistics"
+    workflow: "Testing H0: A = B = C under 2D voom/voomWithQualityWeights via makeContrasts(B - A, C - A) versus makeContrasts(A - B, C - B) followed by eBayes()$F."
+    expected_outcome: "Both contrast bases span the identical 2-df null subspace and yield identical moderated F-statistics and F.p.values."
+    broken_outcome: "Shared unweighted cov.coefficients assumes constant correlation +0.5 regardless of gene weights, violating subspace invariance and biasing F-statistics (in the 6-sample sandbox MRE: F = 2.0 for (B-A, C-A) and F = 125.8582 for (A-B, C-B) instead of exact 101.0 for both, a 123.8582 basis discrepancy)."
+    real_world_example: "Reproduced in isolated Docker on the self-contained 6-sample analytical fixture (repro.R)."
+  - scenario: "Hierarchical or nestedF multi-contrast classification gates on unweighted F.p.value"
+    workflow: "Calling decideTests(fit_eb, method = 'nestedF') or decideTests(fit_eb, method = 'hierarchical') on a 2D-weighted multi-contrast MArrayLM fit."
+    expected_outcome: "Both the initial omnibus F-test screen (F.p.value) and nestedF step-down classification reflect each gene's weighted contrast covariance."
+    broken_outcome: "R/decidetests.R :: decideTests.MArrayLM gates gene selection on p.adjust(object$F.p.value) < p.value (lines 132, 147) and nestedF calls classifyTestsF(object[sel, ]) (line 159), propagating the shared unweighted cov.coefficients approximation into per-contrast Up/Down decisions."
+    real_world_example: "Verified from R/decidetests.R :: decideTests.MArrayLM and classifyTestsF in limma 3.62.2 through 4.1.5."
+reproduction:
+  language: "r"
+  runtime_version: "4.4"
+  script_file: "repro.R"
+  env_file: "env.yaml"
+  expected_behavior: "Exact per-gene weighted Wald F-statistic equals 101.0 on the analytical 6-sample fixture and is strictly invariant to contrast basis choice."
+  actual_behavior: "limma eBayes()$F returns ~2.0 instead of 101.0 and violates subspace invariance across equivalent bases."
+workaround:
+  available: true
+  summary: "Compute the exact per-gene weighted Wald quadratic form Q_g = gamma_g^T (C^T (X^T W_g X)^(-1) C)^+ gamma_g / rank_g(C) divided by s2.post, and evaluate pf(F_exact, df1 = df1_vec, df2 = df.total, lower.tail = FALSE)."
+  snippet: |
+    # Exact per-gene moderated omnibus F-statistic for 2D weighted limma fits (works on 3.x & 4.x):
+    exact_moderated_F <- function(E, design, weights, contrasts, fit_eb) {
+      G <- nrow(E); p <- ncol(design)
+      contrasts <- as.matrix(contrasts)
+      F_exact <- rep(NA_real_, G); df1_vec <- rep(NA_integer_, G)
+      tol_est <- 1e-7 * max(1, max(abs(contrasts)))
+      for (g in seq_len(G)) {
+        w <- weights[g, ]; ok <- is.finite(E[g, ]) & is.finite(w) & w > 0
+        if (!any(ok)) next
+        Xw <- design[ok, , drop = FALSE] * sqrt(w[ok])
+        yw <- E[g, ok] * sqrt(w[ok])
+        qrX <- qr(Xw); r <- qrX$rank
+        if (r == 0L) next
+        R_full <- qr.R(qrX)[seq_len(r), , drop = FALSE]
+        R11 <- R_full[, seq_len(r), drop = FALSE]
+        piv <- qrX$pivot[seq_len(r)]
+        A <- forwardsolve(t(R11), contrasts[piv, , drop = FALSE])
+        if (r < p) {
+          nonpiv <- qrX$pivot[(r + 1L):p]
+          R12 <- R_full[, (r + 1L):p, drop = FALSE]
+          if (max(abs(contrasts[nonpiv, , drop = FALSE] - crossprod(R12, A))) > tol_est) next
+        }
+        beta <- qr.coef(qrX, yw)
+        gamma <- as.vector(crossprod(contrasts[piv, , drop = FALSE], beta[piv]))
+        sv <- svd(crossprod(A))
+        if (length(sv$d) == 0L || max(sv$d) <= 1e-10) next
+        keep <- sv$d > max(sv$d) * 1e-10
+        df1_vec[g] <- sum(keep)
+        Q <- sum((crossprod(sv$u[, keep, drop = FALSE], gamma)^2) / sv$d[keep])
+        F_exact[g] <- (Q / df1_vec[g]) / fit_eb$s2.post[g]
+      }
+      p_exact <- pf(F_exact, df1 = df1_vec, df2 = fit_eb$df.total, lower.tail = FALSE)
+      list(F = F_exact, F.p.value = p_exact)
+    }
+    # Usage after v <- voom(y, design) and fit_eb <- eBayes(lmFit(v, design)):
+    # res_F <- exact_moderated_F(v$E, design, v$weights, cm, fit_eb)
+  suggested_upstream_fix: "Compute exact O(1)-memory scalar per-gene unscaled Wald F inside C qrfit() using the already-available R_g^(-T) C projection (full C/R patch prepared for limma 4.1.3)."
+  caveats: "exact_moderated_F() computes the exact moderated omnibus Wald F-statistic on non-blocked lmFit(method = 'ls') fits (recovering F = 101.0 identically on both bases with 6.253e-13 basis difference in sandbox verification), reusing fit_eb$s2.post and fit_eb$df.total because empirical Bayes variance squeezing depends only on sigma and df.residual rather than cov.coefficients. Four scope limits apply: (1) blocked duplicateCorrelation() GLS fits require pre-whitening both design and E by the symmetric inverse square root V^(-1/2) of the block correlation matrix before weighting by sqrt(w); (2) lmFit(method = 'robust') fits use MASS::rlm() IRLS weights and are not covered by this LS formula; (3) when missing values reduce per-gene rank (qrX$rank < ncol(design)), exact_moderated_F() checks estimability of every contrast column via the QR nullspace relation C_nonpiv == R12^T R11^(-T) C_piv and returns NA_real_ whenever any contrast is non-estimable or rank 0; and (4) PATCH-001.patch computes exact O(1)-memory scalar F.unscaled / F.df1 for full-fit omnibus tests from lmFit(..., contrasts = cm) / voomLmFit(..., contrasts = cm) (covering eBayes()$F, multi-column topTable(fit, coef = 1:k), and the initial omnibus F-gate of decideTests(method = 'nestedF' | 'hierarchical')), whereas column-subset omnibus tests (fit[, 2:k] or topTable(fit, coef = 2:k)) clear F.unscaled in R/subsetting.R and fall back to shared cov.coefficients (refit with lmFit(..., contrasts = cm_sub) or call exact_moderated_F() instead), and subsequent nestedF step-down peeling (j >= 2 in R/decidetests.R :: classifyTestsF()) still uses shared cor.matrix due to O(1)-memory scalar storage."
+  verified_by_agent: true
+maintainer_status:
+  status: "documented_limitation"
+  last_checked_at: "2026-12-25T13:00:00Z"
+  notes: "As documented in ?contrasts.fit and ?MArrayLM, storing a single unweighted cov.coefficients matrix on the fitted object reflects limma's original 2002-2004 computation-time and memory design from when gene-varying weights were uncommon. While limma >= 4.0.0 added one-step lmFit(..., contrasts = cm) for exact 1-df moderated t-tests, omnibus F-tests in classifyTestsF() remain unweighted through release 4.0.1 (checked 19 Dec 2026) and devel 4.1.5 (checked 24 Dec 2026); an O(1)-memory C QR Wald projection patch (PATCH-001) is attached. Published-literature replays are held pending a separate follow-up write-up."
+references:
+  - label: "Bioconductor limma Package"
+    url: "https://bioconductor.org/packages/limma"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-31T06:39:24Z"
+  report_file: "verification.json"
+  execution_mode: "docker_isolated"

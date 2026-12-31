@@ -1,0 +1,110 @@
+schema_version: '1.0'
+entry_id: EDB-2026-0011
+effective_affected_ranges:
+- '>=3.61.8, <4.0.1'
+- '>=4.1.0, <4.1.1'
+open_ended_until_fixed: false
+first_affected_version: 3.62.2
+fixed_in_version: 4.0.1
+latest_upstream_version: 4.0.1
+last_upstream_check_at: '2026-12-27T12:15:54Z'
+tested_versions:
+- version: 3.58.1
+  ecosystem: bioconductor
+  status: api_incompatible
+  checked_at: '2026-12-27T12:15:54Z'
+  method: backtest_bisect
+  bioc_release: '3.18'
+  released_at: '2023-10-25'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'API incompatible (exit=1): [runner] Missing result JSON block'
+- version: 3.60.6
+  ecosystem: bioconductor
+  status: api_incompatible
+  checked_at: '2026-12-27T12:15:54Z'
+  method: backtest_bisect
+  bioc_release: '3.19'
+  released_at: '2024-05-01'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'API incompatible (exit=1): [runner] Missing result JSON block'
+- version: 3.62.2
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:15:12Z'
+  method: sandbox_docker
+  bioc_release: '3.20'
+  released_at: '2024-10-30'
+  expected_value: 0
+  actual_value: 16.8452
+  metric_name: max_abs_df2_shrunk_error_vs_pass2_exact
+  max_abs_diff: 16.8452
+  workaround_value: 0
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 3.64.3
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:15:54Z'
+  method: backtest_bisect
+  bioc_release: '3.21'
+  released_at: '2025-04-16'
+  expected_value: 0
+  actual_value: 16.8452
+  metric_name: max_abs_df2_shrunk_error_vs_pass2_exact
+  max_abs_diff: 16.8452
+  workaround_value: 0
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 3.66.0
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:15:54Z'
+  method: backtest_bisect
+  bioc_release: '3.22'
+  released_at: '2025-10-30'
+  expected_value: 0
+  actual_value: 16.8452
+  metric_name: max_abs_df2_shrunk_error_vs_pass2_exact
+  max_abs_diff: 16.8452
+  workaround_value: 0
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 3.68.5
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:15:54Z'
+  method: backtest_bisect
+  bioc_release: '3.23'
+  released_at: '2026-04-29'
+  expected_value: 0
+  actual_value: 16.8452
+  metric_name: max_abs_df2_shrunk_error_vs_pass2_exact
+  max_abs_diff: 16.8452
+  workaround_value: 0
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 4.0.1
+  ecosystem: bioconductor
+  status: not_reproduced
+  checked_at: '2026-12-27T12:15:54Z'
+  method: backtest_bisect
+  bioc_release: '3.24'
+  released_at: '2026-11-26'
+  expected_value: 0
+  actual_value: 0
+  metric_name: max_abs_df2_shrunk_error_vs_pass2_exact
+  max_abs_diff: 0.0
+  workaround_value: 0
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+git_origin:
+  repo_url: https://git.bioconductor.org/packages/limma
+  source_locations:
+  - R/fitFDistUnequalDF1.R
+  earliest_commit_sha: 06b40bb3f4b372d19303a14a1fb7044353bc8b04
+  earliest_commit_date: '2024-08-02T10:35:56+10:00'
+  earliest_commit_subject: Add fitFDistUnequalDF1.R (part of limma 3.61.8)
+  checked_at: '2026-12-27T12:15:20Z'
+  evidence_kind: git_history_hint
+  origin_release_date: '2024-10-30'
+  origin_bioc_release: '3.20'

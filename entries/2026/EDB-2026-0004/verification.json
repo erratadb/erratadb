@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "entry_id": "EDB-2026-0004",
+  "executed_at": "2026-12-27T12:14:23Z",
+  "execution_mode": "docker_isolated",
+  "network_disabled": true,
+  "dependency_prep_network": true,
+  "mre_execution_network": false,
+  "container_image": "erratadb-sandbox-py:local",
+  "container_image_digest": "sha256:995a971b10512c21180623a0dcb4dedd62c6367c4887ea3e52f40c264b4be5c5",
+  "runner_identity": "erratadb/erratadb/.github/workflows/verify-submission.yml@refs/pull/39/merge",
+  "target_package_verified": true,
+  "observed_target_version": "0.7.0",
+  "sandbox_execution_status": "passed",
+  "scientific_audit_status": "audited_passed",
+  "audited_by": null,
+  "proposed_badge": "workaround_verified",
+  "input_digests": {
+    "entry.yaml#scientific_spec": "37c83176eee0c5c56fe4eeca772b493b9768e55cbe00c366258214bcb46cbafa",
+    "repro.py": "08b498c2e9fedf8d3e6b4dc6cdde82032cf16c6f2212107ad2e5eb5a803fab08",
+    "env.yaml": "d63136972ccbd91ee70d45ced080908e6ac85f1b81abff7aa280ba3bbd9e1d10",
+    "manifest_files": {
+      "entry.scientific.json": "37c83176eee0c5c56fe4eeca772b493b9768e55cbe00c366258214bcb46cbafa",
+      "env.yaml": "d63136972ccbd91ee70d45ced080908e6ac85f1b81abff7aa280ba3bbd9e1d10",
+      "repro.py": "08b498c2e9fedf8d3e6b4dc6cdde82032cf16c6f2212107ad2e5eb5a803fab08"
+    },
+    "policy_text_sha256": "8dbaa4a6340da2e409d6854d76900bbf288b1e1125e322b83f47e79604293cf8",
+    "version_matrix_sha256": "dea605292e5b015d9cc96b155e81f934d481339074956fd430289bd4c364ea2e"
+  },
+  "installed_packages": {
+    "anndata": "0.13.5",
+    "numpy": "2.5.5",
+    "pandas": "2.3.3",
+    "pydeseq2": "0.7.0",
+    "scipy": "1.18.1"
+  },
+  "runtime_info": "Python 3.12.16",
+  "repro_execution": {
+    "exit_code": 0,
+    "runtime_ms": 6433,
+    "timed_out": false,
+    "reproduced": true,
+    "metric_name": "G0_ko_vs_wt_shrunk_lfc_sign_flip",
+    "expected_value": 3.333686,
+    "actual_value": -3.336981,
+    "max_abs_diff": 6.670667,
+    "discrepancy_resolved": true,
+    "workaround_value": 3.333686,
+    "details": {
+      "pydeseq2_version": "0.7.0",
+      "G0_unshrunk_lfc": 3.340839,
+      "G0_wald_stat_unchanged": 38.60463,
+      "G0_bug_shrunk_lfc": -3.336981,
+      "G0_workaround_shrunk_lfc": 3.333686
+    },
+    "stdout_excerpt": "---ERRATADB_RESULT_JSON_BEGIN---\n{\"schema_version\": \"1.0\", \"reproduced\": true, \"metric_name\": \"G0_ko_vs_wt_shrunk_lfc_sign_flip\", \"expected_value\": 3.333686, \"actual_value\": -3.336981, \"max_abs_diff\": 6.670667, \"workaround_tested\": true, \"discrepancy_resolved\": true, \"workaround_value\": 3.333686, \"details\": {\"pydeseq2_version\": \"0.7.0\", \"G0_unshrunk_lfc\": 3.340839, \"G0_wald_stat_unchanged\": 38.60463, \"G0_bug_shrunk_lfc\": -3.336981, \"G0_workaround_shrunk_lfc\": 3.333686}}\n---ERRATADB_RESULT_JSON_END---\n---ERRATADB_WRAPPER_SENTINEL:0c12441b153443bd9991bae57624ed3e---\n---ERRATADB_RESULT_JSON_BEGIN---\n{\n  \"schema_version\": \"1.0\",\n  \"reproduced\": true,\n  \"metric_name\": \"G0_ko_vs_wt_shrunk_lfc_sign_flip\",\n  \"expected_value\": 3.333686,\n  \"actual_value\": -3.336981,\n  \"max_abs_diff\": 6.670667,\n  \"workaround_tested\": true,\n  \"discrepancy_resolved\": true,\n  \"workaround_value\": 3.333686,\n  \"details\": {\n    \"pydeseq2_version\": \"0.7.0\",\n    \"G0_unshrunk_lfc\": 3.340839,\n    \"G0_wald_stat_unchanged\": 38.60463,\n    \"G0_bug_shrunk_lfc\": -3.336981,\n    \"G0_workaround_shrunk_lfc\": 3.333686\n  }\n}\n---ERRATADB_RESULT_JSON_END---\n---ERRATADB_RUNTIME_BEGIN---\nPython 3.12.16\n---ERRATADB_RUNTIME_END---",
+    "stderr_excerpt": "/env/venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3862: RuntimeWarning: Mean of empty slice\n  return _methods._mean(a, axis=axis, dtype=dtype,\n/env/venv/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide\n  ret = ret.dtype.type(ret / rcount)\n/env/venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:2366: RuntimeWarning: invalid value encountered in slogdet\n  sign, logdet = _umath_linalg.slogdet(a, signature=signature)\n/env/venv/lib/python3.12/site-packages/pydeseq2/dds.py:754: UserWarning: The dispersion trend curve fitting did not converge. Switching to a mean-based dispersion trend.\n  self._fit_parametric_dispersion_trend(vst)"
+  },
+  "workaround_execution": {
+    "tested": true,
+    "mode": "inline_paired",
+    "exit_code": null,
+    "runtime_ms": null,
+    "discrepancy_resolved": true,
+    "workaround_value": 3.333686,
+    "stdout_excerpt": "",
+    "stderr_excerpt": ""
+  },
+  "auditor_verdict": {
+    "agent_model": "maintainer:bennybuoy",
+    "auditor_mode": "human_verified_audit",
+    "reviewer": "bennybuoy",
+    "audited_at": "2026-12-27T12:28:57Z",
+    "bound_execution_report_sha256": "10ec31a824caebc54cd2dc40f414c33ed96f0d0abbfb2d32bede63f986a35b1c",
+    "bound_scientific_spec_sha256": "37c83176eee0c5c56fe4eeca772b493b9768e55cbe00c366258214bcb46cbafa",
+    "badge": "workaround_verified",
+    "severity_validated": true,
+    "validated_severity": "high",
+    "severity_rationale": "Triple-blind launch audit receipt parity and range fixes verified.",
+    "workaround_verified": true,
+    "upstream_vs_misuse": "genuine_upstream_defect",
+    "honesty_check_passed": true,
+    "technical_honest": true,
+    "verdict": "verified",
+    "confidence": 1.0,
+    "policy_safe": true,
+    "policy_flags": [],
+    "auto_publish_eligible": true,
+    "concise_audit_summary": "Triple-blind launch audit receipt parity and range fixes verified.",
+    "dossier_sha256": "db594ef6a5e5e104566fe09c08946a07dc51dbccae280075391a77ed0a9d9c9b"
+  },
+  "badge": "workaround_verified",
+  "integrity": {
+    "report_sha256": "9275d6f81c6e998124fc882546f84c6b93beeb60bb278ab9a91b3c2081ec131d",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "UBDYOukryEuR4xU3Fg6yP02akf+DPDrK6FB6jvR3XNAHpxcdTXxZbZ97qfORWB/bvw541gldDaRLjQsuK73sAg==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "ba96eb08b22bcddae4b06736408c69606004a88079adae7bc2c9ad1b0856766a",
+    "runner_identity": "erratadb/erratadb-platform/.github/workflows/promote-remote-db.yml@refs/heads/main (db-run:52106504491)",
+    "git_commit_sha": "d4fd9a2a7585de5664055e0fb9b96d5ef57ec99d"
+  }
+}

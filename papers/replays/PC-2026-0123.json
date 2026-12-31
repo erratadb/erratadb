@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0123",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3389/fimmu.2026.1894080",
+  "pmcid": "PMC13526953",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA-PAAD",
+  "input_sha256": "e9fe17962c13d2f883b73f0963002eb48d81361bdaa96c31ac11e61f2e205b44",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Wolf CL, Ruiz RK, Khou S, et al. (2026). Plectin promotes an aggressive phenotype and represses cytotoxic T cell activity in pancreatic cancer. Frontiers in Immunology.",
+    "doi": "10.3389/fimmu.2026.1894080",
+    "pmcid": "PMC13526953",
+    "data_accession": "TCGA-PAAD",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13526953_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "e9fe17962c13d2f883b73f0963002eb48d81361bdaa96c31ac11e61f2e205b44",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13526953.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42676425"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ quartiles (N=178 TCGA-PAAD, Q4 vs Q1)",
+    "primary_contrast": "PLEC Q4 vs Q1",
+    "n_genes_tested": 24443,
+    "n_replaced": 1132,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 178
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 14115,
+    "n_sig_delta_ge_1": 277,
+    "n_sig_same_sign": 228,
+    "n_sig_flips": 71,
+    "n_hidden_degs_gained": 77,
+    "n_overstated_degs_lost": 103,
+    "max_abs_delta_sig": 5.1361,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.659,
+      "voom_med_err_fixed": 0.461,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "239/277 (86.3%)",
+          "flip_agree": "66/71 (93.0%)",
+          "spearman_bug_vs_fix": "0.6495 -> 0.8506"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "243/277 (87.7%)",
+          "flip_agree": "67/71 (94.4%)",
+          "spearman_bug_vs_fix": "0.7389 -> 0.9088"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "234/277 (84.5%)",
+          "flip_agree": "66/71 (93.0%)",
+          "spearman_bug_vs_fix": "0.6256 -> 0.8175"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "261/277 (94.2%)",
+          "flip_agree": "66/71 (93.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000160349.10",
+        "symbol": "LCN1",
+        "baseMean": 7.1,
+        "padj": 0.004716,
+        "original_lfc": -4.1408,
+        "patched_lfc": 0.9954,
+        "delta_lfc": 5.1361,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000184530.9",
+        "symbol": "C6orf58",
+        "baseMean": 43.6,
+        "padj": 4.233e-28,
+        "original_lfc": -8.9497,
+        "patched_lfc": -4.2446,
+        "delta_lfc": 4.7051,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000231881.2",
+        "symbol": "ENSG00000231881.2",
+        "baseMean": 51.3,
+        "padj": 4.868e-20,
+        "original_lfc": -1.5734,
+        "patched_lfc": 2.8689,
+        "delta_lfc": 4.4423,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000184502.4",
+        "symbol": "GAST",
+        "baseMean": 39.1,
+        "padj": 1.569e-12,
+        "original_lfc": -8.6239,
+        "patched_lfc": -4.2954,
+        "delta_lfc": 4.3284,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000110680.13",
+        "symbol": "CALCA",
+        "baseMean": 10.5,
+        "padj": 0.0005947,
+        "original_lfc": -5.5891,
+        "patched_lfc": -1.4263,
+        "delta_lfc": 4.1628,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000141434.12",
+        "symbol": "MEP1B",
+        "baseMean": 24.3,
+        "padj": 1.335e-08,
+        "original_lfc": -6.5469,
+        "patched_lfc": -2.5156,
+        "delta_lfc": 4.0313,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000170419.11",
+        "symbol": "VSTM2A",
+        "baseMean": 22.9,
+        "padj": 1.013e-06,
+        "original_lfc": -5.8648,
+        "patched_lfc": -1.9474,
+        "delta_lfc": 3.9173,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000116176.6",
+        "symbol": "TPSG1",
+        "baseMean": 72.5,
+        "padj": 4.716e-14,
+        "original_lfc": 1.2442,
+        "patched_lfc": -2.6295,
+        "delta_lfc": -3.8737,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000197273.4",
+        "symbol": "GUCA2A",
+        "baseMean": 21.4,
+        "padj": 4.286e-05,
+        "original_lfc": 2.1727,
+        "patched_lfc": -1.697,
+        "delta_lfc": -3.8697,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000162670.11",
+        "symbol": "BRINP3",
+        "baseMean": 10.7,
+        "padj": 0.003436,
+        "original_lfc": 2.841,
+        "patched_lfc": -0.9268,
+        "delta_lfc": -3.7678,
+        "sign_flip": true
+      }
+    ]
+  }
+}

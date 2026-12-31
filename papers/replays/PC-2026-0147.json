@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0147",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3389/fimmu.2021.666163",
+  "pmcid": "PMC8202013",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC8202013)",
+  "input_sha256": "225110752b5d064896ab6e8b4a0c6376504b8c880e0c0f7b7c318528bfb331bf",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Bibert S, Guex N, Lourenco J, et al. (2021). Transcriptomic Signature Differences Between SARS-CoV-2 and Influenza Virus Infected Patients. Frontiers in Immunology.",
+    "doi": "10.3389/fimmu.2021.666163",
+    "pmcid": "PMC8202013",
+    "data_accession": "Open-data supplement (PMC8202013)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC8202013_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "225110752b5d064896ab6e8b4a0c6376504b8c880e0c0f7b7c318528bfb331bf",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC8202013.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "34135895",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC8202013/replay_PMC8202013.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition (separate pairwise DESeq2 models across 6 COVID-19 severity & control cohorts)",
+    "primary_contrast": "OXY0_vs_HLTY (n=23 vs 27)",
+    "n_genes_tested": 16669,
+    "n_replaced": 209,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 50
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 8197,
+    "n_sig_delta_ge_1": 44,
+    "n_sig_same_sign": 35,
+    "n_sig_flips": 21,
+    "n_hidden_degs_gained": 12,
+    "n_overstated_degs_lost": 20,
+    "max_abs_delta_sig": 6.0547,
+    "claim_audit_tier": "TIER_2_NAMED_FINDING_DISTORTED",
+    "comparators": {
+      "voom_med_err_buggy": 1.358,
+      "voom_med_err_fixed": 0.445,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "40/44 (90.9%)",
+          "flip_agree": "21/21 (100.0%)",
+          "spearman_bug_vs_fix": "0.6168 -> 0.9241"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "40/44 (90.9%)",
+          "flip_agree": "21/21 (100.0%)",
+          "spearman_bug_vs_fix": "0.7573 -> 0.9321"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "42/44 (95.5%)",
+          "flip_agree": "21/21 (100.0%)",
+          "spearman_bug_vs_fix": "0.6334 -> 0.8774"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "43/44 (97.7%)",
+          "flip_agree": "21/21 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000230202.1",
+        "symbol": "RPL29P4",
+        "baseMean": 21.8,
+        "padj": 6.682e-06,
+        "original_lfc": 0.0489,
+        "patched_lfc": 6.1036,
+        "delta_lfc": 6.0547,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000211668.2",
+        "symbol": "IGLV2-11",
+        "baseMean": 459.7,
+        "padj": 7.58e-06,
+        "original_lfc": -1.6414,
+        "patched_lfc": 1.642,
+        "delta_lfc": 3.2834,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000211937.3",
+        "symbol": "IGHV2-5",
+        "baseMean": 154.4,
+        "padj": 1.181e-07,
+        "original_lfc": -0.7404,
+        "patched_lfc": 2.3254,
+        "delta_lfc": 3.0657,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000211942.3",
+        "symbol": "IGHV3-13",
+        "baseMean": 61.6,
+        "padj": 1.96e-07,
+        "original_lfc": 5.2449,
+        "patched_lfc": 2.2263,
+        "delta_lfc": -3.0186,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000164825.4",
+        "symbol": "DEFB1",
+        "baseMean": 1.9,
+        "padj": 0.0003011,
+        "original_lfc": 10.8113,
+        "patched_lfc": 7.7961,
+        "delta_lfc": -3.0153,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000211670.2",
+        "symbol": "IGLV3-9",
+        "baseMean": 86.0,
+        "padj": 1.707e-09,
+        "original_lfc": 5.3505,
+        "patched_lfc": 2.4334,
+        "delta_lfc": -2.9171,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000074219.14",
+        "symbol": "TEAD2",
+        "baseMean": 14.0,
+        "padj": 0.0001572,
+        "original_lfc": -4.1572,
+        "patched_lfc": -1.3391,
+        "delta_lfc": 2.8181,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000211625.2",
+        "symbol": "IGKV3D-20",
+        "baseMean": 94.9,
+        "padj": 2.242e-08,
+        "original_lfc": 4.8782,
+        "patched_lfc": 2.1058,
+        "delta_lfc": -2.7724,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000211675.2",
+        "symbol": "IGLC1",
+        "baseMean": 1562.2,
+        "padj": 3.521e-18,
+        "original_lfc": 1.0925,
+        "patched_lfc": 3.7396,
+        "delta_lfc": 2.6471,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000169245.6",
+        "symbol": "CXCL10",
+        "baseMean": 50.1,
+        "padj": 3.224e-11,
+        "original_lfc": 5.6548,
+        "patched_lfc": 3.1215,
+        "delta_lfc": -2.5333,
+        "sign_flip": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,123 @@
+id: EDB-2026-0004
+domain: "bioinformatics"
+title: "PyDESeq2 lfc_shrink(coeff=...) bypasses contrast validation and flips LFC signs even on n = 3 designs"
+discovered_at: "2026-12-01"
+submitted_at: "2026-12-11T08:15:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Ben Kamholtz (@bennybuoy): diagnosed explicit-coeff bypass and filed PR #563 + concise issue #573"
+  notes: "Initial fix PR #563 was filed on 2026-12-01; standalone issue #573 was filed on 2026-12-03."
+target:
+  package: "pydeseq2"
+  ecosystem: "pypi"
+  affected_versions: ">=0.7.0 (bare lfc_shrink() ValueError prompt added in v0.7.0 PR #544; explicit mismatched coeff also unvalidated in <=0.6.0 where coeff was required; still unfixed on GitHub main)"
+  affected_version_ranges:
+    - "*"
+  default_affected_in_latest: false
+  component: "DeseqStats.lfc_shrink(coeff=...)"
+  source_locations:
+    - "src/pydeseq2/ds.py :: DeseqStats.lfc_shrink (v0.7.0:393-409; explicit coeff bypasses contrast_vector validation; pydeseq2/ds.py in <=0.5.4)"
+    - "src/pydeseq2/ds.py :: DeseqStats.lfc_shrink (v0.7.0:466-468; overwrites results_df log2FoldChange while leaving opposite-sign contrast stat/pvalue)"
+  repo_url: "https://github.com/scverse/PyDESeq2"
+  downstream_exposure:
+    - name: "caravagnalab/DeConveil"
+      ecosystem: "pypi"
+      note: "Inherited PyDESeq2 ds.py contrast-shrinkage logic (deconveil/ds.py)."
+    - name: "AI-scientist SKILL.md packs"
+      ecosystem: "github"
+      note: "0 of 30 audited skill templates pin an explicit reference level (Treatment(reference=...) or contr.treatment(base=...))."
+defect_kind: "code_defect"
+failure_mode: "silent_corruption"
+summary: |
+  In PyDESeq2 through PyPI v0.7.0 and live GitHub main, passing an explicit coeff argument to DeseqStats.lfc_shrink(coeff=...) bypasses contrast validation and silently overwrites results_df['log2FoldChange'] and 'lfcSE' with the wrong sign or comparison while leaving Wald stat, pvalue, and padj on the original contrast, even on n = 3 designs.
+
+  In src/pydeseq2/ds.py :: DeseqStats.lfc_shrink (v0.7.0:L393-409, L466-468; PR #544), the single-+1 guard runs only when coeff is None and prompts 'please provide coeff'. Passing coeff='condition[T.WT]' for KO-vs-WT ([0, -1]) writes WT-vs-KO LFCs next to KO-vs-WT p-values with zero warnings. Runs skipping lfc_shrink(), alphabetical baselines, or explicit Treatment(reference=...) are immune.
+
+  Unlike R DESeq2::lfcShrink(), PyDESeq2 emits a self-contradictory table with no warning. Sandbox verification reproduced the defect on PyPI v0.7.0 (0.4.7-0.6.0 were API-incompatible with the 0.7.0 coeff=None script, though mismatched explicit coeff was also unvalidated in <= 0.6.0). Upstream issue scverse/PyDESeq2#573 remains open on PyPI v0.7.0 and GitHub main.
+severity:
+  level: "high"
+  trigger_conditions: "Calling DeseqStats.lfc_shrink(coeff=...) whenever the supplied coeff does not match a single +1 entry in self.contrast_vector, including any contrast whose tested level sorts alphabetically before its reference level (e.g. KO vs WT, Cancer vs Normal, Disease vs Healthy) or any non-baseline pair in a multi-level factor (e.g. C vs B with baseline A)."
+  downstream_impact: "100% genome-wide sign inversion of shrunken log2FoldChange (or silent substitution of a different baseline comparison's LFCs) while Wald stat and padj remain on the original contrast, silently inverting volcano plots, gene rankings, and pathway directionality."
+  estimated_prevalence: "common_option"
+  evidence_level: "real_cohort_verified"
+  empirical_impact: >
+    On GSE299631 (Turos et al., Nat. Commun. 2026, PMC13408813; 9,376 genes across 41 thr80 [>= 80 spots] Visium pseudobulks),
+    explicit-coeff reversed shrinkage flips 2,909 / 2,909 (100%) significant (FDR < 0.05) genes (and 3,061 / 3,083
+    on the 59-pseudobulk thr40 [>= 40 spots] verification split). Across direct stock v0.7.0 verification runs, explicit-coeff
+    reversed shrinkage flipped 3,251 / 3,251 significant genes on GSE166141 (3 vs 3, Cortes-Ramirez et al. 2026,
+    PMC13803927), 531 / 531 on TCGA-PAAD, and 24,845 / 24,904 on TCGA-LUAD. In the isolated PyPI v0.7.0 sandbox
+    3 vs 3 KO vs WT minimal reproducible example (MRE), G0 (10x higher in KO; unshrunk LFC = +3.340839, Wald stat =
+    +38.60463) flipped to -3.336981 while stat remained +38.60463 (max_abs_diff = 6.674074 vs releveled +3.337093).
+    Four published PyDESeq2 labs encountered reverse-alphabetical contrasts without explicit baseline pinning and
+    implemented ad hoc workarounds (Stephanou et al. PMC13474083, Turos et al. PMC13408813, Li et al. PMC13734162,
+    and Ciernik et al. / BoevaLab PMC12951948, predating v0.7.0's coeff=None change). GitHub code search in the
+    audit dossier returns 1,124 external code files combining pydeseq2, lfc_shrink, and coeff (1 PMC/EPMC hit for
+    pydeseq2 + lfc_shrink), and 0 / 30 audited AI-scientist SKILL.md templates pin an explicit reference level.
+  unaffected_regimes:
+    - "Workflows that call DeseqStats.summary() without calling lfc_shrink()."
+    - "Two-level contrasts where the reference level sorts alphabetically before the tested level (e.g. 'control' vs 'treated', contrast vector [0, +1])."
+    - "Workflows that explicitly pin the reference baseline in the formula via design='~ C(condition, Treatment(reference=\"WT\"))' or '~ C(condition, contr.treatment(base=\"WT\"))' (or ref_level in PyDESeq2 <=0.4.x) so the tested contrast is a single +1 column."
+    - "Calls to bare ds.lfc_shrink() (coeff=None) on PyDESeq2 >=0.7.0 when the user resolves the ValueError by re-leveling the design formula rather than passing a mismatched coeff."
+breakage_scenarios:
+  - scenario: "3 vs 3 KO vs WT bench experiment volcano plot and pathway enrichment inverted 100%"
+    workflow: "User fits DeseqDataSet(design='~condition'), runs DeseqStats(dds, contrast=['condition', 'KO', 'WT']).summary(), hits the v0.7.0 ValueError prompting 'please provide coeff', and passes ds.lfc_shrink(coeff='condition[T.WT]')."
+    expected_outcome: "Upregulated KO gene G0 (unshrunk LFC = +3.340839, Wald stat = +38.60463) remains strongly positive after apeGLM shrinkage (+3.337093 in the minimal reproducible example (MRE))."
+    broken_outcome: "results_df['log2FoldChange'] silently flips to -3.336981 (the WT-vs-KO slope) while Wald stat stays +38.60463 and padj stays highly significant, inverting 100% of upregulated and downregulated gene labels even on small n = 3 designs immune to Cook's n >= 7 replacement."
+    real_world_example: "Turos et al. (Nat. Commun. 2026, PMC13408813, GSE299631): 2,909 / 2,909 significant genes reversed sign; Cortes-Ramirez et al. (IJMS 2026, PMC13803927, GSE166141, 3 vs 3): 3,251 / 3,251 reversed sign."
+  - scenario: "Multi-level non-baseline contrast (C vs B) silently overwritten with baseline (C vs A) LFCs"
+    workflow: "On a 3-group design ('A', 'B', 'C' under alphabetical baseline 'A'), user runs DeseqStats(dds, contrast=['condition', 'C', 'B']) (contrast vector [0, -1, 1]), hits the v0.7.0 ValueError on bare lfc_shrink(), and passes ds.lfc_shrink(coeff='condition[T.C]')."
+    expected_outcome: "lfc_shrink() rejects coeff='condition[T.C]' because it measures C vs A rather than the requested C vs B contrast, instructing the user to re-level the design with baseline 'B'."
+    broken_outcome: "lfc_shrink() silently overwrites results_df['log2FoldChange'] and 'lfcSE' with C-vs-A shrunken estimates while retaining C-vs-B Wald stat, pvalue, and padj in the same table."
+    real_world_example: "Directly regression-tested in attached PATCH-001.patch (test_lfc_shrink_respects_contrast_vector) and applicable to any 3-level treatment or staging comparison (e.g. Drug2 vs Drug1 with Control baseline)."
+  - scenario: "Automated clinical pipelines and AI skill templates silently swap Cancer-vs-Normal directionality"
+    workflow: "Running an automated PyDESeq2 template without explicit reference-level pinning on clinical labels where the tested group sorts alphabetically before the control ('Cancer' vs 'Normal', 'CAA' vs 'OSCC', 'EMT' vs 'proliferating', 'Malignant' vs 'Non-malignant')."
+    expected_outcome: "Explicit baseline pinning ensures every shrunken LFC matches the biological tested-vs-control contrast direction."
+    broken_outcome: "Alphabetical baseline ordering places the disease state at 0, causing explicit coeff shrinkage to flip disease-upregulated markers negative relative to their Wald statistics."
+    real_world_example: "Four published PyDESeq2 codebases hit reverse-alphabetical contrasts and added ad hoc sign/label remaps (PMC13474083, PMC13408813, PMC13734162, PMC12951948); inherited by caravagnalab/DeConveil (PMC13061324); 0 / 30 audited AI skill templates pin an explicit reference level (Treatment(reference=...) or contr.treatment(base=...))."
+reproduction:
+  language: "python"
+  runtime_version: "3.12"
+  script_file: "repro.py"
+  env_file: "env.yaml"
+  expected_behavior: "lfc_shrink() either rejects mismatched coeff='condition[T.WT]' against contrast=['condition', 'KO', 'WT'] or, after pinning WT as baseline, shrinks the KO-vs-WT direction consistently (G0 = +3.337093, matching Wald stat = +38.60463)."
+  actual_behavior: "lfc_shrink(coeff='condition[T.WT]') silently overwrites results_df['log2FoldChange'] with the opposite-sign WT-vs-KO LFC (-3.336981) while Wald stat remains +38.60463."
+workaround:
+  available: true
+  summary: "For exact bug-free apeGLM shrinkage of the target contrast, explicitly pin the control/reference level in the design formula using C(condition, Treatment(reference='WT')) (or contr.treatment(base='WT')) so the target contrast is a single +1 design column (verified in repro.py). Applying attached PATCH-001.patch enforces a fail-fast ValueError whenever contrast_values[coeff_idx] != 1 (requiring baseline re-leveling for reversed or non-baseline contrasts); skipping lfc_shrink() is an avoidance workaround that returns unshrunk Wald MLEs instead of shrunken LFCs."
+  snippet: |
+    # Always pin the reference level explicitly before fitting:
+    dds = DeseqDataSet(
+        counts=counts_df,
+        metadata=meta_df,
+        design='~ C(condition, Treatment(reference="WT"))',
+    )
+    dds.deseq2()
+    ds = DeseqStats(dds, contrast=["condition", "KO", "WT"])
+    ds.summary()
+    ds.lfc_shrink()  # Now shrinks +1 column 'C(condition, Treatment(reference="WT"))[T.KO]' cleanly
+  suggested_upstream_fix: "Validate in lfc_shrink() that the requested coeff matches a single +1 entry in self.contrast_vector even when coeff is passed explicitly; raise ValueError otherwise and remove 'please provide coeff' from the non-single-coefficient ValueError prompt."
+  caveats: "Re-leveling the design baseline via C(condition, Treatment(reference='WT')) or C(condition, contr.treatment(base='WT')) (PyDESeq2 >=0.5.0; versions <=0.4.x use ref_level=['condition', 'WT']) produces the genuine apeGLM MAP posterior for the KO-vs-WT column directly (restoring G0 to +3.337093 in verification.json). Note three practical details: (1) re-leveling changes which group occupies the unshrunk intercept column versus the Cauchy-shrunk slope column, so re-leveled shrunken LFCs are not bit-identical to -1 * (WT vs KO) (across GSE299631, TCGA-PAAD, and TCGA-LUAD verification runs, median |LFC_releveled + LFC_fwd| was 0.000215-0.000582, 99th percentile 0.0036-0.021 on boundary/zero-count genes); (2) in multi-factor designs, retain all covariates in the re-leveled formula (e.g. '~ C(condition, Treatment(reference=\"WT\")) + batch'); and (3) for multi-level comparisons not represented by a single +1 column under the current baseline (such as C vs B), you must refit DeseqDataSet with B as the reference level before calling lfc_shrink(). Applying attached PATCH-001.patch enforces a fail-fast ValueError whenever contrast_values[coeff_idx] != 1 (requiring baseline re-leveling for reversed or non-baseline contrasts) rather than shrinking arbitrary contrast vectors; omitting lfc_shrink() is an avoidance workaround returning unshrunk Wald MLEs. For cohorts with >= 7 replicates per design cell, also guard against EDB-2026-0002."
+  verified_by_agent: true
+maintainer_status:
+  status: "reported_no_response"
+  upstream_issue_url: "https://github.com/scverse/PyDESeq2/issues/573"
+  upstream_pr_url: "https://github.com/scverse/PyDESeq2/pull/563"
+  last_checked_at: "2026-12-25T06:30:00Z"
+  notes: "Reported in scverse/PyDESeq2#573 on 2026-12-03 (following earlier PR #563 on 2026-12-01); open on GitHub main and PyPI latest v0.7.0 as of 2026-12-25."
+references:
+  - label: "Upstream Issue scverse/PyDESeq2#573"
+    url: "https://github.com/scverse/PyDESeq2/issues/573"
+  - label: "Prior Fix PR scverse/PyDESeq2#563"
+    url: "https://github.com/scverse/PyDESeq2/pull/563"
+  - label: "PyDESeq2 Audit Report"
+    url: "https://whetstone.com.au/pydeseq2/"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-27T12:14:23Z"
+  report_file: "verification.json"
+  execution_mode: "docker_isolated"

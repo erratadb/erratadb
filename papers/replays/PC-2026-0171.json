@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0171",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1093/nar/gkaa1055",
+  "pmcid": "PMC7708076",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE126848",
+  "source_data_accession": "GSE126848",
+  "input_sha256": "192d6472b970688dda1b64f9231f4bfc9eb9aaa4eaa07619545e5dbe2e16cc33",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Santoso CS, Li Z, Lal S, et al. (2020). Comprehensive mapping of the human cytokine gene regulatory network. Nucleic Acids Research.",
+    "doi": "10.1093/nar/gkaa1055",
+    "pmcid": "PMC7708076",
+    "data_accession": "GSE126848",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC7708076_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "192d6472b970688dda1b64f9231f4bfc9eb9aaa4eaa07619545e5dbe2e16cc33",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC7708076.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "33179750",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC7708076/replay_PMC7708076.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ disease (ref = healthy; levels: healthy n=14, obese n=12, NAFLD n=15, NASH n=16)",
+    "primary_contrast": "NASH_vs_healthy (GSE126848, n=16 vs 14)",
+    "n_genes_tested": 15806,
+    "n_replaced": 142,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 57
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 7023,
+    "n_sig_delta_ge_1": 14,
+    "n_sig_same_sign": 12,
+    "n_sig_flips": 3,
+    "n_hidden_degs_gained": 4,
+    "n_overstated_degs_lost": 2,
+    "max_abs_delta_sig": 5.1817,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.423,
+      "voom_med_err_fixed": 0.741,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "12/14 (85.7%)",
+          "flip_agree": "3/3 (100.0%)",
+          "spearman_bug_vs_fix": "0.6747 -> 0.8138"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "11/14 (78.6%)",
+          "flip_agree": "3/3 (100.0%)",
+          "spearman_bug_vs_fix": "0.6642 -> 0.8136"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "10/14 (71.4%)",
+          "flip_agree": "1/3 (33.3%)",
+          "spearman_bug_vs_fix": "0.484 -> 0.6663"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "14/14 (100.0%)",
+          "flip_agree": "2/3 (66.7%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000256713",
+        "symbol": "PGA5",
+        "baseMean": 1.2,
+        "padj": 0.01144,
+        "original_lfc": -7.2708,
+        "patched_lfc": -2.0891,
+        "delta_lfc": 5.1817,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000139352",
+        "symbol": "ASCL1",
+        "baseMean": 17.2,
+        "padj": 0.002892,
+        "original_lfc": 6.1278,
+        "patched_lfc": 2.5764,
+        "delta_lfc": -3.5514,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000160180",
+        "symbol": "TFF3",
+        "baseMean": 19.2,
+        "padj": 0.000256,
+        "original_lfc": 4.7617,
+        "patched_lfc": 1.8066,
+        "delta_lfc": -2.9551,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000102854",
+        "symbol": "MSLN",
+        "baseMean": 4.2,
+        "padj": 0.03094,
+        "original_lfc": 3.442,
+        "patched_lfc": 0.4913,
+        "delta_lfc": -2.9508,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000114270",
+        "symbol": "COL7A1",
+        "baseMean": 7.7,
+        "padj": 1.643e-06,
+        "original_lfc": 0.718,
+        "patched_lfc": 3.6309,
+        "delta_lfc": 2.9129,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000103375",
+        "symbol": "AQP8",
+        "baseMean": 4.2,
+        "padj": 0.02155,
+        "original_lfc": 3.7681,
+        "patched_lfc": 1.2861,
+        "delta_lfc": -2.4819,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000221890",
+        "symbol": "NPTXR",
+        "baseMean": 26.0,
+        "padj": 9.927e-07,
+        "original_lfc": -0.258,
+        "patched_lfc": 1.9529,
+        "delta_lfc": 2.2108,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000203772",
+        "symbol": "SPRN",
+        "baseMean": 1.5,
+        "padj": 0.005452,
+        "original_lfc": -4.876,
+        "patched_lfc": -2.7284,
+        "delta_lfc": 2.1476,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000164266",
+        "symbol": "SPINK1",
+        "baseMean": 16.6,
+        "padj": 1.64e-05,
+        "original_lfc": 5.7743,
+        "patched_lfc": 3.7063,
+        "delta_lfc": -2.0681,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000188536",
+        "symbol": "HBA2",
+        "baseMean": 468.0,
+        "padj": 0.0003195,
+        "original_lfc": 3.1877,
+        "patched_lfc": 1.5839,
+        "delta_lfc": -1.6038,
+        "sign_flip": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0131",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1021/acsmaterialsau.3c00029",
+  "pmcid": "PMC10510514",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA-GBM",
+  "input_sha256": "66c97e8fcfe1747006a0ffad363c3fb8e1211c3e6f453d8ac0bc3933bd5d578f",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Smith LJ, Skirzynska A, Chin AA, et al. (2023). Engineered In Vitro Tumor Model Recapitulates Molecular Signatures of Invasion in Glioblastoma. ACS Materials Au.",
+    "doi": "10.1021/acsmaterialsau.3c00029",
+    "pmcid": "PMC10510514",
+    "data_accession": "TCGA-GBM",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10510514_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "66c97e8fcfe1747006a0ffad363c3fb8e1211c3e6f453d8ac0bc3933bd5d578f",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10510514.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "38089093",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10510514/replay_PMC10510514.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition (TCGA-GBM IDH1-wt primary tumor n=149 vs normal n=5)",
+    "primary_contrast": "primary_idh1wt_vs_normal",
+    "n_genes_tested": 41963,
+    "n_replaced": 2989,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 161
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 15893,
+    "n_sig_delta_ge_1": 123,
+    "n_sig_same_sign": 122,
+    "n_sig_flips": 2,
+    "n_hidden_degs_gained": 45,
+    "n_overstated_degs_lost": 13,
+    "max_abs_delta_sig": 6.1122,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.231,
+      "voom_med_err_fixed": 0.606,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "119/123 (96.7%)",
+          "flip_agree": "1/2 (50.0%)",
+          "spearman_bug_vs_fix": "0.871 -> 0.9253"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "119/123 (96.7%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.8906 -> 0.9429"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "117/123 (95.1%)",
+          "flip_agree": "1/2 (50.0%)",
+          "spearman_bug_vs_fix": "0.824 -> 0.8585"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "123/123 (100.0%)",
+          "flip_agree": "2/2 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000280614.1",
+        "symbol": "ENSG00000280614.1",
+        "baseMean": 13.6,
+        "padj": 0.005736,
+        "original_lfc": 6.9535,
+        "patched_lfc": 0.8414,
+        "delta_lfc": -6.1122,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000122133.17",
+        "symbol": "PAEP",
+        "baseMean": 2.2,
+        "padj": 0.02312,
+        "original_lfc": 7.7115,
+        "patched_lfc": 3.3115,
+        "delta_lfc": -4.4,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000247345.2",
+        "symbol": "PDE4D-AS1",
+        "baseMean": 2.8,
+        "padj": 0.04622,
+        "original_lfc": 6.0269,
+        "patched_lfc": 1.7787,
+        "delta_lfc": -4.2482,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000154997.9",
+        "symbol": "SEPTIN14",
+        "baseMean": 74.2,
+        "padj": 2.326e-06,
+        "original_lfc": 9.763,
+        "patched_lfc": 5.7143,
+        "delta_lfc": -4.0487,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000251705.1",
+        "symbol": "RNA5-8SP6",
+        "baseMean": 4.5,
+        "padj": 0.004577,
+        "original_lfc": 7.1935,
+        "patched_lfc": 3.2239,
+        "delta_lfc": -3.9696,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000231317.1",
+        "symbol": "ENSG00000231317.1",
+        "baseMean": 4.3,
+        "padj": 0.03274,
+        "original_lfc": 5.1986,
+        "patched_lfc": 1.2422,
+        "delta_lfc": -3.9564,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000280890.1",
+        "symbol": "ELDR",
+        "baseMean": 92.6,
+        "padj": 2.624e-07,
+        "original_lfc": 10.6038,
+        "patched_lfc": 6.8497,
+        "delta_lfc": -3.7542,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000234336.7",
+        "symbol": "JAZF1-AS1",
+        "baseMean": 24.1,
+        "padj": 3.056e-12,
+        "original_lfc": 0.3623,
+        "patched_lfc": -3.265,
+        "delta_lfc": -3.6273,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000132677.13",
+        "symbol": "RHBG",
+        "baseMean": 18.6,
+        "padj": 0.001739,
+        "original_lfc": 5.6341,
+        "patched_lfc": 2.0147,
+        "delta_lfc": -3.6193,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000213067.2",
+        "symbol": "ENSG00000213067",
+        "baseMean": 1.1,
+        "padj": 0.0459,
+        "original_lfc": 5.8121,
+        "patched_lfc": 2.3875,
+        "delta_lfc": -3.4245,
+        "sign_flip": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0133",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.isci.2022.103780",
+  "pmcid": "PMC8829779",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE164513",
+  "source_data_accession": "GSE164513, GSE164515, GSE84273",
+  "input_sha256": "b20181a0503c2d667514c29bf3eb450a19982aae82cee994fc974eb2b468ec15",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Tran E, Shi T, Li X, et al. (2022). Development of human alveolar epithelial cell models to study distal lung biology and disease. iScience.",
+    "doi": "10.1016/j.isci.2022.103780",
+    "pmcid": "PMC8829779",
+    "data_accession": "GSE164513, GSE164515, GSE84273",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC8829779_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "b20181a0503c2d667514c29bf3eb450a19982aae82cee994fc974eb2b468ec15",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC8829779.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "35169685",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC8829779/replay_PMC8829779.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "normal",
+    "design_formula": "~ group (reference = all 8 established AEC lines [n=8 >= 7] vs primary AT1-like [n=6], primary AT2 [n=2], HLF [n=1]; lfcShrink type='normal')",
+    "primary_contrast": "group_AT1_like_vs_AEC_lines",
+    "n_genes_tested": 34285,
+    "n_replaced": 493,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 17
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 14035,
+    "n_sig_delta_ge_1": 116,
+    "n_sig_same_sign": 52,
+    "n_sig_flips": 64,
+    "n_hidden_degs_gained": 61,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 7.4268,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.865,
+      "voom_med_err_fixed": 0.768,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "111/116 (95.7%)",
+          "flip_agree": "64/64 (100.0%)",
+          "spearman_bug_vs_fix": "0.7204 -> 0.6934"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "115/116 (99.1%)",
+          "flip_agree": "64/64 (100.0%)",
+          "spearman_bug_vs_fix": "0.7856 -> 0.7235"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "113/116 (97.4%)",
+          "flip_agree": "64/64 (100.0%)",
+          "spearman_bug_vs_fix": "0.62 -> 0.6645"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "115/116 (99.1%)",
+          "flip_agree": "64/64 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ESRG",
+        "symbol": "ESRG",
+        "baseMean": 16.2,
+        "padj": 0.003783,
+        "original_lfc": -5.3238,
+        "patched_lfc": 2.103,
+        "delta_lfc": 7.4268,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ANKRD30BL",
+        "symbol": "ANKRD30BL",
+        "baseMean": 6.6,
+        "padj": 0.01203,
+        "original_lfc": -3.9386,
+        "patched_lfc": 2.4764,
+        "delta_lfc": 6.4151,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "KRT6A",
+        "symbol": "KRT6A",
+        "baseMean": 251.8,
+        "padj": 0.001142,
+        "original_lfc": -3.5411,
+        "patched_lfc": 2.7563,
+        "delta_lfc": 6.2974,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "AC019322.4",
+        "symbol": "AC019322.4",
+        "baseMean": 13.9,
+        "padj": 0.03386,
+        "original_lfc": -4.004,
+        "patched_lfc": 1.8983,
+        "delta_lfc": 5.9023,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "AD000090.1",
+        "symbol": "AD000090.1",
+        "baseMean": 1.9,
+        "padj": 0.009119,
+        "original_lfc": -2.5226,
+        "patched_lfc": 2.7234,
+        "delta_lfc": 5.246,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "OR1A1",
+        "symbol": "OR1A1",
+        "baseMean": 7.4,
+        "padj": 0.03162,
+        "original_lfc": -2.6079,
+        "patched_lfc": 2.1153,
+        "delta_lfc": 4.7232,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "NMNAT3",
+        "symbol": "NMNAT3",
+        "baseMean": 44.9,
+        "padj": 0.001823,
+        "original_lfc": -3.0237,
+        "patched_lfc": 1.5026,
+        "delta_lfc": 4.5263,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "AL583827.1",
+        "symbol": "AL583827.1",
+        "baseMean": 6.7,
+        "padj": 0.005107,
+        "original_lfc": -1.9656,
+        "patched_lfc": 2.5595,
+        "delta_lfc": 4.5251,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "AC008507.3",
+        "symbol": "AC008507.3",
+        "baseMean": 8.1,
+        "padj": 0.03884,
+        "original_lfc": -2.5694,
+        "patched_lfc": 1.9242,
+        "delta_lfc": 4.4936,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "AL158064.1",
+        "symbol": "AL158064.1",
+        "baseMean": 9.4,
+        "padj": 0.003917,
+        "original_lfc": -1.8576,
+        "patched_lfc": 2.5521,
+        "delta_lfc": 4.4097,
+        "sign_flip": true
+      }
+    ]
+  }
+}

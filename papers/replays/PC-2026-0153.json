@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0153",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1155/jdr/7913374",
+  "pmcid": "PMC13140379",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE154377",
+  "source_data_accession": "GSE154377",
+  "input_sha256": "842820919f01da35b32ce50641e2964d4e2fa85ddff9bee3dc5462ac13319d79",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Bouati S, Ameen S, Al Dain Marzouka N, et al. (2026). Disruption of Mitophagy‐Related Gene Expression in Gestational Diabetes Mellitus: A Transcriptomic and Machine Learning Approach. Journal of Diabetes Research.",
+    "doi": "10.1155/jdr/7913374",
+    "pmcid": "PMC13140379",
+    "data_accession": "GSE154377",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13140379_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "842820919f01da35b32ce50641e2964d4e2fa85ddff9bee3dc5462ac13319d79",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13140379.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "41873208",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13140379/replay_PMC13140379.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition",
+    "primary_contrast": "maternal_all_no_cordB (27 GDM vs 35 Normal)",
+    "n_genes_tested": 23366,
+    "n_replaced": 1934,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 62
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 699,
+    "n_sig_delta_ge_1": 29,
+    "n_sig_same_sign": 21,
+    "n_sig_flips": 9,
+    "n_hidden_degs_gained": 20,
+    "n_overstated_degs_lost": 7,
+    "max_abs_delta_sig": 4.1667,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.104,
+      "voom_med_err_fixed": 1.245,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "15/29 (51.7%)",
+          "flip_agree": "9/9 (100.0%)",
+          "spearman_bug_vs_fix": "0.4236 -> 0.6631"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "14/29 (48.3%)",
+          "flip_agree": "9/9 (100.0%)",
+          "spearman_bug_vs_fix": "0.567 -> 0.7226"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "22/29 (75.9%)",
+          "flip_agree": "7/9 (77.8%)",
+          "spearman_bug_vs_fix": "0.0757 -> 0.5154"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "29/29 (100.0%)",
+          "flip_agree": "9/9 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000225630",
+        "symbol": "MTND2P28",
+        "baseMean": 191.9,
+        "padj": 0.001864,
+        "original_lfc": -4.1667,
+        "patched_lfc": -0.0,
+        "delta_lfc": 4.1667,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000239183",
+        "symbol": "SNORA84",
+        "baseMean": 2.5,
+        "padj": 0.02559,
+        "original_lfc": -3.9789,
+        "patched_lfc": -0.0,
+        "delta_lfc": 3.9789,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000108381",
+        "symbol": "ASPA",
+        "baseMean": 2.6,
+        "padj": 0.001864,
+        "original_lfc": 0.0,
+        "patched_lfc": 3.6404,
+        "delta_lfc": 3.6404,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000238363",
+        "symbol": "SNORA13",
+        "baseMean": 2.3,
+        "padj": 0.04209,
+        "original_lfc": -3.3565,
+        "patched_lfc": -0.0,
+        "delta_lfc": 3.3565,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000200087",
+        "symbol": "SNORA73B",
+        "baseMean": 21.1,
+        "padj": 0.0002385,
+        "original_lfc": -3.1851,
+        "patched_lfc": -0.0,
+        "delta_lfc": 3.1851,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000197989",
+        "symbol": "SNHG12",
+        "baseMean": 54.2,
+        "padj": 0.03921,
+        "original_lfc": -3.0898,
+        "patched_lfc": -0.0,
+        "delta_lfc": 3.0898,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000224715",
+        "symbol": "ENSG00000224715",
+        "baseMean": 2.0,
+        "padj": 0.02242,
+        "original_lfc": -0.0,
+        "patched_lfc": 2.9406,
+        "delta_lfc": 2.9406,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000152208",
+        "symbol": "GRID2",
+        "baseMean": 2.0,
+        "padj": 0.04528,
+        "original_lfc": 0.0,
+        "patched_lfc": 2.8911,
+        "delta_lfc": 2.8911,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000212464",
+        "symbol": "SNORA12",
+        "baseMean": 14.9,
+        "padj": 0.01571,
+        "original_lfc": -2.77,
+        "patched_lfc": -0.0,
+        "delta_lfc": 2.77,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000246982",
+        "symbol": "BRPF3-AS1",
+        "baseMean": 1.7,
+        "padj": 0.02768,
+        "original_lfc": 0.0,
+        "patched_lfc": 2.7455,
+        "delta_lfc": 2.7455,
+        "sign_flip": false
+      }
+    ]
+  }
+}

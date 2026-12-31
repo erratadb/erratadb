@@ -1,0 +1,91 @@
+From 696047d6c2185193073f56720b45ec5fc6d509fa Mon Sep 17 00:00:00 2001
+From: Ben Kamholtz <25339047+bennybuoy@users.noreply.github.com>
+Date: Thu, 26 Nov 2026 19:57:05 +1100
+Subject: [PATCH] Fix it.sol() convergence criterion: use abs(g.old) and guard
+ exact zeros without swallowing NA/NaN
+
+---
+ R/helper.R                               |  6 ++-
+ tests/testthat/test_it_sol_convergence.R | 53 ++++++++++++++++++++++++
+ 2 files changed, 58 insertions(+), 1 deletion(-)
+ create mode 100644 tests/testthat/test_it_sol_convergence.R
+
+diff --git a/R/helper.R b/R/helper.R
+index be01a3b..df2b386 100644
+--- a/R/helper.R
++++ b/R/helper.R
+@@ -105,7 +105,11 @@ it.sol  <- function(sdat,g.hat,d.hat,g.bar,t2,a,b,conv=.0001){
+         g.new <- postmean(g.hat, g.bar, n, d.old, t2)
+         sum2 <- rowSums((sdat - g.new %*% t(rep(1,ncol(sdat))))^2, na.rm=TRUE)
+         d.new <- postvar(sum2, n, a, b)
+-        change <- max(abs(g.new-g.old) / g.old, abs(d.new-d.old) / d.old)
++        g.denom <- abs(g.old)
++        g.denom[!is.na(g.denom) & g.denom == 0] <- 1
++        d.denom <- abs(d.old)
++        d.denom[!is.na(d.denom) & d.denom == 0] <- 1
++        change <- max(abs(g.new - g.old) / g.denom, abs(d.new - d.old) / d.denom)
+         g.old <- g.new
+         d.old <- d.new
+         count <- count+1
+diff --git a/tests/testthat/test_it_sol_convergence.R b/tests/testthat/test_it_sol_convergence.R
+new file mode 100644
+index 0000000..8c8e96f
+--- /dev/null
++++ b/tests/testthat/test_it_sol_convergence.R
+@@ -0,0 +1,53 @@
++test_that("it.sol uses abs(g.old), guards zero denominators, and does not swallow NA/NaN", {
++  set.seed(1)
++  n_genes <- 20
++  n_samp <- 8
++  sdat <- matrix(rnorm(n_genes * n_samp), nrow = n_genes, ncol = n_samp)
++
++  # Case 1a: gamma.hat identically zero (previously 0/0 = NaN crashed while(change > conv))
++  g.hat <- rep(0, n_genes)
++  d.hat <- rep(1, n_genes)
++  res0 <- sva:::it.sol(sdat, g.hat = g.hat, d.hat = d.hat, g.bar = 0, t2 = 1, a = 3, b = 2)
++  expect_true(all(is.finite(res0)))
++
++  # Case 1b: public ComBat() with exact-zero-mean symmetric batches (crashes unpatched sva)
++  b1 <- matrix(c(-1, 1, -1, 1), nrow = n_genes, ncol = 4L, byrow = TRUE) * seq_len(n_genes)
++  b2 <- matrix(c(-2, 2, -2, 2), nrow = n_genes, ncol = 4L, byrow = TRUE) * rev(seq_len(n_genes))
++  dat_z <- cbind(b1, b2)
++  cb_z <- suppressMessages(ComBat(dat_z, batch = rep(1:2, each = 4L)))
++  expect_true(all(is.finite(cb_z)))
++  expect_equal(dim(cb_z), dim(dat_z))
++
++  # Case 1c: exact zero d.hat (constant gene in a batch) hits d.denom == 0 guard cleanly
++  sdat_d0 <- sdat
++  sdat_d0[1, ] <- 0
++  d.hat0 <- rep(1, n_genes)
++  d.hat0[1] <- 0
++  res_d0 <- sva:::it.sol(sdat_d0, g.hat = g.hat, d.hat = d.hat0, g.bar = 0, t2 = 1, a = 3, b = 2)
++  expect_true(all(is.finite(res_d0)))
++
++  # Case 2: negative gamma.hat must converge on relative |g| scale (< conv)
++  set.seed(908)
++  s_neg <- matrix(rnorm(60, sd = runif(6, 0.3, 3)), nrow = 6)
++  g.neg <- rowMeans(s_neg) - 1.5
++  d.neg <- apply(s_neg, 1, var)
++  gb <- mean(g.neg)
++  tt <- var(g.neg)
++  a <- sva:::aprior(d.neg)
++  b <- sva:::bprior(d.neg)
++  res_neg <- sva:::it.sol(s_neg, g.hat = g.neg, d.hat = d.neg, g.bar = gb, t2 = tt, a = a, b = b)
++  expect_true(all(is.finite(res_neg)))
++  gn_next <- sva:::postmean(g.neg, gb, ncol(s_neg), res_neg[2, ], tt)
++  expect_lt(max(abs(gn_next - res_neg[1, ]) / abs(res_neg[1, ])), 1e-4)
++
++  # Case 3: NA/NaN in d.hat or g.hat must still error rather than silently
++  # declaring convergence via na.rm = TRUE and returning all-NaN output.
++  expect_error(
++    sva:::it.sol(s_neg, g.hat = g.neg, d.hat = replace(d.neg, 1, NA_real_),
++                 g.bar = gb, t2 = tt, a = a, b = b)
++  )
++  expect_error(
++    sva:::it.sol(s_neg, g.hat = replace(g.neg, 1, NA_real_), d.hat = d.neg,
++                 g.bar = gb, t2 = tt, a = a, b = b)
++  )
++})
+-- 
+2.56.1
+

@@ -1,0 +1,63 @@
+{
+  "project_name": "ErrataDB",
+  "slug": "erratadb",
+  "tagline": "An independent, execution-verified public registry of scientific correctness bugs in research software and public datasets.",
+  "site_url": "https://erratadb.org",
+  "repo": "erratadb/erratadb",
+  "repo_url": "https://github.com/erratadb/erratadb",
+  "default_branch": "main",
+  "contact_email": "contact@erratadb.org",
+  "maintainer_handle": "bennybuoy",
+  "domains": [
+    "bioinformatics",
+    "statistics",
+    "scientific-computing",
+    "machine-learning",
+    "geosciences",
+    "physics",
+    "other"
+  ],
+  "default_domain": "bioinformatics",
+  "models": {
+    "triage": "gemini-3.5-flash-lite",
+    "auditor": "gemini-4-carbon",
+    "adversarial_gate": "gemini-4-carbon",
+    "auditor_thinking_level": "medium",
+    "auditor_max_output_tokens": 12288
+  },
+  "sandbox": {
+    "timeout_seconds": 120,
+    "memory_limit": "4g",
+    "cpus": 2,
+    "pids_limit": 128,
+    "tmpfs_size": "512m",
+    "r_image": "erratadb-sandbox-r:local",
+    "py_image": "erratadb-sandbox-py:local"
+  },
+  "severity_levels": {
+    "critical": {
+      "label": "Critical",
+      "rank": 1,
+      "software": "Silently distorts scientific conclusions, effect sizes, rankings, or p-value/FDR calibration under default or standard usage in a widely used package.",
+      "dataset": "Cohort-wide or comparator-level defect that silently invalidates primary comparisons or statistical models (such as a cancer cell line labelled as healthy tissue, arm-wide sex-label inversions, or duplicated sample columns)."
+    },
+    "high": {
+      "label": "High",
+      "rank": 2,
+      "software": "Silently corrupts outputs under common or realistic non-default parameter combinations, cohort sizes, or wrapper workflows, or under rarer triggers with confirmed wild exposure, without raising an error.",
+      "dataset": "Substantial subset, modality, or preprocessing defect affecting a meaningful fraction of samples or slides, or requiring raw-slot recovery (such as 10% discordant sex labels, an inverted imaging channel on 3 of 9 slides, or doubly log-transformed matrices with intact raw counts)."
+    },
+    "moderate": {
+      "label": "Moderate",
+      "rank": 3,
+      "software": "Silently corrupts outputs only on rare non-default edge-case paths with no confirmed wild exposure, or produces anomalous values, misordered tables, misleading diagnostics, or partial drops detectable by routine QC.",
+      "dataset": "Bounded, detectable mechanical file defect affecting a small subset of features or fields (such as Excel date-mangled gene symbols in a deposited count matrix)."
+    },
+    "low": {
+      "label": "Low",
+      "rank": 4,
+      "software": "Crashes, hangs, or raises an explicit runtime error. Disrupts pipelines, but cannot silently corrupt published results.",
+      "dataset": "Structural or formatting error that fails parsers loudly rather than silently corrupting downstream numbers."
+    }
+  }
+}

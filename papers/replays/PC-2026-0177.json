@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0177",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3390/biomedicines10092229",
+  "pmcid": "PMC9496516",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE117192",
+  "source_data_accession": "GSE117192, GSE132624, GSE144424, GSE145774",
+  "input_sha256": "7fda8a166d9b7bf1d20c8b2f08120d1325f4cc9c6b1f2443f82333d6071a6a4e",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Puente-Santamaria L, Sanchez-Gonzalez L, Pescador N, et al. (2022). Formal Meta-Analysis of Hypoxic Gene Expression Profiles Reveals a Universal Gene Signature. Biomedicines.",
+    "doi": "10.3390/biomedicines10092229",
+    "pmcid": "PMC9496516",
+    "data_accession": "GSE117192, GSE132624, GSE144424, GSE145774",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9496516_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "7fda8a166d9b7bf1d20c8b2f08120d1325f4cc9c6b1f2443f82333d6071a6a4e",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9496516.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "36140330",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9496516/replay_PMC9496516.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ Treatment (hypoxia vs normoxia per subset; DESeq(dds, fitType = 'local') + lfcShrink(..., type = 'apeglm'))",
+    "primary_contrast": "GSE144424_hypoxia_vs_normoxia (21v21, fitType=local, apeglm)",
+    "n_genes_tested": 16126,
+    "n_replaced": 1443,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 42
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 1102,
+    "n_sig_delta_ge_1": 10,
+    "n_sig_same_sign": 6,
+    "n_sig_flips": 14,
+    "n_hidden_degs_gained": 11,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 1.9447,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.135,
+      "voom_med_err_fixed": 0.294,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "7/10 (70.0%)",
+          "flip_agree": "14/14 (100.0%)",
+          "spearman_bug_vs_fix": "0.1419 -> 0.5827"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "7/10 (70.0%)",
+          "flip_agree": "14/14 (100.0%)",
+          "spearman_bug_vs_fix": "0.2493 -> 0.5458"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "8/10 (80.0%)",
+          "flip_agree": "13/14 (92.9%)",
+          "spearman_bug_vs_fix": "0.1073 -> 0.5065"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "9/10 (90.0%)",
+          "flip_agree": "14/14 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000128917",
+        "symbol": "DLL4",
+        "baseMean": 21.0,
+        "padj": 2.786e-07,
+        "original_lfc": 0.0,
+        "patched_lfc": 1.9447,
+        "delta_lfc": 1.9447,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000188039",
+        "symbol": "NWD1",
+        "baseMean": 2.1,
+        "padj": 0.004605,
+        "original_lfc": -0.0,
+        "patched_lfc": 1.9012,
+        "delta_lfc": 1.9012,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000157551",
+        "symbol": "KCNJ15",
+        "baseMean": 4.8,
+        "padj": 0.01675,
+        "original_lfc": -0.0,
+        "patched_lfc": -1.6625,
+        "delta_lfc": -1.6625,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000132002",
+        "symbol": "DNAJB1",
+        "baseMean": 4655.0,
+        "padj": 5.748e-07,
+        "original_lfc": -0.0,
+        "patched_lfc": 1.6154,
+        "delta_lfc": 1.6154,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000237330",
+        "symbol": "RNF223",
+        "baseMean": 13.4,
+        "padj": 0.004945,
+        "original_lfc": 0.0,
+        "patched_lfc": 1.4405,
+        "delta_lfc": 1.4405,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000089116",
+        "symbol": "LHX5",
+        "baseMean": 2.3,
+        "padj": 0.01433,
+        "original_lfc": -0.0,
+        "patched_lfc": 1.3896,
+        "delta_lfc": 1.3896,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000204388",
+        "symbol": "HSPA1B",
+        "baseMean": 4298.2,
+        "padj": 0.005014,
+        "original_lfc": -0.0,
+        "patched_lfc": 1.2933,
+        "delta_lfc": 1.2933,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000130222",
+        "symbol": "GADD45G",
+        "baseMean": 1814.3,
+        "padj": 3.129e-11,
+        "original_lfc": 0.8357,
+        "patched_lfc": 2.1132,
+        "delta_lfc": 1.2775,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000166401",
+        "symbol": "SERPINB8",
+        "baseMean": 235.3,
+        "padj": 0.004367,
+        "original_lfc": -0.0,
+        "patched_lfc": -1.1041,
+        "delta_lfc": -1.1041,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000185022",
+        "symbol": "MAFF",
+        "baseMean": 628.4,
+        "padj": 5.535e-06,
+        "original_lfc": 0.0,
+        "patched_lfc": 1.0369,
+        "delta_lfc": 1.0369,
+        "sign_flip": false
+      }
+    ]
+  }
+}

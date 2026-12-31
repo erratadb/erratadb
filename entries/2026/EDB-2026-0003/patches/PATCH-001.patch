@@ -1,0 +1,255 @@
+diff --git a/src/pydeseq2/glm.py b/src/pydeseq2/glm.py
+index 09c91be..a0f94d0 100644
+--- a/src/pydeseq2/glm.py
++++ b/src/pydeseq2/glm.py
+@@ -236,26 +236,31 @@ def wald_test(
+     Hc = H @ contrast
+     # Evaluate standard error and Wald statistic
+     wald_se: float = np.sqrt(Hc.T @ M @ Hc)
++    contrast_arr = np.asarray(contrast)
++    nz = contrast_arr != 0
++    contrast_lfc: float = float(contrast_arr[nz] @ lfc[nz])
+ 
+     def greater(lfc_null):
+-        stat = contrast @ np.fmax((lfc - lfc_null) / wald_se, 0)
++        stat = float(np.maximum((contrast_lfc - lfc_null) / wald_se, 0))
+         pval = norm.sf(stat)
+         return stat, pval
+ 
+     def less(lfc_null):
+-        stat = contrast @ np.fmin((lfc - lfc_null) / wald_se, 0)
++        stat = float(np.minimum((contrast_lfc - lfc_null) / wald_se, 0))
+         pval = norm.sf(np.abs(stat))
+         return stat, pval
+ 
+     def greater_abs(lfc_null):
+-        stat = contrast @ (np.sign(lfc) * np.fmax((np.abs(lfc) - lfc_null) / wald_se, 0))
++        stat = float(np.sign(contrast_lfc) * np.maximum((np.abs(contrast_lfc) - lfc_null) / wald_se, 0))
+         pval = 2 * norm.sf(np.abs(stat))  # Only case where the test is two-tailed
+         return stat, pval
+ 
+     def less_abs(lfc_null):
+         stat_above, pval_above = greater(-abs(lfc_null))
+         stat_below, pval_below = less(abs(lfc_null))
+-        return min(stat_above, stat_below, key=abs), max(pval_above, pval_below)
++        if np.isnan(stat_above) or np.isnan(stat_below):
++            return np.nan, np.nan
++        return min(stat_above, stat_below, key=abs), float(np.maximum(pval_above, pval_below))
+ 
+     wald_statistic: float
+     wald_p_value: float
+@@ -267,7 +272,7 @@ def wald_test(
+             "less": less(lfc_null),
+         }[alt_hypothesis]
+     else:
+-        wald_statistic = float(contrast @ (lfc - lfc_null) / wald_se)
++        wald_statistic = float((contrast_lfc - lfc_null) / wald_se)
+         wald_p_value = 2 * norm.sf(np.abs(wald_statistic))
+ 
+     return wald_p_value, wald_statistic, wald_se
+diff --git a/tests/test_pydeseq2.py b/tests/test_pydeseq2.py
+index b64a158..d5e0eae 100644
+--- a/tests/test_pydeseq2.py
++++ b/tests/test_pydeseq2.py
+@@ -6,12 +6,14 @@ import numpy as np
+ import pandas as pd
+ import pytest
+ from formulaic import model_matrix
++from scipy.stats import norm
+ 
+ import tests
+ from pydeseq2.datasets import load_example_data
+ from pydeseq2.dds import DeseqDataSet
+ from pydeseq2.default_inference import DefaultInference
+ from pydeseq2.ds import DeseqStats
++from pydeseq2.glm import wald_test
+ from pydeseq2.preprocessing import deseq2_norm
+ from pydeseq2.preprocessing import deseq2_norm_fit
+ from pydeseq2.preprocessing import deseq2_norm_transform
+@@ -1014,6 +1016,186 @@ def test_write_h5ad(counts_df, metadata, tmp_path):
+             assert adata.uns[key][coeff] == pytest.approx(dds.uns[key][coeff])
+ 
+ 
++@pytest.mark.parametrize("alt_hypothesis", [None, "greater", "less", "greaterAbs", "lessAbs"])
++def test_wald_test_alt_hypothesis_contrast_invariance(counts_df, metadata, alt_hypothesis):
++    """Test that ~condition and ~0 + condition yield identical Wald stats/p-values for all alt_hypothesis values (Fixes #483)."""
++    res = []
++    for design in ("~condition", "~0 + condition"):
++        dds = DeseqDataSet(counts=counts_df, metadata=metadata, design=design, quiet=True)
++        dds.deseq2()
++        ds = DeseqStats(
++            dds,
++            contrast=["condition", "B", "A"],
++            lfc_null=0.5,
++            alt_hypothesis=alt_hypothesis,
++            quiet=True,
++        )
++        ds.summary()
++        res.append(ds.results_df)
++
++    np.testing.assert_allclose(res[0]["stat"], res[1]["stat"], rtol=1e-4, atol=1e-5)
++    np.testing.assert_allclose(res[0]["pvalue"], res[1]["pvalue"], rtol=1e-4, atol=1e-6)
++
++
++def test_wald_test_reversed_contrast_symmetry(counts_df, metadata):
++    """Test that reversed 2-level contrast A vs B (greater, lfc_null=0.5) matches B vs A (less, lfc_null=-0.5)."""
++    dds = DeseqDataSet(counts=counts_df, metadata=metadata, design="~condition", quiet=True)
++    dds.deseq2()
++
++    ds_rev = DeseqStats(dds, contrast=["condition", "A", "B"], lfc_null=0.5, alt_hypothesis="greater", quiet=True)
++    ds_rev.summary()
++
++    ds_fwd = DeseqStats(dds, contrast=["condition", "B", "A"], lfc_null=-0.5, alt_hypothesis="less", quiet=True)
++    ds_fwd.summary()
++
++    np.testing.assert_allclose(ds_rev.results_df["stat"], -ds_fwd.results_df["stat"], atol=1e-12)
++    np.testing.assert_allclose(ds_rev.results_df["pvalue"], ds_fwd.results_df["pvalue"], atol=1e-12)
++
++
++def test_wald_test_pairwise_contrast_lfc_null():
++    """Test that pairwise non-reference contrast C vs B applies lfc_null to contrast @ lfc instead of cancelling."""
++    rng = np.random.default_rng(7)
++    n_per_group = 6
++    n_genes = 30
++    # Group A: 100, Group B: 400 (B vs A = +2.0), Group C: 565 (C vs A = +2.5, so C vs B = +0.5 < lfc_null = 1.5)
++    disp = 0.05
++    r = 1.0 / disp
++    counts = np.vstack(
++        [
++            rng.negative_binomial(r, r / (r + 100.0), size=(n_per_group, n_genes)),
++            rng.negative_binomial(r, r / (r + 400.0), size=(n_per_group, n_genes)),
++            rng.negative_binomial(r, r / (r + 565.0), size=(n_per_group, n_genes)),
++        ]
++    )
++    samples = [f"S{i}" for i in range(3 * n_per_group)]
++    genes = [f"G{i}" for i in range(n_genes)]
++    counts_df = pd.DataFrame(counts, index=samples, columns=genes)
++    metadata = pd.DataFrame(
++        {"condition": ["A"] * n_per_group + ["B"] * n_per_group + ["C"] * n_per_group},
++        index=samples,
++    )
++
++    dds = DeseqDataSet(counts=counts_df, metadata=metadata, design="~condition", fit_type="mean", quiet=True)
++    dds.deseq2()
++
++    # Every gene has true C vs B ~= +0.5 < lfc_null = 1.5:
++    # 1) Under alt_hypothesis=None, stat must equal (LFC - lfc_null) / lfcSE < 0 (on main, lfc_null cancels -> stat > 0)
++    ds_none = DeseqStats(dds, contrast=["condition", "C", "B"], lfc_null=1.5, alt_hypothesis=None, quiet=True)
++    ds_none.summary()
++    assert (ds_none.results_df["log2FoldChange"] < 1.5).all()
++    expected_stat = (ds_none.results_df["log2FoldChange"] - 1.5) / ds_none.results_df["lfcSE"]
++    np.testing.assert_allclose(ds_none.results_df["stat"], expected_stat, rtol=1e-6, atol=1e-8)
++    assert (ds_none.results_df["stat"] < -1.0).all()
++
++    # 2) Under alt_hypothesis="greaterAbs", |C vs B| < 1.5 must give exact stat == 0.0 and pvalue == 1.0
++    ds_ga = DeseqStats(dds, contrast=["condition", "C", "B"], lfc_null=1.5, alt_hypothesis="greaterAbs", quiet=True)
++    ds_ga.summary()
++    assert (ds_ga.results_df["stat"] == 0.0).all()
++    np.testing.assert_allclose(ds_ga.results_df["pvalue"], 1.0, atol=1e-12)
++
++
++@pytest.mark.parametrize("contrast", [np.array([0.0, -1.0, 0.0]), np.array([0.0, -1.0, 1.0])])
++@pytest.mark.parametrize("alt_hypothesis", [None, "greater", "less", "greaterAbs", "lessAbs"])
++@pytest.mark.parametrize("lfc_null", [0.2, 1.5])
++def test_wald_test_scalar_contrast_direct(contrast, alt_hypothesis, lfc_null):
++    """Test wald_test directly in-process against scalar contrast formulas across all alt_hypothesis values."""
++    design_matrix = np.array([[1.0, 0.0, 0.0]] * 5 + [[1.0, 1.0, 0.0]] * 5 + [[1.0, 0.0, 1.0]] * 5)
++    mu = np.full(15, 100.0)
++    ridge = np.diag([1e-6, 1e-6, 1e-6])
++    lfc = np.array([4.6, 2.0, 2.5])
++
++    pval, stat, se = wald_test(
++        design_matrix=design_matrix,
++        disp=0.1,
++        lfc=lfc,
++        mu=mu,
++        ridge_factor=ridge,
++        contrast=contrast,
++        lfc_null=lfc_null,
++        alt_hypothesis=alt_hypothesis,
++    )
++    clfc = float(contrast @ lfc)
++    if alt_hypothesis is None:
++        exp_stat = (clfc - lfc_null) / se
++        exp_pval = 2 * norm.sf(abs(exp_stat))
++    elif alt_hypothesis == "greater":
++        exp_stat = max((clfc - lfc_null) / se, 0.0)
++        exp_pval = norm.sf(exp_stat)
++    elif alt_hypothesis == "less":
++        exp_stat = min((clfc - lfc_null) / se, 0.0)
++        exp_pval = norm.sf(abs(exp_stat))
++    elif alt_hypothesis == "greaterAbs":
++        exp_stat = float(np.sign(clfc) * max((abs(clfc) - lfc_null) / se, 0.0))
++        exp_pval = 2 * norm.sf(abs(exp_stat))
++    else:
++        stat_above = max((clfc + abs(lfc_null)) / se, 0.0)
++        stat_below = min((clfc - abs(lfc_null)) / se, 0.0)
++        exp_stat = min(stat_above, stat_below, key=abs)
++        exp_pval = max(norm.sf(stat_above), norm.sf(abs(stat_below)))
++
++    assert isinstance(stat, float)
++    assert stat == pytest.approx(exp_stat, abs=1e-12)
++    assert pval == pytest.approx(exp_pval, abs=1e-12)
++
++
++@pytest.mark.parametrize("alt_hypothesis", [None, "greater", "less", "greaterAbs", "lessAbs"])
++def test_wald_test_nan_propagation_and_unused_coeff(counts_df, metadata, alt_hypothesis):
++    """Test that NaN LFC/SE propagates as NaN (all-zero genes) while NaN in zero-weight coefficients does not poison."""
++    design_matrix = np.array([[1.0, 0.0, 0.0]] * 5 + [[1.0, 1.0, 0.0]] * 5 + [[1.0, 0.0, 1.0]] * 5)
++    mu = np.full(15, 100.0)
++    ridge = np.diag([1e-6, 1e-6, 1e-6])
++    contrast = np.array([0.0, -1.0, 1.0])
++
++    # 1) Direct wald_test: all-NaN LFC/disp must propagate NaN stat and pvalue under every alt_hypothesis
++    pval_nan, stat_nan, se_nan = wald_test(
++        design_matrix=design_matrix,
++        disp=np.nan,
++        lfc=np.array([np.nan, np.nan, np.nan]),
++        mu=np.full(15, np.nan),
++        ridge_factor=ridge,
++        contrast=contrast,
++        lfc_null=0.5,
++        alt_hypothesis=alt_hypothesis,
++    )
++    assert np.isnan(stat_nan)
++    assert np.isnan(pval_nan)
++    assert np.isnan(se_nan)
++
++    # 2) Direct wald_test: NaN in zero-weight unused coefficient (index 0) must not poison finite contrast [0, -1, 1]
++    pval_clean, stat_clean, _ = wald_test(
++        design_matrix=design_matrix,
++        disp=0.1,
++        lfc=np.array([4.6, 2.0, 2.5]),
++        mu=mu,
++        ridge_factor=ridge,
++        contrast=contrast,
++        lfc_null=0.2,
++        alt_hypothesis=alt_hypothesis,
++    )
++    pval_unused_nan, stat_unused_nan, _ = wald_test(
++        design_matrix=design_matrix,
++        disp=0.1,
++        lfc=np.array([np.nan, 2.0, 2.5]),
++        mu=mu,
++        ridge_factor=ridge,
++        contrast=contrast,
++        lfc_null=0.2,
++        alt_hypothesis=alt_hypothesis,
++    )
++    assert stat_unused_nan == pytest.approx(stat_clean, abs=1e-12)
++    assert pval_unused_nan == pytest.approx(pval_clean, abs=1e-12)
++
++    # 3) End-to-end DeseqStats: an all-zero gene must yield stat=NaN and pvalue=NaN (not 0.0 / 0.5)
++    counts_with_zero = counts_df.copy()
++    counts_with_zero["zero_gene"] = 0
++    dds = DeseqDataSet(counts=counts_with_zero, metadata=metadata, design="~condition", quiet=True)
++    dds.deseq2()
++    ds = DeseqStats(dds, contrast=["condition", "B", "A"], lfc_null=0.5, alt_hypothesis=alt_hypothesis, quiet=True)
++    ds.summary()
++    assert np.isnan(ds.results_df.loc["zero_gene", "stat"])
++    assert np.isnan(ds.results_df.loc["zero_gene", "pvalue"])
++
++
+ def assert_res_almost_equal(py_res, r_res, tol=0.02):
+     # check that the same p-values are NaN
+     assert (py_res.pvalue.isna() == r_res.pvalue.isna()).all()

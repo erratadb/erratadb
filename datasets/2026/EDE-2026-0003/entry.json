@@ -1,0 +1,68 @@
+{
+  "credit": {
+    "discovered_by": [
+      "Ben Kamholtz (@bennybuoy)"
+    ],
+    "notes": "Detected during automated primary-matrix screening across 605 deposited RNA-seq matrices and verified directly from the public NCBI GEO FTP CSV and series matrix."
+  },
+  "defect_class": "mechanical_file_defect",
+  "discovered_at": "2026-12-19",
+  "domain": "bioinformatics",
+  "finding": "Offline verification under profile excel-date-mangling-v1 inspected column Geneid across all 23,420 data rows and 161 columns (Geneid plus 160 sample columns) of GSE225855_postBG_RNA_counts.csv.gz, confirming exactly 27 day-month calendar date tokens (25 unique strings) and 2 duplicate collapsed tokens.\n\nThirteen affected rows correspond to the MARCH/MARC family (1-Mar through 11-Mar, with 1-Mar and 2-Mar duplicated) and 14 correspond to the SEPT family (1-Sep through 12-Sep, 14-Sep, and 15-Sep). The two collided keys carry distinct count vectors: 1-Mar appears at row 1,219 (first three sample counts: 1, 4, 1) and row 20,339 (15, 30, 12); 2-Mar appears at row 1,220 (1,527, 1,911, 1,466) and row 8,780 (438, 568, 465).\n\nMany converted rows are highly expressed transcripts rather than low-count noise, including 2-Sep at row 602 (11,750, 16,808, 10,635), 15-Sep at row 13,757 (9,647, 13,299, 9,246), 11-Sep at row 15,823 (8,187, 13,561, 7,311), and 7-Sep at row 21,237 (5,271, 7,691, 4,898). Primary linked paper: PMC10043173.",
+  "headline_metric": {
+    "expected": "0 date strings (0 collapsed duplicates)",
+    "label": "Excel date-mangled gene symbols in Geneid",
+    "observed": "27 date strings (2 duplicate collapses: 1-Mar, 2-Mar)",
+    "unit": "rows"
+  },
+  "id": "EDE-2026-0003",
+  "limitation": "This check verifies only the mechanical date-string conversions and resulting duplicate row keys present in the Geneid column of GSE225855_postBG_RNA_counts.csv.gz. It does not audit raw SRA sequencing reads, sample metadata, or the downstream biological findings of PMC10043173, and makes no claim about how or when spreadsheet formatting occurred.\n\nWithout an upstream Ensembl gene-ID mapping table, the two collided pairs (1-Mar at rows 1,219 and 20,339; 2-Mar at rows 1,220 and 8,780) cannot be unambiguously assigned back to their original mouse gene symbols from the CSV alone. The remaining 23,393 rows without calendar-date tokens are unaffected by this defect.",
+  "linked_papers": [
+    {
+      "citation": "Frontiers in Immunology (2023)",
+      "note": "Primary study associated with GEO accession GSE225855.",
+      "pmcid": "PMC10043173",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10043173/",
+      "year": 2023
+    }
+  ],
+  "profile": "excel-date-mangling-v1",
+  "recommended_action": "Do not use Geneid from GSE225855_postBG_RNA_counts.csv.gz directly as a unique row index or pass unfiltered symbols into pathway enrichment or cross-study merges. For secondary reanalysis of the deposited CSV, flag and remove or quarantine all 27 day-month rows (including both rows each for 1-Mar and 2-Mar) rather than guessing collided identities or letting CSV loaders silently overwrite duplicate keys.\n\nWhere accurate quantification of the Marchf/Mtarc or Septin gene families is needed, requantify directly from the raw SRA FASTQ reads under GSE225855 using immutable Ensembl gene IDs (ENSMUSG) and avoid saving count matrices through spreadsheet editors.",
+  "references": [
+    {
+      "label": "NCBI GEO Series GSE225855",
+      "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE225855"
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "moderate",
+  "slice_sha256": "7765fffd4f51e7ca6daf784827bd5ca1b0e68cd0495d41b49974110bba163c1f",
+  "sources": [
+    {
+      "name": "GSE225855_postBG_RNA_counts.csv.gz",
+      "retrieved_utc": "2026-12-19",
+      "sha256": "ff603810ee0cda7b4aac9281573c8fd5f95a46fc1cb5b61cb5c92993d9ed2a98",
+      "size_bytes": 4126132,
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE225nnn/GSE225855/suppl/GSE225855_postBG_RNA_counts.csv.gz"
+    }
+  ],
+  "submitted_at": "2026-12-22T04:00:00Z",
+  "submitted_by": {
+    "handle": "@bennybuoy",
+    "name": "Ben Kamholtz"
+  },
+  "summary": "The primary deposited mouse (Mus musculus, mm10) bulk RNA-seq count matrix for NCBI GEO series GSE225855 (GSE225855_postBG_RNA_counts.csv.gz; 23,420 gene rows by 160 sample columns) contains 27 Excel day-month calendar date strings (such as 1-Mar, 2-Mar, 2-Sep, and 15-Sep) in the Geneid column instead of valid mouse gene symbols.\n\nFurthermore, two converted date tokens (1-Mar and 2-Mar) appear twice each on distinct rows with different count profiles, creating duplicate row keys.\n\nDownstream symbol-based gene annotation, ID conversion (org.Mm.eg.db or biomaRt), and pathway enrichment tools silently drop all 27 date-mangled rows, omitting abundantly expressed septin and MARCH/MARC family genes, while importers that index rows by Geneid either fail on duplicate keys or silently overwrite one of the collided genes.",
+  "target": {
+    "accession": "GSE225855",
+    "component": "GSE225855_postBG_RNA_counts.csv.gz (Geneid column)",
+    "modality": "bulk_rnaseq",
+    "portal": "GEO",
+    "species": "Mus musculus"
+  },
+  "title": "GEO GSE225855 count matrix contains 27 Excel date-mangled gene symbols and 2 duplicate collapsed gene IDs",
+  "upstream_status": {
+    "last_checked_utc": "2026-12-22",
+    "notes": "Verified live HTTP 200 byte-length match (4,126,132 bytes) for GSE225855_postBG_RNA_counts.csv.gz on NCBI GEO FTP on 2026-12-22 UTC; the deposited supplementary CSV remains active and unchanged. NCBI GEO does not operate a public errata issue tracker for supplementary matrices, and upstream notification to the submitting group has not yet been logged.",
+    "status": "active"
+  }
+}

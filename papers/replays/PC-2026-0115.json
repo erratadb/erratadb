@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0115",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1186/s12967-023-04433-8",
+  "pmcid": "PMC10436499",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA-ESCA, TCGA-STAD",
+  "input_sha256": "1a21a1878d0c52cfa6c4573067a268592ed7a425514370c67a90ab5260701fcb",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Simon AG, Lyu SI, Laible M, et al. (2023). The tight junction protein claudin 6 is a potential target for patient-individualized treatment in esophageal and gastric adenocarcinoma and is associated with poor prognosis. Journal of Translational Medicine.",
+    "doi": "10.1186/s12967-023-04433-8",
+    "pmcid": "PMC10436499",
+    "data_accession": "TCGA-ESCA, TCGA-STAD",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10436499_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "1a21a1878d0c52cfa6c4573067a268592ed7a425514370c67a90ab5260701fcb",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10436499.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "37592303",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10436499/replay_PMC10436499.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Pairwise two-group DESeq2 + lfcShrink(type='apeglm') contrasts (~ group) comparing CLDN6-high or CLDN6-low tumor subgroups vs benign normal tissue in TCGA-ESCA EAC (13 high / 72 low vs 13 benign; paper Firehose 14/75 vs 10) and TCGA-STAD GAC (76 high / 336 low vs 36 benign; paper Firehose 68/303 vs 34)",
+    "primary_contrast": "EAC_CLDN6_low_vs_Benign (TCGA-ESCA EAC CLDN6-low n=72 vs Benign n=13)",
+    "n_genes_tested": 18728,
+    "n_replaced": 2278,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 85
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 7510,
+    "n_sig_delta_ge_1": 415,
+    "n_sig_same_sign": 275,
+    "n_sig_flips": 152,
+    "n_hidden_degs_gained": 253,
+    "n_overstated_degs_lost": 35,
+    "max_abs_delta_sig": 10.1103,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.495,
+      "voom_med_err_fixed": 0.681,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "314/415 (75.7%)",
+          "flip_agree": "145/152 (95.4%)",
+          "spearman_bug_vs_fix": "0.3987 -> 0.7249"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "289/415 (69.6%)",
+          "flip_agree": "138/152 (90.8%)",
+          "spearman_bug_vs_fix": "0.558 -> 0.789"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "342/415 (82.4%)",
+          "flip_agree": "137/152 (90.1%)",
+          "spearman_bug_vs_fix": "0.316 -> 0.6854"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "399/415 (96.1%)",
+          "flip_agree": "140/152 (92.1%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000212900.3",
+        "symbol": "KRTAP3-2",
+        "baseMean": 5.9,
+        "padj": 0.003501,
+        "original_lfc": -6.3702,
+        "patched_lfc": 3.7402,
+        "delta_lfc": 10.1103,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000046774.10",
+        "symbol": "MAGEC2",
+        "baseMean": 11.9,
+        "padj": 0.008214,
+        "original_lfc": 9.4387,
+        "patched_lfc": 0.268,
+        "delta_lfc": -9.1707,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000134216.19",
+        "symbol": "CHIA",
+        "baseMean": 5325.9,
+        "padj": 2.067e-17,
+        "original_lfc": -4.1062,
+        "patched_lfc": -11.9187,
+        "delta_lfc": -7.8125,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000136931.10",
+        "symbol": "NR5A1",
+        "baseMean": 5.7,
+        "padj": 0.0003775,
+        "original_lfc": -4.8793,
+        "patched_lfc": 2.2784,
+        "delta_lfc": 7.1577,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000185313.8",
+        "symbol": "SCN10A",
+        "baseMean": 1.1,
+        "padj": 0.02678,
+        "original_lfc": -1.3998,
+        "patched_lfc": 3.9401,
+        "delta_lfc": 5.3399,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000110680.13",
+        "symbol": "CALCA",
+        "baseMean": 30.0,
+        "padj": 0.02846,
+        "original_lfc": 5.9016,
+        "patched_lfc": 0.735,
+        "delta_lfc": -5.1665,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000169208.3",
+        "symbol": "OR10G3",
+        "baseMean": 1.1,
+        "padj": 0.02619,
+        "original_lfc": -2.6876,
+        "patched_lfc": 2.2064,
+        "delta_lfc": 4.894,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000180305.5",
+        "symbol": "WFDC10A",
+        "baseMean": 2.1,
+        "padj": 0.002106,
+        "original_lfc": 0.4628,
+        "patched_lfc": 5.2463,
+        "delta_lfc": 4.7835,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000212658.1",
+        "symbol": "KRTAP29-1",
+        "baseMean": 0.6,
+        "padj": 0.04967,
+        "original_lfc": 3.3864,
+        "patched_lfc": -1.359,
+        "delta_lfc": -4.7454,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000126752.8",
+        "symbol": "SSX1",
+        "baseMean": 2.6,
+        "padj": 0.009541,
+        "original_lfc": 0.7991,
+        "patched_lfc": 5.3388,
+        "delta_lfc": 4.5397,
+        "sign_flip": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0141",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.patter.2023.100758",
+  "pmcid": "PMC10382942",
+  "source_repo_url": "https://github.com/joshuaburkhart/reticula",
+  "source_data_accession": "SRP035988",
+  "input_sha256": "9463d840a186cb6472e219e83077ab0d8dd0549e9c6bdfd72f9e3517990f64e0",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Burkhart JG, Wu G, Song X, et al. (2023). Biology-inspired graph neural network encodes reactome and reveals biochemical reactions of disease. Patterns.",
+    "doi": "10.1016/j.patter.2023.100758",
+    "pmcid": "PMC10382942",
+    "data_accession": "SRP035988",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10382942_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "9463d840a186cb6472e219e83077ab0d8dd0549e9c6bdfd72f9e3517990f64e0",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10382942.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "37521042",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10382942/replay_PMC10382942.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "normal",
+    "design_formula": "~ Tissue (lesional psoriatic skin n=95 vs normal skin n=83) with DESeq(dds, betaPrior=FALSE) and lfcShrink(dds_de, contrast=..., res=res, type='normal') from verbatim reticula traditional_de_comparison.R",
+    "primary_contrast": "SRP035988_lesional_psoriatic_vs_normal_skin (95 vs 83, exact 5,401 Data S2 transcripts, type='normal')",
+    "n_genes_tested": 5401,
+    "n_replaced": 270,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 178
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 4092,
+    "n_sig_delta_ge_1": 68,
+    "n_sig_same_sign": 60,
+    "n_sig_flips": 8,
+    "n_hidden_degs_gained": 39,
+    "n_overstated_degs_lost": 4,
+    "max_abs_delta_sig": 4.5724,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 0.822,
+      "voom_med_err_fixed": 2.378,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "9/68 (13.2%)",
+          "flip_agree": "4/8 (50.0%)",
+          "spearman_bug_vs_fix": "0.7594 -> 0.6729"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "8/68 (11.8%)",
+          "flip_agree": "5/8 (62.5%)",
+          "spearman_bug_vs_fix": "0.7515 -> 0.7072"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "8/68 (11.8%)",
+          "flip_agree": "3/8 (37.5%)",
+          "spearman_bug_vs_fix": "0.5166 -> 0.5421"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "34/68 (50.0%)",
+          "flip_agree": "5/8 (62.5%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000231051",
+        "symbol": "USP17L28",
+        "baseMean": 24.2,
+        "padj": 8.05e-39,
+        "original_lfc": 0.3988,
+        "patched_lfc": 4.9712,
+        "delta_lfc": 4.5724,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000186803",
+        "symbol": "IFNA10",
+        "baseMean": 1.5,
+        "padj": 0.001141,
+        "original_lfc": -5.0549,
+        "patched_lfc": -0.88,
+        "delta_lfc": 4.1749,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000172487",
+        "symbol": "OR8J1",
+        "baseMean": 10.0,
+        "padj": 1.242e-27,
+        "original_lfc": 0.4287,
+        "patched_lfc": 3.8741,
+        "delta_lfc": 3.4453,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000125788",
+        "symbol": "DEFB126",
+        "baseMean": 4.5,
+        "padj": 1.387e-16,
+        "original_lfc": -6.1362,
+        "patched_lfc": -2.724,
+        "delta_lfc": 3.4122,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000262628",
+        "symbol": "OR1D5",
+        "baseMean": 14.4,
+        "padj": 2.275e-32,
+        "original_lfc": 0.9989,
+        "patched_lfc": 4.313,
+        "delta_lfc": 3.3141,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000170953",
+        "symbol": "OR8B12",
+        "baseMean": 9.1,
+        "padj": 1.58e-26,
+        "original_lfc": 0.5246,
+        "patched_lfc": 3.7531,
+        "delta_lfc": 3.2285,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000120242",
+        "symbol": "IFNA8",
+        "baseMean": 7.1,
+        "padj": 9.716e-23,
+        "original_lfc": 0.3604,
+        "patched_lfc": 3.4175,
+        "delta_lfc": 3.0572,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000249811",
+        "symbol": "USP17L21",
+        "baseMean": 5.2,
+        "padj": 2.654e-19,
+        "original_lfc": -0.2303,
+        "patched_lfc": -2.9562,
+        "delta_lfc": -2.726,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000142163",
+        "symbol": "OR1E3",
+        "baseMean": 10.3,
+        "padj": 6.529e-29,
+        "original_lfc": -1.1973,
+        "patched_lfc": -3.8971,
+        "delta_lfc": -2.6998,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000170920",
+        "symbol": "OR7G3",
+        "baseMean": 8.9,
+        "padj": 4.807e-26,
+        "original_lfc": 1.1261,
+        "patched_lfc": 3.7257,
+        "delta_lfc": 2.5996,
+        "sign_flip": false
+      }
+    ]
+  }
+}

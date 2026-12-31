@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0107",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1002/mco2.70227",
+  "pmcid": "PMC12103653",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA-LIHC",
+  "input_sha256": "aaafffc836e7745acf32d693efcfb2832135f3ee527b2740ae97612a134fc949",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Shao Y, Lu D, Jin W, et al. (2025). Targeting LIF With Cyclovirobuxine D to Suppress Tumor Progression via LIF/p38MAPK/p62‐Modulated Mitophagy in Hepatocellular Carcinoma. MedComm.",
+    "doi": "10.1002/mco2.70227",
+    "pmcid": "PMC12103653",
+    "data_accession": "TCGA-LIHC",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12103653_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "aaafffc836e7745acf32d693efcfb2832135f3ee527b2740ae97612a134fc949",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12103653.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "40416597",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC12103653/replay_PMC12103653.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition (TCGA-LIHC Primary Tumor [01] n=370 vs Normal Adjacent Tissue [11] n=49)",
+    "primary_contrast": "condition_Tumor_vs_Normal",
+    "n_genes_tested": 33985,
+    "n_replaced": 5135,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 419
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 20031,
+    "n_sig_delta_ge_1": 589,
+    "n_sig_same_sign": 541,
+    "n_sig_flips": 61,
+    "n_hidden_degs_gained": 119,
+    "n_overstated_degs_lost": 225,
+    "max_abs_delta_sig": 10.5092,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 3.02,
+      "voom_med_err_fixed": 1.483,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "546/589 (92.7%)",
+          "flip_agree": "51/61 (83.6%)",
+          "spearman_bug_vs_fix": "0.6977 -> 0.8016"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "547/589 (92.9%)",
+          "flip_agree": "50/61 (82.0%)",
+          "spearman_bug_vs_fix": "0.7128 -> 0.8143"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "540/589 (91.7%)",
+          "flip_agree": "44/61 (72.1%)",
+          "spearman_bug_vs_fix": "0.3783 -> 0.4744"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "531/589 (90.2%)",
+          "flip_agree": "56/61 (91.8%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000137392.10",
+        "symbol": "CLPS",
+        "baseMean": 2.3,
+        "padj": 0.0246,
+        "original_lfc": 11.2107,
+        "patched_lfc": 0.7014,
+        "delta_lfc": -10.5092,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000279484.2",
+        "symbol": "KLHL30-AS1",
+        "baseMean": 1.3,
+        "padj": 0.000918,
+        "original_lfc": -6.8573,
+        "patched_lfc": 1.657,
+        "delta_lfc": 8.5144,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000285899.1",
+        "symbol": "ENSG00000285899.1",
+        "baseMean": 2.5,
+        "padj": 0.01414,
+        "original_lfc": 8.7328,
+        "patched_lfc": 0.9939,
+        "delta_lfc": -7.7388,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000143954.13",
+        "symbol": "REG3G",
+        "baseMean": 6.1,
+        "padj": 0.0001686,
+        "original_lfc": 13.1974,
+        "patched_lfc": 6.9828,
+        "delta_lfc": -6.2147,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000124232.11",
+        "symbol": "RBPJL",
+        "baseMean": 2.0,
+        "padj": 0.0007488,
+        "original_lfc": 7.7158,
+        "patched_lfc": 1.7322,
+        "delta_lfc": -5.9836,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000175426.11",
+        "symbol": "PCSK1",
+        "baseMean": 10.3,
+        "padj": 0.0001668,
+        "original_lfc": 7.0398,
+        "patched_lfc": 1.0833,
+        "delta_lfc": -5.9565,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000118245.2",
+        "symbol": "TNP1",
+        "baseMean": 1.0,
+        "padj": 0.04016,
+        "original_lfc": 8.9364,
+        "patched_lfc": 3.137,
+        "delta_lfc": -5.7993,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000157005.4",
+        "symbol": "SST",
+        "baseMean": 4.5,
+        "padj": 0.001729,
+        "original_lfc": 8.7018,
+        "patched_lfc": 2.9988,
+        "delta_lfc": -5.7029,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000264734.1",
+        "symbol": "ENSG00000264734.1",
+        "baseMean": 2.4,
+        "padj": 0.01739,
+        "original_lfc": 6.5115,
+        "patched_lfc": 0.861,
+        "delta_lfc": -5.6505,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000165066.13",
+        "symbol": "NKX6-3",
+        "baseMean": 0.8,
+        "padj": 0.0485,
+        "original_lfc": 7.9485,
+        "patched_lfc": 2.8191,
+        "delta_lfc": -5.1294,
+        "sign_flip": false
+      }
+    ]
+  }
+}

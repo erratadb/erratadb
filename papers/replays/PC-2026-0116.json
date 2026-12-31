@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0116",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41375-020-0943-5",
+  "pmcid": "PMC7612252",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA-LAML",
+  "input_sha256": "c9859d33ae47e134e8655f1698571cc084ad7688ef78ac8c71ce65bd655af440",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Jensen P, Carlet M, Schlenk RF, et al. (2020). Requirement for LIM kinases in acute myeloid leukemia. Leukemia.",
+    "doi": "10.1038/s41375-020-0943-5",
+    "pmcid": "PMC7612252",
+    "data_accession": "TCGA-LAML",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC7612252_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "c9859d33ae47e134e8655f1698571cc084ad7688ef78ac8c71ce65bd655af440",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC7612252.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "32591645",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC7612252/replay_PMC7612252.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ LIMK1 (top 10% LIMK1-high n=13 vs bottom 10% LIMK1-low n=13 in survival-annotated TCGA-LAML)",
+    "primary_contrast": "primary_surv_top10pct_13v13 (LIMK1_high_vs_low, n=13 vs 13)",
+    "n_genes_tested": 23465,
+    "n_replaced": 1453,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 26
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 10286,
+    "n_sig_delta_ge_1": 394,
+    "n_sig_same_sign": 332,
+    "n_sig_flips": 73,
+    "n_hidden_degs_gained": 124,
+    "n_overstated_degs_lost": 63,
+    "max_abs_delta_sig": 10.3958,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.534,
+      "voom_med_err_fixed": 0.59,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "339/394 (86.0%)",
+          "flip_agree": "71/73 (97.3%)",
+          "spearman_bug_vs_fix": "0.6816 -> 0.8684"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "335/394 (85.0%)",
+          "flip_agree": "72/73 (98.6%)",
+          "spearman_bug_vs_fix": "0.7703 -> 0.8779"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "331/394 (84.0%)",
+          "flip_agree": "71/73 (97.3%)",
+          "spearman_bug_vs_fix": "0.5423 -> 0.7891"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "388/394 (98.5%)",
+          "flip_agree": "72/73 (98.6%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000287719.1",
+        "symbol": "ENSG00000287719.1",
+        "baseMean": 2.9,
+        "padj": 0.04956,
+        "original_lfc": -11.3247,
+        "patched_lfc": -0.9289,
+        "delta_lfc": 10.3958,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000182263.14",
+        "symbol": "FIGN",
+        "baseMean": 3.3,
+        "padj": 0.02043,
+        "original_lfc": 7.5176,
+        "patched_lfc": -1.5147,
+        "delta_lfc": -9.0323,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000070193.5",
+        "symbol": "FGF10",
+        "baseMean": 83.6,
+        "padj": 1.799e-06,
+        "original_lfc": 0.5078,
+        "patched_lfc": 8.1729,
+        "delta_lfc": 7.6651,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000113361.13",
+        "symbol": "CDH6",
+        "baseMean": 5.5,
+        "padj": 0.01362,
+        "original_lfc": -8.9212,
+        "patched_lfc": -1.2716,
+        "delta_lfc": 7.6496,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000164756.12",
+        "symbol": "SLC30A8",
+        "baseMean": 2.1,
+        "padj": 0.02735,
+        "original_lfc": -7.9544,
+        "patched_lfc": -0.6925,
+        "delta_lfc": 7.2618,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000125255.7",
+        "symbol": "SLC10A2",
+        "baseMean": 59.1,
+        "padj": 2.371e-06,
+        "original_lfc": -0.1762,
+        "patched_lfc": 6.5028,
+        "delta_lfc": 6.679,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000196581.11",
+        "symbol": "AJAP1",
+        "baseMean": 2.3,
+        "padj": 0.004597,
+        "original_lfc": -7.9909,
+        "patched_lfc": -1.7238,
+        "delta_lfc": 6.2671,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000232431.3",
+        "symbol": "ENSG00000232431.3",
+        "baseMean": 22.3,
+        "padj": 2.157e-05,
+        "original_lfc": 0.5446,
+        "patched_lfc": 6.2215,
+        "delta_lfc": 5.6769,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000111241.2",
+        "symbol": "FGF6",
+        "baseMean": 1.4,
+        "padj": 0.04971,
+        "original_lfc": -6.4446,
+        "patched_lfc": -0.8171,
+        "delta_lfc": 5.6275,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000124429.18",
+        "symbol": "POF1B",
+        "baseMean": 4.1,
+        "padj": 0.03874,
+        "original_lfc": -6.7707,
+        "patched_lfc": -1.2382,
+        "delta_lfc": 5.5324,
+        "sign_flip": false
+      }
+    ]
+  }
+}

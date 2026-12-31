@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0167",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.celrep.2022.110714",
+  "pmcid": "PMC8977517",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE180063",
+  "source_data_accession": "GSE180063, GSE180908",
+  "input_sha256": "657f1d835f78bf12276660e87510a3ea714cd9bc4314144d2e9a15700cdff0fe",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Kenney DJ, O'Connell AK, Turcinovic J, et al. (2022). Humanized mice reveal a macrophage-enriched gene signature defining human lung tissue protection during SARS-CoV-2 infection. Cell Reports.",
+    "doi": "10.1016/j.celrep.2022.110714",
+    "pmcid": "PMC8977517",
+    "data_accession": "GSE180063, GSE180908",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC8977517_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "657f1d835f78bf12276660e87510a3ea714cd9bc4314144d2e9a15700cdff0fe",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC8977517.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "35421379",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC8977517/replay_PMC8977517.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group (ref = Naive; 20 samples in GSE180908_counts-20210727.csv.gz: Naive n=5, 2DPI n=4, 7DPI n=8, Contralateral n=3; DESeq2 + apeglm)",
+    "primary_contrast": "group_7DPI_vs_Naive",
+    "n_genes_tested": 41579,
+    "n_replaced": 222,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 20
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 6129,
+    "n_sig_delta_ge_1": 17,
+    "n_sig_same_sign": 17,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 12,
+    "n_overstated_degs_lost": 2,
+    "max_abs_delta_sig": 8.3166,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 0.647,
+      "voom_med_err_fixed": 4.746,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "5/17 (29.4%)",
+          "spearman_bug_vs_fix": "-0.0242 -> 0.237"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "5/17 (29.4%)",
+          "spearman_bug_vs_fix": "0.7348 -> 0.8137"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "5/17 (29.4%)",
+          "spearman_bug_vs_fix": "0.1855 -> 0.3035"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "7/17 (41.2%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "DEFB4B",
+        "symbol": "DEFB4B",
+        "baseMean": 11.5,
+        "padj": 0.03948,
+        "original_lfc": 8.6393,
+        "patched_lfc": 0.3226,
+        "delta_lfc": -8.3166,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "TRAV8-2",
+        "symbol": "TRAV8-2",
+        "baseMean": 5.6,
+        "padj": 0.02033,
+        "original_lfc": 8.4822,
+        "patched_lfc": 0.2365,
+        "delta_lfc": -8.2457,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Pgam2",
+        "symbol": "Pgam2",
+        "baseMean": 1236.1,
+        "padj": 6.601e-06,
+        "original_lfc": -0.3663,
+        "patched_lfc": -7.1422,
+        "delta_lfc": -6.7759,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Rabep2",
+        "symbol": "Rabep2",
+        "baseMean": 6506.7,
+        "padj": 2.08e-05,
+        "original_lfc": -0.2892,
+        "patched_lfc": -6.6803,
+        "delta_lfc": -6.3911,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Tpm2",
+        "symbol": "Tpm2",
+        "baseMean": 7536.6,
+        "padj": 3.064e-05,
+        "original_lfc": -0.4105,
+        "patched_lfc": -6.6343,
+        "delta_lfc": -6.2238,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Gm37759",
+        "symbol": "Gm37759",
+        "baseMean": 182.8,
+        "padj": 0.0003238,
+        "original_lfc": -0.2428,
+        "patched_lfc": -6.3881,
+        "delta_lfc": -6.1453,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Jph1",
+        "symbol": "Jph1",
+        "baseMean": 153.9,
+        "padj": 0.0009795,
+        "original_lfc": -0.2182,
+        "patched_lfc": -6.1024,
+        "delta_lfc": -5.8842,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "DEFB4A",
+        "symbol": "DEFB4A",
+        "baseMean": 20.8,
+        "padj": 0.03234,
+        "original_lfc": 7.8304,
+        "patched_lfc": 2.2066,
+        "delta_lfc": -5.6238,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Eno3",
+        "symbol": "Eno3",
+        "baseMean": 3043.7,
+        "padj": 8.556e-06,
+        "original_lfc": -0.5894,
+        "patched_lfc": -6.0857,
+        "delta_lfc": -5.4963,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Mafa",
+        "symbol": "Mafa",
+        "baseMean": 37.8,
+        "padj": 0.0004869,
+        "original_lfc": -0.211,
+        "patched_lfc": -5.29,
+        "delta_lfc": -5.079,
+        "sign_flip": false
+      }
+    ]
+  }
+}

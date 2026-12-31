@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0228",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3389/fendo.2025.1576240",
+  "pmcid": "PMC12460085",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE262147",
+  "source_data_accession": "GSE262147",
+  "input_sha256": "57eb5e6ea3f91103df90b77b4d0ef86478cae5b1805d58e45b496fed79ad1cc4",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Andrieu J, Donet A, Cocallemen JF, et al. (2025). Dual specificity phosphatase 1 as a non-invasive circulating biomarker candidate in preeclampsia. Frontiers in Endocrinology.",
+    "doi": "10.3389/fendo.2025.1576240",
+    "pmcid": "PMC12460085",
+    "data_accession": "GSE262147",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12460085_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "57eb5e6ea3f91103df90b77b4d0ef86478cae5b1805d58e45b496fed79ad1cc4",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12460085.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "41019346",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC12460085/replay_PMC12460085.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Four unpaired Figure 2A designs replayed from GEO GSE262147 raw STAR integer counts: PEvsTForV1 (~ group, 10 PE vs 10 T), PEvsTForV2 (~ group, 10 PE vs 8 T), PEvsTForBP (~ group, 9 PE vs 6 T), and PEvsTWithTimeAsCovariate (~ time + group, N=53). Four paired Figure 2A designs (*WithPairAsCovariate) have n=1 per pair-group cell and are immune.",
+    "primary_contrast": "PEvsTForV1 (~ group, 10 PE vs 10 Ctrl - verbatim published Figure 2A sign flip)",
+    "n_genes_tested": 18653,
+    "n_replaced": 88,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 20
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 219,
+    "n_sig_delta_ge_1": 1,
+    "n_sig_same_sign": 0,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 0,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 3.2583,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.634,
+      "voom_med_err_fixed": 0.625,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.5914 -> 0.6704"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.6701 -> 0.6577"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.4193 -> 0.5902"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000126878",
+        "symbol": "AIF1L",
+        "baseMean": 4.0,
+        "padj": 0.003812,
+        "original_lfc": -1.2588,
+        "patched_lfc": 1.9995,
+        "delta_lfc": 3.2583,
+        "sign_flip": true
+      }
+    ]
+  }
+}

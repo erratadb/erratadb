@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0109",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41598-024-76591-8",
+  "pmcid": "PMC11511894",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC11511894)",
+  "input_sha256": "9a9f34430fa920bd7d571baa84a9b108feedfd0cddf5bf4c1e87598e58f859b7",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Yi M, Soppet D, McCormick F, et al. (2024). The prominent pervasive oncogenic role and tissue specific permissiveness of RAS gene mutations. Scientific Reports.",
+    "doi": "10.1038/s41598-024-76591-8",
+    "pmcid": "PMC11511894",
+    "data_accession": "Open-data supplement (PMC11511894)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11511894_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "9a9f34430fa920bd7d571baa84a9b108feedfd0cddf5bf4c1e87598e58f859b7",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11511894.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "39455841",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC11511894/replay_PMC11511894.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ ras_status",
+    "primary_contrast": "LUNG (39 RAS_mut vs 66 WT; 6 RAS-engaged tumor types pooled)",
+    "n_genes_tested": 32526,
+    "n_replaced": 7682,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 105
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 3120,
+    "n_sig_delta_ge_1": 583,
+    "n_sig_same_sign": 555,
+    "n_sig_flips": 80,
+    "n_hidden_degs_gained": 283,
+    "n_overstated_degs_lost": 234,
+    "max_abs_delta_sig": 8.951,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.44,
+      "voom_med_err_fixed": 1.131,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "337/583 (57.8%)",
+          "flip_agree": "80/80 (100.0%)",
+          "spearman_bug_vs_fix": "0.403 -> 0.6382"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "341/583 (58.5%)",
+          "flip_agree": "78/80 (97.5%)",
+          "spearman_bug_vs_fix": "0.4356 -> 0.6538"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "319/583 (54.7%)",
+          "flip_agree": "58/80 (72.5%)",
+          "spearman_bug_vs_fix": "0.2745 -> 0.5126"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "556/583 (95.4%)",
+          "flip_agree": "77/80 (96.2%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "AIPL1 (ENSG00000129221)",
+        "symbol": "AIPL1 (ENSG00000129221)",
+        "baseMean": 4.5,
+        "padj": 4.672e-05,
+        "original_lfc": -8.951,
+        "patched_lfc": -0.0,
+        "delta_lfc": 8.951,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "TRGC1 (ENSG00000211689)",
+        "symbol": "TRGC1 (ENSG00000211689)",
+        "baseMean": 1.6,
+        "padj": 0.0443,
+        "original_lfc": -8.4326,
+        "patched_lfc": -0.0,
+        "delta_lfc": 8.4326,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ST8SIA3 (ENSG00000177511)",
+        "symbol": "ST8SIA3 (ENSG00000177511)",
+        "baseMean": 413.4,
+        "padj": 1.346e-20,
+        "original_lfc": -0.0,
+        "patched_lfc": -8.2331,
+        "delta_lfc": -8.2331,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "S100A7 (ENSG00000143556)",
+        "symbol": "S100A7 (ENSG00000143556)",
+        "baseMean": 80.0,
+        "padj": 2.126e-12,
+        "original_lfc": -8.2088,
+        "patched_lfc": -0.0,
+        "delta_lfc": 8.2088,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ACTC1 (ENSG00000159251)",
+        "symbol": "ACTC1 (ENSG00000159251)",
+        "baseMean": 39.2,
+        "padj": 4.899e-09,
+        "original_lfc": -7.9,
+        "patched_lfc": -0.0,
+        "delta_lfc": 7.9,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "DCT (ENSG00000080166)",
+        "symbol": "DCT (ENSG00000080166)",
+        "baseMean": 44.1,
+        "padj": 0.0001142,
+        "original_lfc": -7.8901,
+        "patched_lfc": -0.0,
+        "delta_lfc": 7.8901,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "NMRK2 (ENSG00000077009)",
+        "symbol": "NMRK2 (ENSG00000077009)",
+        "baseMean": 2.8,
+        "padj": 0.0002388,
+        "original_lfc": -7.4399,
+        "patched_lfc": -0.0,
+        "delta_lfc": 7.4399,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "COL11A1 (ENSG00000060718)",
+        "symbol": "COL11A1 (ENSG00000060718)",
+        "baseMean": 866.6,
+        "padj": 1.634e-23,
+        "original_lfc": -7.3877,
+        "patched_lfc": -0.0,
+        "delta_lfc": 7.3877,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "AL035425.3 (ENSG00000261409)",
+        "symbol": "AL035425.3 (ENSG00000261409)",
+        "baseMean": 20.2,
+        "padj": 0.001599,
+        "original_lfc": -7.1619,
+        "patched_lfc": -0.0,
+        "delta_lfc": 7.1619,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "PRSS56 (ENSG00000237412)",
+        "symbol": "PRSS56 (ENSG00000237412)",
+        "baseMean": 5.7,
+        "padj": 0.02657,
+        "original_lfc": -7.0997,
+        "patched_lfc": -0.0,
+        "delta_lfc": 7.0997,
+        "sign_flip": false
+      }
+    ]
+  }
+}

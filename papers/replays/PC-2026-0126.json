@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0126",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3390/biology14091280",
+  "pmcid": "PMC12467038",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA-LUAD",
+  "input_sha256": "f37ef93c21fa69fe2bc1e9fb9bd861c9724da4bf8162f21f43edb6e05cae7d7b",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Alrumaihi F (2025). Ferroptosis-Linked Six-Gene Panel Enables Machine Learning-Assisted Diagnosis and Therapeutic Guidance in Lung Adenocarcinoma. Biology.",
+    "doi": "10.3390/biology14091280",
+    "pmcid": "PMC12467038",
+    "data_accession": "TCGA-LUAD",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12467038_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "f37ef93c21fa69fe2bc1e9fb9bd861c9724da4bf8162f21f43edb6e05cae7d7b",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12467038.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "41007424",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC12467038/replay_PMC12467038.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Unpaired primary: ~ condition (TCGA-LUAD Primary Tumor [01] n=515 vs Normal [11] n=59; paper n=539 vs 59); Paired secondary: ~ patient_id + condition (58 matched pairs, immune n=1/cell)",
+    "primary_contrast": "condition_Tumor_vs_Normal (unpaired_standard_ge10pct)",
+    "n_genes_tested": 26155,
+    "n_replaced": 1980,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 574
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 19930,
+    "n_sig_delta_ge_1": 253,
+    "n_sig_same_sign": 231,
+    "n_sig_flips": 37,
+    "n_hidden_degs_gained": 58,
+    "n_overstated_degs_lost": 112,
+    "max_abs_delta_sig": 4.2304,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 3.546,
+      "voom_med_err_fixed": 1.981,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "236/253 (93.3%)",
+          "flip_agree": "36/37 (97.3%)",
+          "spearman_bug_vs_fix": "0.7412 -> 0.8417"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "230/253 (90.9%)",
+          "flip_agree": "35/37 (94.6%)",
+          "spearman_bug_vs_fix": "0.7615 -> 0.8578"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "240/253 (94.9%)",
+          "flip_agree": "37/37 (100.0%)",
+          "spearman_bug_vs_fix": "0.6209 -> 0.7252"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "206/253 (81.4%)",
+          "flip_agree": "36/37 (97.3%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000081051.8",
+        "symbol": "AFP",
+        "baseMean": 13.9,
+        "padj": 1.049e-16,
+        "original_lfc": 8.6834,
+        "patched_lfc": 4.4529,
+        "delta_lfc": -4.2304,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000163631.17",
+        "symbol": "ALB",
+        "baseMean": 331.6,
+        "padj": 3.632e-33,
+        "original_lfc": 9.0636,
+        "patched_lfc": 5.2022,
+        "delta_lfc": -3.8614,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000006128.12",
+        "symbol": "TAC1",
+        "baseMean": 17.0,
+        "padj": 0.04835,
+        "original_lfc": 4.6987,
+        "patched_lfc": 1.0207,
+        "delta_lfc": -3.678,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000134193.15",
+        "symbol": "REG4",
+        "baseMean": 247.4,
+        "padj": 1.288e-38,
+        "original_lfc": 10.6878,
+        "patched_lfc": 7.1184,
+        "delta_lfc": -3.5694,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000164434.12",
+        "symbol": "FABP7",
+        "baseMean": 18.1,
+        "padj": 1.438e-11,
+        "original_lfc": 5.8952,
+        "patched_lfc": 2.4763,
+        "delta_lfc": -3.4189,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000170091.11",
+        "symbol": "NSG2",
+        "baseMean": 13.8,
+        "padj": 3.013e-05,
+        "original_lfc": 4.7474,
+        "patched_lfc": 1.4218,
+        "delta_lfc": -3.3255,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000189052.7",
+        "symbol": "CGB5",
+        "baseMean": 10.7,
+        "padj": 2.244e-13,
+        "original_lfc": 7.8125,
+        "patched_lfc": 4.749,
+        "delta_lfc": -3.0635,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000122711.9",
+        "symbol": "SPINK4",
+        "baseMean": 74.2,
+        "padj": 2.228e-32,
+        "original_lfc": 8.6974,
+        "patched_lfc": 5.7009,
+        "delta_lfc": -2.9966,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000105141.6",
+        "symbol": "CASP14",
+        "baseMean": 27.6,
+        "padj": 6.948e-18,
+        "original_lfc": 3.5634,
+        "patched_lfc": 6.5297,
+        "delta_lfc": 2.9662,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000281990.1",
+        "symbol": "IGHV1-69-2",
+        "baseMean": 587.7,
+        "padj": 4.7e-14,
+        "original_lfc": 0.1033,
+        "patched_lfc": 3.0608,
+        "delta_lfc": 2.9576,
+        "sign_flip": false
+      }
+    ]
+  }
+}

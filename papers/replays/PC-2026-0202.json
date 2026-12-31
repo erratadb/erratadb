@@ -1,0 +1,155 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0202",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1126/sciadv.abe8978",
+  "pmcid": "PMC8026135",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE135602",
+  "source_data_accession": "GSE135602, GSE138976, GSE63482",
+  "input_sha256": "c60be31fe3dfb9bd87323f1570d7a104cf4081f34befb19726685ce7b88de0fd",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Herrero-Navarro Á, Puche-Aroca L, Moreno-Juan V, et al. (2021). Astrocytes and neurons share region-specific transcriptional signatures that confer regional identity to neuronal reprogramming. Science Advances.",
+    "doi": "10.1126/sciadv.abe8978",
+    "pmcid": "PMC8026135",
+    "data_accession": "GSE135602, GSE138976, GSE63482",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC8026135_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "c60be31fe3dfb9bd87323f1570d7a104cf4081f34befb19726685ce7b88de0fd",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC8026135.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "33827819",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC8026135/replay_PMC8026135.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ region (Thalamus astrocytes n=13 [5 dLG + 4 MGv + 4 VPM] vs Cortex S1 astrocytes n=4; ref=Cortex)",
+    "primary_contrast": "region_Thalamus_vs_Cortex",
+    "n_genes_tested": 21872,
+    "n_replaced": 263,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 17
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 2171,
+    "n_sig_delta_ge_1": 4,
+    "n_sig_same_sign": 4,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 1,
+    "max_abs_delta_sig": 1.9634,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.367,
+      "voom_med_err_fixed": 0.592,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "3/4 (75.0%)",
+          "spearman_bug_vs_fix": "0.6405 -> 0.8"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "3/4 (75.0%)",
+          "spearman_bug_vs_fix": "0.6647 -> 0.8119"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "3/4 (75.0%)",
+          "spearman_bug_vs_fix": "0.7437 -> 0.7474"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "4/4 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSMUSG00000009216",
+        "symbol": "Fam163b",
+        "baseMean": 77.0,
+        "padj": 2.287e-08,
+        "original_lfc": -0.0,
+        "patched_lfc": -1.9634,
+        "delta_lfc": -1.9634,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000030730",
+        "symbol": "Atp2a1",
+        "baseMean": 9.9,
+        "padj": 0.0002927,
+        "original_lfc": 5.1085,
+        "patched_lfc": 3.5755,
+        "delta_lfc": -1.5329,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000020218",
+        "symbol": "Wif1",
+        "baseMean": 80.2,
+        "padj": 0.005337,
+        "original_lfc": 3.5672,
+        "patched_lfc": 2.043,
+        "delta_lfc": -1.5242,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000030402",
+        "symbol": "Ppm1n",
+        "baseMean": 7.9,
+        "padj": 0.002854,
+        "original_lfc": 5.578,
+        "patched_lfc": 4.3361,
+        "delta_lfc": -1.242,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000100929",
+        "symbol": "ENSMUSG00000100929",
+        "baseMean": 5.6,
+        "padj": 0.003256,
+        "original_lfc": 4.5076,
+        "patched_lfc": 3.5204,
+        "delta_lfc": -0.9872,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000031880",
+        "symbol": "Rrad",
+        "baseMean": 41.2,
+        "padj": 0.03557,
+        "original_lfc": 1.2551,
+        "patched_lfc": 0.6186,
+        "delta_lfc": -0.6364,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000063626",
+        "symbol": "Unc5d",
+        "baseMean": 32.0,
+        "padj": 0.04304,
+        "original_lfc": -0.0,
+        "patched_lfc": -0.0,
+        "delta_lfc": -0.0,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000028217",
+        "symbol": "Cdh17",
+        "baseMean": 7.4,
+        "padj": 0.04532,
+        "original_lfc": -0.0,
+        "patched_lfc": -0.0,
+        "delta_lfc": 0.0,
+        "sign_flip": false
+      }
+    ]
+  }
+}

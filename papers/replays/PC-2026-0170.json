@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0170",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.cyto.2023.156187",
+  "pmcid": "PMC10036311",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE184610",
+  "source_data_accession": "GSE184610",
+  "input_sha256": "2bd4a58aeb2ddc4686425181454ae0f3e6a54fc8cac03978d4d7cc5e9b5d7618",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Safarzadeh A, Mahmud Hussen B, Taheri M, et al. (2023). Identification of key differentially expressed genes in SARS-CoV-2 using RNA-seq analysis with a systems biology approach. Cytokine.",
+    "doi": "10.1016/j.cyto.2023.156187",
+    "pmcid": "PMC10036311",
+    "data_accession": "GSE184610",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10036311_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "2bd4a58aeb2ddc4686425181454ae0f3e6a54fc8cac03978d4d7cc5e9b5d7618",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10036311.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "37018908",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10036311/replay_PMC10036311.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "normal",
+    "design_formula": "~ group (204 Covid_* vs 138 P_*/92860 per published sample split and Table 1 reproduction)",
+    "primary_contrast": "title_prefix_204_vs_138 (Covid_204 vs Other_138)",
+    "n_genes_tested": 17730,
+    "n_replaced": 7166,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 342
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 4037,
+    "n_sig_delta_ge_1": 14,
+    "n_sig_same_sign": 7,
+    "n_sig_flips": 13,
+    "n_hidden_degs_gained": 113,
+    "n_overstated_degs_lost": 12,
+    "max_abs_delta_sig": 1.3667,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 0.89,
+      "voom_med_err_fixed": 0.267,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "14/14 (100.0%)",
+          "flip_agree": "13/13 (100.0%)",
+          "spearman_bug_vs_fix": "0.7592 -> 0.8403"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "14/14 (100.0%)",
+          "flip_agree": "13/13 (100.0%)",
+          "spearman_bug_vs_fix": "0.799 -> 0.8677"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "2/14 (14.3%)",
+          "flip_agree": "1/13 (7.7%)",
+          "spearman_bug_vs_fix": "0.0129 -> 0.0621"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "14/14 (100.0%)",
+          "flip_agree": "13/13 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000277632",
+        "symbol": "CCL3",
+        "baseMean": 59.2,
+        "padj": 7.461e-09,
+        "original_lfc": -3.1891,
+        "patched_lfc": -1.8224,
+        "delta_lfc": 1.3667,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000163207",
+        "symbol": "IVL",
+        "baseMean": 3.1,
+        "padj": 0.0002981,
+        "original_lfc": -0.0291,
+        "patched_lfc": 1.2293,
+        "delta_lfc": 1.2584,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000128298",
+        "symbol": "BAIAP2L2",
+        "baseMean": 1.6,
+        "padj": 0.00244,
+        "original_lfc": 0.0634,
+        "patched_lfc": 1.247,
+        "delta_lfc": 1.1836,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000183655",
+        "symbol": "KLHL25",
+        "baseMean": 1.2,
+        "padj": 0.01241,
+        "original_lfc": -0.0662,
+        "patched_lfc": 1.0979,
+        "delta_lfc": 1.164,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000152137",
+        "symbol": "HSPB8",
+        "baseMean": 3.3,
+        "padj": 0.002402,
+        "original_lfc": 0.0922,
+        "patched_lfc": 1.2138,
+        "delta_lfc": 1.1216,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000196805",
+        "symbol": "SPRR2B",
+        "baseMean": 1.1,
+        "padj": 0.007214,
+        "original_lfc": -0.1438,
+        "patched_lfc": 0.9764,
+        "delta_lfc": 1.1201,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000172005",
+        "symbol": "MAL",
+        "baseMean": 149.3,
+        "padj": 0.02986,
+        "original_lfc": -0.2782,
+        "patched_lfc": 0.8217,
+        "delta_lfc": 1.0999,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000275302",
+        "symbol": "CCL4",
+        "baseMean": 54.3,
+        "padj": 3.534e-13,
+        "original_lfc": -3.0329,
+        "patched_lfc": -1.9473,
+        "delta_lfc": 1.0856,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000259523",
+        "symbol": "ENSG00000259523",
+        "baseMean": 0.7,
+        "padj": 0.04337,
+        "original_lfc": -0.3175,
+        "patched_lfc": 0.7661,
+        "delta_lfc": 1.0836,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000251364",
+        "symbol": "SYT9-AS1",
+        "baseMean": 0.8,
+        "padj": 0.009157,
+        "original_lfc": 0.077,
+        "patched_lfc": 1.1447,
+        "delta_lfc": 1.0676,
+        "sign_flip": false
+      }
+    ]
+  }
+}

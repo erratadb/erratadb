@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0108",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1002/ijc.35310",
+  "pmcid": "PMC11970547",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "GTEx, TCGA",
+  "input_sha256": "e650536272d9b806678d11da44ead0c146c07169bdabd97d6d08dcc86d55b539",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Simon AG, Lyu SI, Schultheis AM, et al. (2024). Exploration of histone protein γ‐ H2AX as a prognostic factor in soft tissue sarcomas and its association with biological behavior, immune cell environment and survival in leiomyosarcoma. International Journal of Cancer.",
+    "doi": "10.1002/ijc.35310",
+    "pmcid": "PMC11970547",
+    "data_accession": "GTEx, TCGA",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11970547_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "e650536272d9b806678d11da44ead0c146c07169bdabd97d6d08dcc86d55b539",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11970547.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "39707602",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC11970547/replay_PMC11970547.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group (purely categorical two-group tumor-vs-normal comparisons: H2AX_high LMS [n=13] vs GTEx benign smooth muscle [n=30], and H2AX_low LMS [n=91] vs GTEx benign smooth muscle [n=30]; plus sensitivity H2AX_high [n=13] vs GTEx Uterus [n=30] and direct author-repository-only H2AX_high [n=13] vs H2AX_low [n=91])",
+    "primary_contrast": "H2AX_low_91_vs_GTEx_EsophMusc_30",
+    "n_genes_tested": 16395,
+    "n_replaced": 2018,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 121
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 11900,
+    "n_sig_delta_ge_1": 588,
+    "n_sig_same_sign": 453,
+    "n_sig_flips": 145,
+    "n_hidden_degs_gained": 205,
+    "n_overstated_degs_lost": 65,
+    "max_abs_delta_sig": 10.9934,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 3.19,
+      "voom_med_err_fixed": 1.301,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "538/588 (91.5%)",
+          "flip_agree": "144/145 (99.3%)",
+          "spearman_bug_vs_fix": "0.7304 -> 0.8885"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "540/588 (91.8%)",
+          "flip_agree": "145/145 (100.0%)",
+          "spearman_bug_vs_fix": "0.743 -> 0.8959"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "550/588 (93.5%)",
+          "flip_agree": "140/145 (96.6%)",
+          "spearman_bug_vs_fix": "0.6293 -> 0.8052"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "534/588 (90.8%)",
+          "flip_agree": "145/145 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "DCD",
+        "symbol": "DCD",
+        "baseMean": 5.4,
+        "padj": 2.899e-28,
+        "original_lfc": 3.6784,
+        "patched_lfc": -7.315,
+        "delta_lfc": -10.9934,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "MAGEA3",
+        "symbol": "MAGEA3",
+        "baseMean": 12.8,
+        "padj": 7.075e-06,
+        "original_lfc": 10.2873,
+        "patched_lfc": 1.2661,
+        "delta_lfc": -9.0212,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "SSX3",
+        "symbol": "SSX3",
+        "baseMean": 5.4,
+        "padj": 0.005349,
+        "original_lfc": 9.6048,
+        "patched_lfc": 1.1101,
+        "delta_lfc": -8.4947,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "PGC",
+        "symbol": "PGC",
+        "baseMean": 46.6,
+        "padj": 1.628e-09,
+        "original_lfc": 4.7069,
+        "patched_lfc": -3.7187,
+        "delta_lfc": -8.4256,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "LIPF",
+        "symbol": "LIPF",
+        "baseMean": 23.4,
+        "padj": 6.282e-17,
+        "original_lfc": 2.5011,
+        "patched_lfc": -5.3406,
+        "delta_lfc": -7.8417,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "GKN1",
+        "symbol": "GKN1",
+        "baseMean": 6.9,
+        "padj": 8.748e-10,
+        "original_lfc": 4.4289,
+        "patched_lfc": -3.4092,
+        "delta_lfc": -7.8381,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "MYBPC1",
+        "symbol": "MYBPC1",
+        "baseMean": 28.5,
+        "padj": 1.994e-06,
+        "original_lfc": 5.1099,
+        "patched_lfc": -2.6683,
+        "delta_lfc": -7.7782,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "APOA4",
+        "symbol": "APOA4",
+        "baseMean": 1.7,
+        "padj": 0.006201,
+        "original_lfc": 5.3107,
+        "patched_lfc": -2.0977,
+        "delta_lfc": -7.4085,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "MUC6",
+        "symbol": "MUC6",
+        "baseMean": 11.2,
+        "padj": 6.081e-08,
+        "original_lfc": 5.5934,
+        "patched_lfc": -1.749,
+        "delta_lfc": -7.3424,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "GKN2",
+        "symbol": "GKN2",
+        "baseMean": 1.5,
+        "padj": 0.0002376,
+        "original_lfc": 4.9481,
+        "patched_lfc": -2.1292,
+        "delta_lfc": -7.0773,
+        "sign_flip": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://erratadb.org/api/v1/schemas/external-notice.schema.json",
+  "title": "ErrataDBExternalNoticesRegistry",
+  "description": "Draft 2020-12 JSON Schema validating papers/external_notices.yaml. Strictly neutral bibliographic pointers to official publisher, Crossref, or PubMed retractions, expressions of concern, corrigenda, and editorial notes. Zero free-text allegation, commentary, or misconduct prose fields are permitted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "notices"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "notices": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ExternalNoticeRecord" }
+    }
+  },
+  "$defs": {
+    "notice_id": {
+      "type": "string",
+      "pattern": "^EN-[0-9]{4}-[0-9]{4}$",
+      "description": "Stable ErrataDB External Notice identifier (EN-YYYY-NNNN)."
+    },
+    "notice_type": {
+      "type": "string",
+      "enum": [
+        "retraction",
+        "expression_of_concern",
+        "corrigendum",
+        "editorial_note"
+      ],
+      "description": "Official bibliographic notice category from the publisher, Crossref, or PubMed."
+    },
+    "source_type": {
+      "type": "string",
+      "enum": [
+        "crossref_update",
+        "publisher_notice",
+        "pubmed_notice"
+      ],
+      "description": "Provenance source of the official notice record."
+    },
+    "doi": {
+      "type": "string",
+      "pattern": "^10\\.[0-9]{4,9}/[^\\s]+$",
+      "description": "Bare DOI identifier without https://doi.org/ prefix."
+    },
+    "paper": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "authors", "url"],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 400,
+          "description": "Published title of the target paper."
+        },
+        "authors": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 400,
+          "description": "Bibliographic author citation string."
+        },
+        "venue": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200,
+          "description": "Journal or publication venue."
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2100,
+          "description": "Publication year of the target paper."
+        },
+        "doi": { "$ref": "#/$defs/doi" },
+        "pmcid": {
+          "type": "string",
+          "pattern": "^PMC[0-9]+$",
+          "description": "PubMed Central identifier."
+        },
+        "pmid": {
+          "type": "string",
+          "pattern": "^[0-9]+$",
+          "description": "Numeric PubMed identifier."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[^\\s]+$",
+          "description": "Canonical public URL for the target paper."
+        }
+      }
+    },
+    "ExternalNoticeRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "notice_type",
+        "source_type",
+        "source_name",
+        "source_url",
+        "notice_date",
+        "indexed_at",
+        "paper"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/notice_id" },
+        "notice_type": { "$ref": "#/$defs/notice_type" },
+        "source_type": { "$ref": "#/$defs/source_type" },
+        "source_name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "Official publisher or registry source name (e.g. 'Nature (Crossref update)')."
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^\\s]+$",
+          "description": "Canonical https:// URL to the official notice or DOI resolver."
+        },
+        "notice_doi": { "$ref": "#/$defs/doi" },
+        "notice_date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Official publication date of the notice (YYYY-MM-DD)."
+        },
+        "indexed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?Z$",
+          "description": "ISO-8601 UTC timestamp when this official notice was indexed."
+        },
+        "paper": { "$ref": "#/$defs/paper" }
+      }
+    }
+  }
+}

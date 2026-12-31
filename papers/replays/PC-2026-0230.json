@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0230",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.isci.2026.116115",
+  "pmcid": "PMC13226937",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE314398",
+  "source_data_accession": "GSE314398, GSE314467, GSE314710",
+  "input_sha256": "262d6d032685d8c5f6edf3d69fb2a6e4ede31bba830ea326a4e32d3d5c2f8488",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Jeng AC, Creutzberg KC, Feltrin AS, et al. (2026). Elevated zygotic let-7f-5p alters developmental trajectories and sex-specific somatic growth. iScience.",
+    "doi": "10.1016/j.isci.2026.116115",
+    "pmcid": "PMC13226937",
+    "data_accession": "GSE314398, GSE314467, GSE314710",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13226937_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "262d6d032685d8c5f6edf3d69fb2a6e4ede31bba830ea326a4e32d3d5c2f8488",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13226937.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42239731",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13226937/replay_PMC13226937.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ treatment (Blastocyst 3-group: Vehicle vs let-7f vs 2x let-7f; E12.5 Fetus: let-7f vs Vehicle; E12.5 Placenta: let-7f vs Vehicle)",
+    "primary_contrast": "Blastocyst let-7f-5p",
+    "n_genes_tested": 15373,
+    "n_replaced": 86,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 20
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 626,
+    "n_sig_delta_ge_1": 1,
+    "n_sig_same_sign": 0,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 3.0817,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 3.585,
+      "voom_med_err_fixed": 0.503,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.6721 -> 0.6719"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.603 -> 0.631"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.3344 -> 0.6238"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "Slco2b1",
+        "symbol": "Slco2b1",
+        "baseMean": 6.2,
+        "padj": 0.009184,
+        "original_lfc": -0.0211,
+        "patched_lfc": 3.0606,
+        "delta_lfc": 3.0817,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "Col23a1",
+        "symbol": "Col23a1",
+        "baseMean": 29.6,
+        "padj": 0.02755,
+        "original_lfc": 1.9413,
+        "patched_lfc": 1.9384,
+        "delta_lfc": -0.0029,
+        "sign_flip": false
+      }
+    ]
+  }
+}

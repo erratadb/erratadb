@@ -1,0 +1,129 @@
+id: EDB-2026-0006
+domain: "bioinformatics"
+title: "sva::ComBat_seq() match_quantiles() extrapolates sparse NB tails past 32-bit INT_MAX without warning"
+discovered_at: "2021-03-16"
+submitted_at: "2026-12-11T08:25:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Community reporters on zhangyuqing/ComBat-seq#20 (2021-2025)"
+    - "Ben Kamholtz (@bennybuoy): 30-study cross-domain literature audit, root-cause patch PR #4, and sva-devel#68"
+  notes: "Root-cause diagnosis, staged fix PR bennybuoy/sva-bioc-fixes#4, and jtleek/sva-devel#68 were filed on 2026-12-01; earlier community symptom reports date back to zhangyuqing/ComBat-seq#20 (2021-03-16)."
+target:
+  package: "sva"
+  ecosystem: "bioconductor"
+  affected_versions: "All tested Bioconductor release and devel versions (verified 3.48.0-3.62.1 release and 3.63.1 devel; unfixed, open-ended)"
+  affected_version_ranges:
+    - "*"
+  default_affected_in_latest: true
+  component: "ComBat_seq() / match_quantiles()"
+  source_locations:
+    - "R/helper_seq.R :: match_quantiles (sva 3.54.0:46-64)"
+  repo_url: "https://github.com/jtleek/sva-devel"
+  downstream_exposure:
+    - name: "DEBrowser, singleCellTK, PolyAMiner-Bulk, RNASequest, TransProR (137 GitHub pipelines)"
+      ecosystem: "bioconductor"
+      note: "Pipelines passing ComBat_seq() output through as.integer() or DESeqDataSetFromMatrix() convert >INT_MAX values to NA (or silently zero them if is.na<-0 is applied)."
+defect_kind: "numerical_instability"
+failure_mode: "silent_corruption"
+summary: |
+  Under default usage (sva::ComBat_seq(counts, batch, group), including group = NULL), ComBat_seq() can silently extrapolate small raw read counts into billions or trillions on sparse or unbalanced multi-batch matrices with zero warning. Sub-INT_MAX blow-ups become top-ranked false DEGs/PCA drivers, while values > 2^31 - 1 coerce to NA under as.integer().
+
+  In R/helper_seq.R :: match_quantiles (sva 3.54.0:L46-64, since commit 8cfff1f24359 on 2019-12-20), the quantile guard checks only abs(tmp_p - 1) < 1e-4 and omits any finite, upper-scale, or INT_MAX (2,147,483,647) bound on 1 + qnbinom(tmp_p, mu = new_mu, size = 1/new_phi) when new_mu explodes. Balanced, well-filtered cohorts and genes zero across a full batch are unaffected.
+
+  Sandbox verification reproduced the overflow across Bioconductor sva 3.48.0 through release 3.62.1 and devel 3.63.1. Although Bioconductor git still ships releases (3.62.1 / 3.63.1), the GitHub mirror jtleek/sva-devel has had zero commits since 2020; zhangyuqing/ComBat-seq#20 (open since 2021) and jtleek/sva-devel#68 remain unfixed with no response.
+severity:
+  level: "critical"
+  trigger_conditions: "Default ComBat_seq(counts, batch, group) (or group = NULL) on sparse or unbalanced multi-batch count matrices where extreme batch-specific count skew causes new_mu / old_mu negative binomial quantile extrapolation."
+  downstream_impact: "Extreme extrapolated counts (>100x to >10^11x raw reads) dominate PCA loadings and top-ranked DEG tables without warning, or exceed 32-bit INT_MAX and trigger NA coercion (and silent zero-imputation if is.na<-0 is used) when cast to integer for DESeq2."
+  estimated_prevalence: "default_usage"
+  evidence_level: "literature_audited"
+  empirical_impact: >
+    Across a 30-study cross-domain audit (19 live R replays, 2 paired raw-vs-shipped audits, 9 shipped GEO audits
+    across 11 biological domains), 1 / 30 (3.3%) exceeded 32-bit INT_MAX in deposited matrices, 3 / 30 (10.0%)
+    carried distorted features into published or deposited result tables, and 7 / 21 (33.3%) live/paired replays
+    showed >100x & >=1,000 count inflation (23 / 30 = 76.7% clean honest negative controls). Verified affected paper
+    checks: (1) PC-2026-0005, Patty et al. (Cell Reports 2025, PMC12204788, GSE256314, n = 75 RNA-seq): deposited
+    GEO matrices contain 5 RNA-seq cells across 4 genes > INT_MAX (Gm11950 raw 7 -> 420,379,358,260; raw 2 ->
+    260,823,763,431) and 10 TT-seq cells across 6 features > INT_MAX (DHS__84879..DHS__84881 raw 8 ->
+    1,373,529,875,124), plus 29 sub-INT_MAX RNA-seq blow-ups (54 cells; 10 surviving expression filtering), with
+    20 / 20 distorted significant Ino80 KD DEGs non-significant on raw counts (raw padj 0.285-0.991; 0 in Ep400,
+    Chd8, Chd2); (2) PC-2026-0006, Schoneich et al. (PLOS Biology 2026, PMC13460745, GSE283495): sub-INT_MAX
+    blow-ups ranked #1 by |log2FC| in 3 of 4 published S1 Data DEG tables (Cyp3a16 raw 32 -> 693,745, +16.50,
+    padj 2.28e-81; raw-non-significant Gm20706, raw padj 0.238, at +15.29 and +15.47 as sole padj = 0.0 gene) and
+    occupied rows #1-#3 of published PCA_driver_genes_global (Defa-ps17, Cyp3a16, Gm20706). Additional hits:
+    Meawad et al. (Microbiome 2025, PMC12659530, N = 8,419, 49 studies: 11 shipped / 10 live cells >100x across 3
+    pathways up to 326.1x, with PWY-5994 and LIPASYN-PWY entering published IBD MaAsLin2 FDR < 0.1 tables);
+    Ouyang et al. (Nat. Commun. 2025, PMC12354899, group = NULL: 78 cells >100x, CFHR2 402.3x); Glombik et al.
+    (Genome Biol. 2025, PMC12121048, wheat: 1,243.0x) and Latorraca et al. (BMC Genomics 2024, PMC10998374, bovine
+    oocytes: 776.3x), both removed by downstream filters. In the isolated sandbox minimal reproducible example (MRE;
+    sva 3.54.0-3.63.1), row 2 raw max 3,802,280 extrapolated to 2,610,716,648 (2,610,716,651 in 3.62.1/3.63.1), exceeding INT_MAX by
+    463,233,001 and coercing 1 cell to NA under as.integer().
+  unaffected_regimes:
+    - "Compact, balanced, well-filtered cohorts without extreme batch-specific count skew (29 / 30 audited studies = 96.7% had zero >INT_MAX overflows in deposited matrices, 23 / 30 = 76.7% had zero >100x & >=1,000 blow-ups, and 14 / 21 live/paired replays = 66.7% were completely clean, including Lee et al. 2024 12.24M cells and O'Grady et al. 2025 3.40M cells)."
+    - "Genes that are all-zero across every sample in at least one batch (excluded from fitting by ComBat_seq's keep intersection and returned unmodified from countsOri) and entries with counts_sub[a, b] <= 1 or abs(tmp_p - 1) < 1e-4 (returned unmodified inside match_quantiles())."
+    - "Workflows that pre-filter sparse low-count features before ComBat_seq() or apply stringent downstream expression filters (e.g. edgeR::filterByExpr in Glombik et al. PMC12121048 and >=50% zero filtering in Latorraca et al. PMC10998374 prevented sub-INT_MAX blow-ups from reaching DE/eQTL testing, though post-hoc filtering cannot undo earlier as.integer() NA coercion)."
+    - "Differential expression workflows that model batch directly as a covariate (~ batch + condition) inside DESeq2, edgeR, or limma-voom instead of pre-adjusting raw counts with ComBat_seq()."
+breakage_scenarios:
+  - scenario: "Batch-corrected count exceeds 32-bit INT_MAX, breaking DESeqDataSetFromMatrix() or silently zeroing counts"
+    workflow: "Running adj <- sva::ComBat_seq(counts, batch = batch, group = group) on a skewed multi-batch RNA-seq or TT-seq matrix followed by as.integer(adj) or DESeqDataSetFromMatrix(adj, ...) (with or without an is.na(adj) <- 0 cleanup line)."
+    expected_outcome: "Adjusted counts remain finite, within plausible biological scale, and safely representable as R 32-bit signed integers (<= 2,147,483,647)."
+    broken_outcome: "ComBat_seq() emits finite double counts > 2,147,483,647 with zero warning (2,610,716,648 from 3,802,280 in the sandbox minimal reproducible example (MRE)); as.integer() coerces them to NA, causing DESeqDataSetFromMatrix() to abort or is.na(adj) <- 0 to silently erase the gene to zero."
+    real_world_example: "Verified paper check PC-2026-0005 (Patty et al., Cell Reports 2025, PMC12204788, GSE256314): deposited matrices contain 5 RNA-seq cells up to 420,379,358,260 (Gm11950 raw 7) and 10 TT-seq cells up to 1,373,529,875,124 (raw 8), silently zeroed by is.na() <- 0 in the verbatim .Rmd script."
+  - scenario: "Sub-INT_MAX negative binomial tail blow-ups silently take over top published DEG tables and PCA drivers"
+    workflow: "Passing ComBat_seq() output that remains below 2^31 - 1 directly into DESeq2 differential expression and global PCA without post-adjustment fold-inflation checks."
+    expected_outcome: "Batch correction preserves raw non-significance of unperturbed sparse genes and does not create extreme artificial fold changes or artificial PC1-PC2 driver loadings."
+    broken_outcome: "Counts inflated 10x-20,000x below INT_MAX pass as.integer() without warning, generating top-ranked false-positive DEGs with padj = 0.0 and dominating global PCA driver lists (especially when volcano-plot axes are quantile-capped)."
+    real_world_example: "Verified paper check PC-2026-0006 (Schoneich et al., PLOS Biology 2026, PMC13460745, GSE283495): Cyp3a16 (raw 32 -> 693,745, +16.50 log2FC) and raw-non-significant Gm20706 (raw padj 0.238 -> +15.29/+15.47, sole padj = 0.0 gene) sat at #1 in 3/4 published S1 Data DEG tables and #1-#3 of global PCA drivers; PC-2026-0005 also produced 20/20 raw-non-significant Ino80 KD DEGs (raw padj 0.285-0.991)."
+  - scenario: "Multi-study count or pathway harmonization (including group = NULL) injects >100x sparse artifacts into downstream models"
+    workflow: "Harmonizing dozens of microbiome pathway abundance tables or multi-cohort liver RNA-seq datasets via ComBat_seq(..., group = NULL) prior to MaAsLin2 or downstream differential analysis."
+    expected_outcome: "Sparse features present at low counts in one batch are adjusted without >100x artificial inflation entering downstream association models."
+    broken_outcome: "Single-digit counts extrapolate 146x-402x without warning, pushing distorted features into trained models and FDR < 0.1 association tables."
+    real_world_example: "Meawad et al. (Microbiome 2025, PMC12659530, N = 8,419 across 49 studies): PWY-6807 (302.9x-326.1x), LIPASYN-PWY (161.8x), and PWY-5994 (146.6x) inflated, with PWY-5994 (q = 1.25e-4, 2.31e-3) and LIPASYN-PWY (q = 6.86e-4) in published IBD FDR < 0.1 tables; Ouyang et al. (Nat. Commun. 2025, PMC12354899, group = NULL): 78 cells >100x (CFHR2 402.3x)."
+reproduction:
+  language: "r"
+  runtime_version: "4.4"
+  script_file: "repro.R"
+  env_file: "env.yaml"
+  expected_behavior: "ComBat_seq() keeps adjusted counts finite and within 32-bit integer range (<= 2,147,483,647) or emits an explicit warning/guard before downstream integer coercion."
+  actual_behavior: "ComBat_seq() returns 2,610,716,648 (sva 3.54.0; 2,610,716,651 in 3.62.1/3.63.1) on row 2 from a raw maximum of 3,802,280 with zero warning, causing 1 NA coercion under as.integer()."
+workaround:
+  available: true
+  summary: "Apply a 4-line fail-fast post-ComBat_seq finite, 32-bit INT_MAX, and >100x ratio diagnostic guard before passing counts to as.integer() or downstream tools (verified in repro.R as a detection/avoidance guard, not a count-correction fix). For differential expression, avoid count pre-adjustment altogether by modeling batch directly as a covariate (~ batch + condition) in DESeq2, edgeR, or limma-voom."
+  snippet: |
+    # Drop-in post-ComBat_seq safety guard:
+    adj <- sva::ComBat_seq(counts, batch = batch, group = group)
+    stopifnot(all(is.finite(adj)))
+    if (any(adj > .Machine$integer.max, na.rm = TRUE)) {
+      stop("ComBat_seq > INT_MAX overflow detected before as.integer()!")
+    }
+    if (any(adj / pmax(counts, 1) > 100 & adj >= 1000, na.rm = TRUE)) {
+      warning("Extreme >100x ComBat_seq tail extrapolation detected; inspect flagged genes or model batch directly as a covariate in DESeq2/edgeR/limma.")
+    }
+  suggested_upstream_fix: "Add non-finite fallback and single batch-level >INT_MAX diagnostic warning in R/helper_seq.R :: match_quantiles() (attached PATCH-001.patch / bennybuoy/sva-bioc-fixes PR #4, commit 60632b9)."
+  caveats: "Strictly distinguish detection/avoidance from corrected count estimation: the 4-line snippet verified in repro.R (workaround_value: 'overflow_blocked_by_guard') is a fail-fast detection guard that halts execution on >INT_MAX overflow and warns on >100x & >=1,000 inflation rather than computing valid <= INT_MAX batch-corrected counts for extrapolated cells. Similarly, attached PATCH-001.patch (commit 60632b9) is a conservative safety patch that falls back to original counts for non-finite Inf/NaN outputs (preserving the phi == 0 Poisson limit) and emits a summary warning when in-range inputs exceed INT_MAX, while deliberately leaving finite sub-INT_MAX extrapolations unchanged because no universal post-hoc clamping threshold separates true batch scaling from GLM tail blow-up. For differential expression testing, the statistically principled alternative is avoiding ComBat_seq() and including batch directly in the GLM design formula (~ batch + condition) in DESeq2, edgeR, or limma-voom; when batch-adjusted counts are needed for visualization or clustering, pre-filter sparse low-count genes and inspect any >100x flagged genes explicitly."
+  verified_by_agent: true
+maintainer_status:
+  status: "reported_no_response"
+  upstream_issue_url: "https://github.com/jtleek/sva-devel/issues/68"
+  staging_pr_url: "https://github.com/bennybuoy/sva-bioc-fixes/pull/4"
+  last_checked_at: "2026-12-24T11:39:10Z"
+  notes: "The jtleek/sva-devel GitHub mirror has had zero commits since 2020; upstream releases continue via Bioconductor git (git.bioconductor.org/packages/sva), where the bug remains live in release 3.62.1 and devel 3.63.1. Community issue zhangyuqing/ComBat-seq#20 has remained open since 2021."
+references:
+  - label: "Upstream Issue jtleek/sva-devel#68"
+    url: "https://github.com/jtleek/sva-devel/issues/68"
+  - label: "Staged Patch PR bennybuoy/sva-bioc-fixes#4"
+    url: "https://github.com/bennybuoy/sva-bioc-fixes/pull/4"
+  - label: "Full 30-Study Audit & Guard (Whetstone)"
+    url: "https://whetstone.com.au/combat-seq/"
+  - label: "5-Year User Reports (ComBat-seq#20)"
+    url: "https://github.com/zhangyuqing/ComBat-seq/issues/20"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-27T12:13:52Z"
+  report_file: "verification.json"
+  execution_mode: "docker_isolated"

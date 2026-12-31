@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0173",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3390/ijms24129905",
+  "pmcid": "PMC10298524",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE89446",
+  "source_data_accession": "GSE89446",
+  "input_sha256": "99b90f965d31b50304e5053d4ba31b1c4f3a547aab98ad942c0fb7ca3e3be09b",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "El Malki K, Wehling P, Alt F, et al. (2023). Glucosylceramide Synthase Inhibitors Induce Ceramide Accumulation and Sensitize H3K27 Mutant Diffuse Midline Glioma to Irradiation. International Journal of Molecular Sciences.",
+    "doi": "10.3390/ijms24129905",
+    "pmcid": "PMC10298524",
+    "data_accession": "GSE89446",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10298524_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "99b90f965d31b50304e5053d4ba31b1c4f3a547aab98ad942c0fb7ca3e3be09b",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10298524.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "37373053",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10298524/replay_PMC10298524.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ status (11 H3K27me3-low vs 3 H3K27me3-high, PF17 outlier removed)",
+    "primary_contrast": "status_hypo_vs_hyper (11 H3K27me3-low vs 3 H3K27me3-high, PF17 outlier removed)",
+    "n_genes_tested": 18075,
+    "n_replaced": 3275,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 14
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 4375,
+    "n_sig_delta_ge_1": 14,
+    "n_sig_same_sign": 13,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 3,
+    "n_overstated_degs_lost": 9,
+    "max_abs_delta_sig": 5.7239,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.125,
+      "voom_med_err_fixed": 2.522,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "6/14 (42.9%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.6709 -> 0.753"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "5/14 (35.7%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.6931 -> 0.8468"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "5/14 (35.7%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.5602 -> 0.6848"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "14/14 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000181092.9",
+        "symbol": "ADIPOQ",
+        "baseMean": 31.6,
+        "padj": 0.01605,
+        "original_lfc": 5.7239,
+        "patched_lfc": 0.0,
+        "delta_lfc": -5.7239,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000231419.6",
+        "symbol": "LINC00689",
+        "baseMean": 39.1,
+        "padj": 0.04072,
+        "original_lfc": 5.3465,
+        "patched_lfc": 0.0,
+        "delta_lfc": -5.3465,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000100665.11",
+        "symbol": "SERPINA4",
+        "baseMean": 255.3,
+        "padj": 0.007997,
+        "original_lfc": 4.5613,
+        "patched_lfc": 0.0,
+        "delta_lfc": -4.5613,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000144191.11",
+        "symbol": "CNGA3",
+        "baseMean": 53.4,
+        "padj": 0.01721,
+        "original_lfc": 3.9282,
+        "patched_lfc": 0.0,
+        "delta_lfc": -3.9282,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000155011.8",
+        "symbol": "DKK2",
+        "baseMean": 18.3,
+        "padj": 0.03168,
+        "original_lfc": 3.8446,
+        "patched_lfc": 0.0,
+        "delta_lfc": -3.8446,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000254139.1",
+        "symbol": "LINC03018",
+        "baseMean": 21.9,
+        "padj": 0.04539,
+        "original_lfc": 3.717,
+        "patched_lfc": 0.0,
+        "delta_lfc": -3.717,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000006283.17",
+        "symbol": "CACNA1G",
+        "baseMean": 66.0,
+        "padj": 0.04351,
+        "original_lfc": 3.4819,
+        "patched_lfc": 0.0,
+        "delta_lfc": -3.4819,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000173714.7",
+        "symbol": "WFIKKN2",
+        "baseMean": 22.1,
+        "padj": 0.04884,
+        "original_lfc": 3.3741,
+        "patched_lfc": 0.0,
+        "delta_lfc": -3.3741,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000171049.8",
+        "symbol": "FPR2",
+        "baseMean": 28.8,
+        "padj": 0.04498,
+        "original_lfc": 3.0943,
+        "patched_lfc": 0.0,
+        "delta_lfc": -3.0943,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000181524.6",
+        "symbol": "RPL24P4",
+        "baseMean": 12.6,
+        "padj": 0.005343,
+        "original_lfc": -0.0,
+        "patched_lfc": -2.0578,
+        "delta_lfc": -2.0578,
+        "sign_flip": false
+      }
+    ]
+  }
+}

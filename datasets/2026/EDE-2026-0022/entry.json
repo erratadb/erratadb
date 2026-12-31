@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "id": "EDE-2026-0022",
+  "domain": "bioinformatics",
+  "title": "Live TCGA matrices retain two unredacted multi-ID same-patient pairs flagged only in GDC notes",
+  "submitted_at": "2026-12-28T03:38:18Z",
+  "submitted_by": {
+    "name": "Ben Kamholtz",
+    "handle": "@bennybuoy",
+    "orcid": "0009-0002-7144-2239"
+  },
+  "target": {
+    "portal": "GDC",
+    "accession": "TCGA-CESC",
+    "component": "Multi-ID same-patient pairs (TCGA-EK-A2H0 / TCGA-ZJ-A8QQ and TCGA-FR-A44A / TCGA-EX-A449)",
+    "modality": "bulk_rnaseq",
+    "related_accessions": [
+      "TCGA-SKCM",
+      "TCGA-EK-A2H0",
+      "TCGA-ZJ-A8QQ",
+      "TCGA-FR-A44A",
+      "TCGA-EX-A449"
+    ],
+    "species": "Homo sapiens"
+  },
+  "defect_class": "mechanical_file_defect",
+  "profile": "unredacted-duplicate-patient-v1",
+  "summary": "Live GDC Release 46.0 annotations document two unredacted same-individual pairs assigned distinct TCGA patient barcodes across different Tissue Source Sites: TCGA-EK-A2H0 with TCGA-ZJ-A8QQ (both TCGA-CESC) and TCGA-FR-A44A (TCGA-SKCM) with TCGA-EX-A449 (TCGA-CESC). Standard patient-ID deduplication misses both pairs.",
+  "finding": "Live GDC Notification Duplicate item states TCGA-ZJ-A8QQ is the first biopsy and TCGA-EK-A2H0 is the second biopsy of the same 24-year-old Stage IIB cervical cancer patient (OS follow-up 2,056 vs 1,847 days, 209 days apart). Their transcriptomes correlate at Pearson r = 0.9953 across 60,660 native GDC genes and r = 0.9915 (Spearman 0.9888) across 20,531 EB++ genes, vs unrelated CESC median 0.9266, and both remain live across GDC, TCGA-CDR, EB++, recount3, and Xena TOIL. Live GDC Observation General separately notes TCGA-FR-A44A (SKCM, age 29) and TCGA-EX-A449 (CESC, age 42) are the same patient with two distinct primaries.",
+  "limitation": "Both pairs represent legitimate clinical biopsies from the same individual rather than technical copy errors; the risk arises when downstream analyses assume distinct patient barcodes represent independent subjects or split train/test folds by patient ID.",
+  "recommended_action": "Attach a canonical_patient_id mapping linking TCGA-EK-A2H0 to TCGA-ZJ-A8QQ (biopsy 1 and 2) and TCGA-EX-A449 to TCGA-FR-A44A (separate primaries). Retain both biopsies for longitudinal paired analyses, and group or deduplicate by canonical_patient_id for cross-sectional DE, survival, and machine-learning splits.",
+  "headline_metric": {
+    "label": "Unredacted multi-ID same-patient pairs in live GDC 46.0",
+    "expected": "1 unique patient barcode per individual",
+    "observed": "2 unredacted multi-ID pairs (CESC r = 0.9953; SKCM+CESC)",
+    "unit": "patient pairs"
+  },
+  "sources": [
+    {
+      "name": "gdc_tcga_biospecimen_annotations.json",
+      "url": "https://api.gdc.cancer.gov/annotations",
+      "retrieved_utc": "2026-12-28",
+      "sha256": "0b4f4e5013cb2da2d02b18eb598c5ae42371657217e6056d00f66bd5bf3d7c5e",
+      "size_bytes": 5023329
+    },
+    {
+      "name": "Survival_SupplementalTable_S1_20171025_xena_sp.tsv",
+      "url": "https://pancanatlas.xenahubs.net/download/Survival_SupplementalTable_S1_20171025_xena_sp",
+      "retrieved_utc": "2026-12-27",
+      "sha256": "a5e704158bb5c51cded8a368accd999dfb259d428e88bbb0c4386078c5df9617",
+      "size_bytes": 2419504
+    }
+  ],
+  "slice_sha256": "cb0625f07fdec7f492e5ac0a83634eadda6218a46f6543df5b5ae7e5416d757c",
+  "upstream_status": {
+    "status": "active",
+    "last_checked_utc": "2026-12-28",
+    "reporting_status": "unreported",
+    "notes": "Verified against live GDC Release 46.0 annotations, native GDC STAR-Counts, PanCanAtlas EB++, TCGA-CDR, recount3, and Xena TOIL; no upstream submission yet."
+  },
+  "severity": "high"
+}

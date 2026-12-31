@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0144",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1101/2025.07.11.663903",
+  "pmcid": "PMC12312178",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE167573",
+  "source_data_accession": "GSE167573",
+  "input_sha256": "a2c4ee189950a49534edbf027b932f7f05ae039ceaeebec1012e1f76a85dc2ab",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Gupta S, Khanna P, Saad E, et al. (2025). Dual Inhibition of CDK4/6 and mTORC1 Establishes a Preclinical Strategy for Translocation Renal Cell Carcinoma. bioRxiv.",
+    "doi": "10.1101/2025.07.11.663903",
+    "pmcid": "PMC12312178",
+    "data_accession": "GSE167573",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12312178_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "a2c4ee189950a49534edbf027b932f7f05ae039ceaeebec1012e1f76a85dc2ab",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12312178.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "40747423",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC12312178/replay_PMC12312178.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition",
+    "primary_contrast": "Sun_et_al_GSE167573 (63 tRCC vs 14 Normal)",
+    "n_genes_tested": 20989,
+    "n_replaced": 504,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 77
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 9445,
+    "n_sig_delta_ge_1": 50,
+    "n_sig_same_sign": 44,
+    "n_sig_flips": 9,
+    "n_hidden_degs_gained": 21,
+    "n_overstated_degs_lost": 25,
+    "max_abs_delta_sig": 3.7917,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.733,
+      "voom_med_err_fixed": 0.332,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "48/50 (96.0%)",
+          "flip_agree": "9/9 (100.0%)",
+          "spearman_bug_vs_fix": "0.7128 -> 0.8732"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "47/50 (94.0%)",
+          "flip_agree": "9/9 (100.0%)",
+          "spearman_bug_vs_fix": "0.7405 -> 0.8991"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "47/50 (94.0%)",
+          "flip_agree": "9/9 (100.0%)",
+          "spearman_bug_vs_fix": "0.6676 -> 0.8363"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "48/50 (96.0%)",
+          "flip_agree": "9/9 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "MIR3648-1",
+        "symbol": "MIR3648-1",
+        "baseMean": 3639.9,
+        "padj": 0.001151,
+        "original_lfc": 5.7623,
+        "patched_lfc": 1.9706,
+        "delta_lfc": -3.7917,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "CTD-3092A11.2",
+        "symbol": "CTD-3092A11.2",
+        "baseMean": 290.2,
+        "padj": 0.001237,
+        "original_lfc": 4.3554,
+        "patched_lfc": 0.8171,
+        "delta_lfc": -3.5383,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "TYR",
+        "symbol": "TYR",
+        "baseMean": 10.4,
+        "padj": 0.002566,
+        "original_lfc": 4.5444,
+        "patched_lfc": 1.2301,
+        "delta_lfc": -3.3143,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "TAS2R39",
+        "symbol": "TAS2R39",
+        "baseMean": 6.9,
+        "padj": 0.0002737,
+        "original_lfc": 4.3649,
+        "patched_lfc": 1.8891,
+        "delta_lfc": -2.4758,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "UNC5B-AS1",
+        "symbol": "UNC5B-AS1",
+        "baseMean": 15.0,
+        "padj": 0.01014,
+        "original_lfc": 3.2927,
+        "patched_lfc": 0.9713,
+        "delta_lfc": -2.3214,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "RP11-863P13.4",
+        "symbol": "RP11-863P13.4",
+        "baseMean": 34.6,
+        "padj": 0.01351,
+        "original_lfc": 3.2765,
+        "patched_lfc": 1.0124,
+        "delta_lfc": -2.2641,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "FGB",
+        "symbol": "FGB",
+        "baseMean": 76.5,
+        "padj": 2.902e-05,
+        "original_lfc": 0.6324,
+        "patched_lfc": 2.8873,
+        "delta_lfc": 2.255,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "AC009120.4",
+        "symbol": "AC009120.4",
+        "baseMean": 9.2,
+        "padj": 6.983e-09,
+        "original_lfc": 0.6662,
+        "patched_lfc": -1.5108,
+        "delta_lfc": -2.177,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ERC2-IT1",
+        "symbol": "ERC2-IT1",
+        "baseMean": 11.3,
+        "padj": 0.003986,
+        "original_lfc": 3.4526,
+        "patched_lfc": 1.2857,
+        "delta_lfc": -2.1669,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ITGAD",
+        "symbol": "ITGAD",
+        "baseMean": 32.1,
+        "padj": 4.355e-16,
+        "original_lfc": 6.3817,
+        "patched_lfc": 4.2417,
+        "delta_lfc": -2.14,
+        "sign_flip": false
+      }
+    ]
+  }
+}

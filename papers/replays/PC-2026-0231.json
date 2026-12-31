@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0231",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.isci.2022.104184",
+  "pmcid": "PMC9038541",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE198546",
+  "source_data_accession": "GSE198546",
+  "input_sha256": "2e2bc231828169c5a682ad0f1340dd8d9158a543240a3296783da1f30732143c",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Joseph LC, Shi J, Nguyen QN, et al. (2022). Combined metabolomic and transcriptomic profiling approaches reveal the cardiac response to high-fat diet. iScience.",
+    "doi": "10.1016/j.isci.2022.104184",
+    "pmcid": "PMC9038541",
+    "data_accession": "GSE198546",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9038541_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "2e2bc231828169c5a682ad0f1340dd8d9158a543240a3296783da1f30732143c",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9038541.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "35494220",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9038541/replay_PMC9038541.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ diet (n=8 HFD vs n=10 Chow after excluding PCA outliers PA-F4 & PA-F5 per Methods)",
+    "primary_contrast": "primary_18_HFD_vs_Chow (diet_HFD_vs_Chow, n=8 vs 10)",
+    "n_genes_tested": 16378,
+    "n_replaced": 114,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 18
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 500,
+    "n_sig_delta_ge_1": 1,
+    "n_sig_same_sign": 0,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 0,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 1.0979,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 0.835,
+      "voom_med_err_fixed": 0.263,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.6984 -> 0.7268"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.7181 -> 0.8031"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.2883 -> 0.609"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSMUSG00000090942",
+        "symbol": "ENSMUSG00000090942",
+        "baseMean": 196.5,
+        "padj": 0.004508,
+        "original_lfc": -0.5148,
+        "patched_lfc": 0.5831,
+        "delta_lfc": 1.0979,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSMUSG00000027514",
+        "symbol": "Zbp1",
+        "baseMean": 62.9,
+        "padj": 0.007643,
+        "original_lfc": 0.0202,
+        "patched_lfc": 0.7342,
+        "delta_lfc": 0.714,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000028268",
+        "symbol": "Gbp3",
+        "baseMean": 1031.7,
+        "padj": 0.01894,
+        "original_lfc": 0.0186,
+        "patched_lfc": 0.3824,
+        "delta_lfc": 0.3638,
+        "sign_flip": false
+      }
+    ]
+  }
+}

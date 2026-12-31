@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0151",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1002/advs.202505240",
+  "pmcid": "PMC12970191",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE183464",
+  "source_data_accession": "GSE183464",
+  "input_sha256": "a4dad37f372e8a12eb427457f993830498416258f829d63207098aece20259f0",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Zhang L, Zhang Y, Wen D, et al. (2026). NFS1 Regulates IDH2 to Attenuate Abdominal Aortic Aneurysms via Interacting With SP2. Advanced Science.",
+    "doi": "10.1002/advs.202505240",
+    "pmcid": "PMC12970191",
+    "data_accession": "GSE183464",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12970191_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "a4dad37f372e8a12eb427457f993830498416258f829d63207098aece20259f0",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12970191.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "41637534",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC12970191/replay_PMC12970191.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition (7 AAA vs 7 control; 14/14 replaceable samples)",
+    "primary_contrast": "primary",
+    "n_genes_tested": 25534,
+    "n_replaced": 191,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 14
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 7537,
+    "n_sig_delta_ge_1": 34,
+    "n_sig_same_sign": 34,
+    "n_sig_flips": 3,
+    "n_hidden_degs_gained": 2,
+    "n_overstated_degs_lost": 10,
+    "max_abs_delta_sig": 8.9803,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.995,
+      "voom_med_err_fixed": 1.177,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "24/34 (70.6%)",
+          "flip_agree": "3/3 (100.0%)",
+          "spearman_bug_vs_fix": "0.7296 -> 0.7656"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "21/34 (61.8%)",
+          "flip_agree": "3/3 (100.0%)",
+          "spearman_bug_vs_fix": "0.7377 -> 0.7558"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "25/34 (73.5%)",
+          "flip_agree": "3/3 (100.0%)",
+          "spearman_bug_vs_fix": "0.6066 -> 0.692"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "34/34 (100.0%)",
+          "flip_agree": "3/3 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "10249",
+        "symbol": "GLYAT",
+        "baseMean": 1.8,
+        "padj": 0.02412,
+        "original_lfc": 8.9803,
+        "patched_lfc": 0.0,
+        "delta_lfc": -8.9803,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "105375587",
+        "symbol": "ENSG00000290007",
+        "baseMean": 2.4,
+        "padj": 0.01172,
+        "original_lfc": 7.8063,
+        "patched_lfc": 0.0,
+        "delta_lfc": -7.8063,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "101926960",
+        "symbol": "LINC02996",
+        "baseMean": 4.0,
+        "padj": 0.006466,
+        "original_lfc": 7.2894,
+        "patched_lfc": 0.0,
+        "delta_lfc": -7.2894,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "10332",
+        "symbol": "CLEC4M",
+        "baseMean": 4.1,
+        "padj": 0.0009642,
+        "original_lfc": 10.5188,
+        "patched_lfc": 4.7642,
+        "delta_lfc": -5.7545,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "400935",
+        "symbol": "IL17REL",
+        "baseMean": 2.7,
+        "padj": 0.04017,
+        "original_lfc": 5.0721,
+        "patched_lfc": 0.0,
+        "delta_lfc": -5.0721,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "28793",
+        "symbol": "IGLV3-25",
+        "baseMean": 262.8,
+        "padj": 0.0002365,
+        "original_lfc": 7.9126,
+        "patched_lfc": 2.8616,
+        "delta_lfc": -5.051,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "107986443",
+        "symbol": "LINCADL",
+        "baseMean": 2.1,
+        "padj": 0.03751,
+        "original_lfc": 4.0752,
+        "patched_lfc": 0.0,
+        "delta_lfc": -4.0752,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "8115",
+        "symbol": "TCL1A",
+        "baseMean": 4.5,
+        "padj": 0.002565,
+        "original_lfc": 6.7642,
+        "patched_lfc": 2.8876,
+        "delta_lfc": -3.8767,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "4321",
+        "symbol": "MMP12",
+        "baseMean": 86.9,
+        "padj": 0.0009536,
+        "original_lfc": 8.1594,
+        "patched_lfc": 4.3913,
+        "delta_lfc": -3.7681,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "115350",
+        "symbol": "FCRL1",
+        "baseMean": 17.6,
+        "padj": 4.83e-06,
+        "original_lfc": 6.7906,
+        "patched_lfc": 3.3997,
+        "delta_lfc": -3.3909,
+        "sign_flip": false
+      }
+    ]
+  }
+}

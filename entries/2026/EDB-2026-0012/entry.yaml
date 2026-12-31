@@ -1,0 +1,106 @@
+id: EDB-2026-0012
+domain: "bioinformatics"
+title: "limma::topTreat() validates resort.by and silently drops it when forwarding to topTable()"
+discovered_at: "2026-12-02"
+submitted_at: "2026-12-11T08:55:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Ben Kamholtz (@bennybuoy): diagnosed dropped resort.by argument and submitted patch limma-bioc-fixes#3"
+  notes: "Privately emailed to Gordon Smyth (WEHI) on 2 Dec 2026, merged in Bioconductor devel limma 4.1.3 (commit ca85d8d) in under 21 hours (alongside a fix for topTable(resort.by = 'none')), and backported to Bioconductor 3.24 release limma 4.0.1 (commit f71c462, 17 Dec 2026)."
+target:
+  package: "limma"
+  ecosystem: "bioconductor"
+  affected_versions: "<4.0.1 (fixed in Bioconductor 3.24 release limma 4.0.1 and devel >=4.1.3; early devel 4.1.0-4.1.2 also affected)"
+  affected_version_ranges:
+    - "<4.0.1"
+    - ">=4.1.0, <4.1.3"
+  default_affected_in_latest: false
+  component: "topTreat()"
+  source_locations:
+    - "R/treat.R :: topTreat (limma 4.0.0:72-90; fixed in 4.0.1/4.1.3)"
+  repo_url: "https://git.bioconductor.org/packages/limma"
+  downstream_exposure:
+    - name: "dreamlet"
+      ecosystem: "bioconductor"
+      note: "Forwards resort.by into topTreat()."
+defect_kind: "code_defect"
+failure_mode: "data_drop_or_misalignment"
+summary: |
+  In limma < 4.0.1 (and devel 4.1.0-4.1.2), calling topTreat(..., resort.by = ...) silently ignores the requested secondary sort column and returns rows still ordered by sort.by with zero warning, affecting workflows (and wrappers like dreamlet) that rank top TREAT genes by logFC for tables, plots, or positional slicing.
+
+  In R/treat.R :: topTreat (limma 4.0.0:72-90), the function declares resort.by = NULL and validates it (rejecting resort.by == 'B'), consuming resort.by out of ..., then calls topTable(fit = fit, coef = coef, sort.by = sort.by, ...) without forwarding resort.by = resort.by. Standard eBayes() -> topTable() pipelines and default resort.by = NULL calls are immune.
+
+  Fixed upstream in Bioconductor devel limma 4.1.3 (commit ca85d8d, also allowing resort.by = 'none' in .topTableT()) and backported to Bioconductor 3.24 release limma 4.0.1 (commit f71c462; verified not_reproduced in 4.0.1), while pinned < 4.0.1 environments remain affected.
+severity:
+  level: "moderate"
+  trigger_conditions: "Calling topTreat(fit, ..., resort.by = 'logFC' | 'AveExpr' | 't' | 'P' | 'M') on limma < 4.0.1 (or early devel 4.1.0-4.1.2)."
+  downstream_impact: "Returned gene tables are silently sorted by sort.by rather than resort.by, distorting downstream top-K gene selections or directional reporting that slice rows by position."
+  estimated_prevalence: "edge_case"
+  evidence_level: "synthetic_mre"
+  empirical_impact: >
+    Wild prevalence scans across full-text literature found 16 Europe PMC and 17 NCBI PMC articles naming
+    limma + topTreat, with 0 full-text papers explicitly combining topTreat and resort.by; GitHub code search
+    returned 43 code and documentation matches for "topTreat" "limma" "resort.by", including downstream wrapper
+    forwarding in Bioconductor GabrielHoffman/dreamlet (R/dreamlet.R) and analysis scripts such as
+    mgclaros/RSeqFlow (Rmds/90_SaveDEGs.Rmd). In isolated Docker sandbox execution across seven Bioconductor
+    releases (limma 3.56.2, 3.58.1, 3.60.6, 3.62.2, 3.64.3, 3.66.0, and 3.68.5), topTreat(fit, coef = 2, number = 10, sort.by = 'p',
+    resort.by = 'logFC') misordered 8/10 rows (returning logFC sequence 4.801, 3.94, -3.55, -2.163, 1.265,
+    -0.95, 0.884, -0.622, 0.5, 0.469 instead of monotonic descending logFC), whereas Bioconductor 3.24 release
+    limma 4.0.1 returned 0 mismatches. Pinned pre-4.0.1 environments using topTreat(..., resort.by = ...) remain
+    exposed until upgraded or patched.
+  unaffected_regimes:
+    - "Standard topTable() / topTableF() workflows (topTable() already forwards resort.by to .topTableT())."
+    - "Calls to topTreat() with default resort.by = NULL."
+    - "Bioconductor 3.24 release limma >= 4.0.1 (commit f71c462, verified not_reproduced) and Bioconductor devel limma >= 4.1.3 (commit ca85d8d)."
+breakage_scenarios:
+  - scenario: "Selecting top TREAT genes re-sorted by logFC returns p-value order instead"
+    workflow: "tt <- topTreat(fit, coef = 2, number = 10, sort.by = 'p', resort.by = 'logFC'); top_up <- head(tt, 5)"
+    expected_outcome: "Returned 10 rows are ordered monotonically by descending signed logFC so head(tt, 5) returns the five most strongly upregulated significant genes."
+    broken_outcome: "Rows remain ordered by p-value, ignoring resort.by = 'logFC' silently and mixing strongly downregulated genes into top positions."
+    real_world_example: "Isolated sandbox MRE reproduced identically across limma 3.56.2-3.68.5: 8/10 rows misordered, placing negative logFC values (-3.55, -2.163) at ranks 3-4 ahead of positive values (+1.265, +0.884); 0 mismatches in limma 4.0.1."
+  - scenario: "Downstream Bioconductor wrapper forwarding resort.by into topTreat() silently drops caller sort order"
+    workflow: "Calling a wrapper package that forwards a user-specified resort.by argument into limma::topTreat() on pinned Bioconductor <= 3.24.0 / limma <= 4.0.0."
+    expected_outcome: "Returned TREAT table respects the forwarded resort.by column identically to topTable()."
+    broken_outcome: "topTreat() consumes resort.by during formal argument matching and omits it when invoking topTable(), silently ignoring the caller's ordering request."
+    real_world_example: "GitHub code search (43 matches for 'topTreat' 'limma' 'resort.by') identified Bioconductor package GabrielHoffman/dreamlet (R/dreamlet.R) forwarding resort.by into topTreat(), plus analysis pipelines such as mgclaros/RSeqFlow (Rmds/90_SaveDEGs.Rmd); fixed in limma 4.0.1 / 4.1.3."
+reproduction:
+  language: "r"
+  runtime_version: "4.4"
+  script_file: "repro.R"
+  env_file: "env.yaml"
+  expected_behavior: "topTreat(..., resort.by = 'logFC') returns rows ordered by descending logFC."
+  actual_behavior: "topTreat() ignores resort.by and leaves rows in sort.by ('p') order."
+workaround:
+  available: true
+  summary: "Upgrade to limma >= 4.0.1 (Bioconductor 3.24 release) or >= 4.1.3 (devel), or re-order the returned data frame explicitly after topTreat() on older versions."
+  snippet: |
+    # Exact post-sort workaround for limma < 4.0.1 (matches .topTableT() resort.by = "logFC"):
+    tt <- limma::topTreat(fit, coef = 2, number = 20, sort.by = "p")
+    tt <- tt[order(tt$logFC, decreasing = TRUE), , drop = FALSE]
+  suggested_upstream_fix: "Forward resort.by = resort.by from R/treat.R :: topTreat() to topTable() (merged by Gordon Smyth in limma devel 4.1.3 commit ca85d8d and backported to Bioconductor 3.24 release limma 4.0.1 commit f71c462)."
+  caveats: "Post-sorting the returned table is an exact bug-free computation matching .topTableT() in limma >= 4.0.1 (0 row-order mismatches in sandbox testing) because .topTableT() first selects the top number rows by sort.by and then re-orders those selected rows by resort.by. Match .topTableT()'s exact sort directions: decreasing = TRUE for signed logFC, AveExpr, or t, and decreasing = FALSE for P.Value (resort.by = 'P'). Alternatively, on limma < 4.0.1, calling topTable(fit, coef = 2, sort.by = 'p', resort.by = 'logFC', ...) directly on a single-coefficient treat() fit respects resort.by (provided sort.by != 'B' and resort.by != 'B'); note that resort.by = 'none' throws an error in .topTableT() on limma < 4.0.1 and should be passed as NULL on older versions."
+  verified_by_agent: true
+maintainer_status:
+  status: "patched_in_release"
+  upstream_commit_url: "https://code.bioconductor.org/browse/limma/commit/ca85d8d"
+  staging_pr_url: "https://github.com/bennybuoy/limma-bioc-fixes/pull/3"
+  upstream_commits:
+    - "ca85d8d (Bioconductor limma devel 4.1.3, 2 Dec 2026)"
+    - "f71c462 (Bioconductor 3.24 release limma 4.0.1 backport, 17 Dec 2026)"
+  patched_in_version: "4.0.1"
+  patched_in_devel_version: "4.1.3"
+  last_checked_at: "2026-12-25T13:00:00Z"
+  notes: "Merged in <21h by Gordon Smyth in Bioconductor devel 4.1.3 (commit ca85d8d) alongside a bonus fix for topTable(resort.by = 'none'), then backported to Bioconductor 3.24 release limma 4.0.1 (commit f71c462, 17 Dec 2026) and verified not_reproduced by upstream_watch on 19 Dec 2026."
+references:
+  - label: "Patch PR bennybuoy/limma-bioc-fixes#3"
+    url: "https://github.com/bennybuoy/limma-bioc-fixes/pull/3"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-27T12:15:59Z"
+  report_file: "verification.json"
+  execution_mode: "docker_isolated"

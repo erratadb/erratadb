@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0237",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.celrep.2025.115767",
+  "pmcid": "PMC12204788",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC12204788)",
+  "input_sha256": "1503e00d26df8bbf9f30aee5a04c3c5181997ed5e271def5f7ff04bc26c4b626",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Patty BJ, Dhungana R, Hainer SJ (2025). Widespread impact of nucleosome remodelers on transcription at cis-regulatory elements. Cell Reports.",
+    "doi": "10.1016/j.celrep.2025.115767",
+    "pmcid": "PMC12204788",
+    "data_accession": "Open-data supplement (PMC12204788)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12204788_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "1503e00d26df8bbf9f30aee5a04c3c5181997ed5e271def5f7ff04bc26c4b626",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12204788.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "40450687"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group (29 mESC KDs n=2 vs 17 pooled controls)",
+    "primary_contrast": "Shprh KD vs Ctrl KD",
+    "n_genes_tested": 16595,
+    "n_replaced": 6,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 19
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 255,
+    "n_sig_delta_ge_1": 1,
+    "n_sig_same_sign": 1,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 2.2968,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.205,
+      "voom_med_err_fixed": 1.091,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.9429 -> 0.5429"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.8857 -> 0.7143"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.9429 -> 0.5429"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "mt-Rnr1",
+        "symbol": "mt-Rnr1",
+        "baseMean": 55.7,
+        "padj": 0.0003995,
+        "original_lfc": 0.0479,
+        "patched_lfc": 2.3447,
+        "delta_lfc": 2.2968,
+        "sign_flip": false
+      }
+    ]
+  }
+}

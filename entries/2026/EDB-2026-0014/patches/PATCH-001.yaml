@@ -1,0 +1,27 @@
+id: PATCH-001
+entry_id: EDB-2026-0014
+title: Compute exact O(1)-memory per-gene weighted Wald F-statistics in limma 4.1.3
+  C qrfit()
+kind: unified_diff
+target_versions: 4.1.3 (Bioconductor limma devel 4.1.x)
+tested_baseline_version: 4.1.3
+patch_file: PATCH-001.patch
+apply_command: git apply PATCH-001.patch && R CMD INSTALL .
+author:
+  name: Ben Kamholtz
+  handle: bennybuoy
+  orcid: 0009-0002-7144-2239
+submitted_at: '2026-12-14T10:45:00Z'
+verification_status: patch_attached
+summary: Adds exact O(1)-memory scalar per-gene unscaled Wald F-statistic computation
+  inside C qrfit() / lmFit(contrasts=...) and wires fit$F.unscaled into eBayes() and
+  the initial omnibus F-gate of classifyTestsF() under 2D precision weights.
+notes: >-
+  Full C/R unified diff against Bioconductor limma 4.1.3,
+  including unit tests in tests/lmfit-exact-f.R. Scope limits matching the diff: covers
+  full-fit F / F.p.value from lmFit(..., contrasts = cm) or voomLmFit(..., contrasts = cm)
+  and the initial nestedF / hierarchical F-gate; column-subset omnibus tests (fit[, 2:k]
+  or topTable(fit, coef = 2:k)) clear F.unscaled in R/subsetting.R and fall back to shared
+  cov.coefficients (refit with lmFit(..., contrasts = cm_sub) or use exact_moderated_F()),
+  and nestedF step-down peeling (j >= 2 in R/decidetests.R) retains shared cor.matrix due
+  to O(1)-memory scalar storage.

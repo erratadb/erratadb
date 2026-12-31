@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0247",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1089/thy.2019.0749",
+  "pmcid": "PMC7286741",
+  "source_repo_url": "https://github.com/CTR-BFX/2019_AJF",
+  "source_data_accession": "E-MTAB-8396",
+  "input_sha256": "d1a644b990345e7c2f615edc553c0672a7a0b6cce09aa1ab2d987bbda7fc7554",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Harris SE, De Blasio MJ, Zhao X, et al. (2020). Thyroid deficiency before birth alters the adipose transcriptome to promote overgrowth of white adipose tissue and impair thermogenic capacity. Thyroid.",
+    "doi": "10.1089/thy.2019.0749",
+    "pmcid": "PMC7286741",
+    "data_accession": "E-MTAB-8396",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC7286741_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "d1a644b990345e7c2f615edc553c0672a7a0b6cce09aa1ab2d987bbda7fc7554",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC7286741.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "32070265",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC7286741/replay_PMC7286741.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "UNAFFECTED_WORKFLOW_CONTROL",
+    "design_formula": "Author verbatim ~ 0 + condition (TX n=19 vs SHAM n=16 after QC drop of s_3 & s_27 and collapseReplicates across 74 lane Feature_Counts files) and ~ 0 + Comcondition (SHAM_129=7, SHAM_143=9, TX_129=9, TX_143=10)",
+    "primary_contrast": "condition_TX_vs_SHAM",
+    "n_genes_tested": 16943,
+    "n_replaced": 267,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 35
+  },
+  "replay_finding": {
+    "published_status": "safe",
+    "mechanism": "Methods mention lfcShrink, but direct comparison against published DEG tables confirmed unshrunk DESeq2::results() MLEs were exported."
+  }
+}

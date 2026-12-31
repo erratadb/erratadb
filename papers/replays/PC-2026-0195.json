@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0195",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41598-026-43717-z",
+  "pmcid": "PMC13103001",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE316098",
+  "source_data_accession": "GSE316098",
+  "input_sha256": "ddf85cfc7ef535902b8f95f6785b328853ce435498338a3fb22c710ba7618d30",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Axelrod ML, Zhou R, Sun L (2026). Spatial transcriptomic landscape of invasion patterns in human papillomavirus-associated endocervical adenocarcinoma. Scientific Reports.",
+    "doi": "10.1038/s41598-026-43717-z",
+    "pmcid": "PMC13103001",
+    "data_accession": "GSE316098",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13103001_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "ddf85cfc7ef535902b8f95f6785b328853ce435498338a3fb22c710ba7618d30",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13103001.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "41820442",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13103001/replay_PMC13103001.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Overall cohort (MOESM3): ~ Risk + CaseID (epi n=93, stroma/SIME n=93); Within-patient (MOESM4): ~ Silva (WU-05 epi/SIME n=17: B=7, C=8, normal=2; WU-03 n=22: A=8, C=10, normal=4; WU-01 n=17: normal=8, A=5, B=4)",
+    "primary_contrast": "Silva C vs B / Risk",
+    "n_genes_tested": 15412,
+    "n_replaced": 637,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 17
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 1440,
+    "n_sig_delta_ge_1": 4,
+    "n_sig_same_sign": 0,
+    "n_sig_flips": 8,
+    "n_hidden_degs_gained": 2,
+    "n_overstated_degs_lost": 1,
+    "max_abs_delta_sig": 1.9963,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.136,
+      "voom_med_err_fixed": 0.37,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "4/4 (100.0%)",
+          "flip_agree": "8/8 (100.0%)",
+          "spearman_bug_vs_fix": "0.6325 -> 0.9541"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "4/4 (100.0%)",
+          "flip_agree": "8/8 (100.0%)",
+          "spearman_bug_vs_fix": "0.8019 -> 0.9313"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "3/4 (75.0%)",
+          "flip_agree": "8/8 (100.0%)",
+          "spearman_bug_vs_fix": "0.5558 -> 0.8719"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "4/4 (100.0%)",
+          "flip_agree": "8/8 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "KRTAP12-3",
+        "symbol": "KRTAP12-3",
+        "baseMean": 33.4,
+        "padj": 0.03859,
+        "original_lfc": 1.4427,
+        "patched_lfc": -0.5536,
+        "delta_lfc": -1.9963,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "FGFR4",
+        "symbol": "FGFR4",
+        "baseMean": 18.3,
+        "padj": 0.01956,
+        "original_lfc": 0.7234,
+        "patched_lfc": -0.893,
+        "delta_lfc": -1.6163,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "KCNS2",
+        "symbol": "KCNS2",
+        "baseMean": 5.4,
+        "padj": 0.008204,
+        "original_lfc": -0.017,
+        "patched_lfc": 1.3417,
+        "delta_lfc": 1.3586,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "TROAP",
+        "symbol": "TROAP",
+        "baseMean": 16.2,
+        "padj": 0.005397,
+        "original_lfc": 0.2016,
+        "patched_lfc": -0.9082,
+        "delta_lfc": -1.1098,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "NUTM2G",
+        "symbol": "NUTM2G",
+        "baseMean": 39.0,
+        "padj": 0.0197,
+        "original_lfc": 0.3257,
+        "patched_lfc": -0.6186,
+        "delta_lfc": -0.9443,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "DRD5",
+        "symbol": "DRD5",
+        "baseMean": 20.0,
+        "padj": 0.004016,
+        "original_lfc": -0.0272,
+        "patched_lfc": -0.9164,
+        "delta_lfc": -0.8892,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "KRTAP4-7",
+        "symbol": "KRTAP4-7",
+        "baseMean": 28.6,
+        "padj": 0.02287,
+        "original_lfc": 0.1845,
+        "patched_lfc": -0.703,
+        "delta_lfc": -0.8875,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "OXER1",
+        "symbol": "OXER1",
+        "baseMean": 18.9,
+        "padj": 0.001673,
+        "original_lfc": -0.1748,
+        "patched_lfc": -1.0607,
+        "delta_lfc": -0.8859,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "SCTR",
+        "symbol": "SCTR",
+        "baseMean": 19.3,
+        "padj": 0.008289,
+        "original_lfc": -0.0095,
+        "patched_lfc": -0.8707,
+        "delta_lfc": -0.8611,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "KRTAP10-3",
+        "symbol": "KRTAP10-3",
+        "baseMean": 123.9,
+        "padj": 0.008204,
+        "original_lfc": 0.3267,
+        "patched_lfc": -0.5146,
+        "delta_lfc": -0.8413,
+        "sign_flip": true
+      }
+    ]
+  }
+}

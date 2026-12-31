@@ -1,0 +1,93 @@
+{
+  "badge": "verified",
+  "container_image": "erratadb-sandbox-py:local",
+  "container_image_digest": "sha256:3bbe1ddbbd8d904b24e766fc2a758556a9d2f06f03b5b5051a258c8e1651e1a3",
+  "copy_lint_passed": true,
+  "entry_id": "EDE-2026-0024",
+  "evidence_table": {
+    "caption": "Verified EB++ scan totals (20,531 x 11,069; 3,973,192 NA, 1,250,289 negative, global min -0.991211) and 7 live GDC-redacted entity barcodes.",
+    "headers": [
+      "Metric",
+      "Value",
+      "Proportion / Counterpart",
+      "Verification Note"
+    ],
+    "rows": [
+      [
+        "Matrix dimensions",
+        "20,531 x 11,069",
+        "227,257,639 cells",
+        "MD5 02e72c330713..."
+      ],
+      [
+        "NA entries",
+        "3,973,192",
+        "1.7483%",
+        "1,751 samples (8 cancers)"
+      ],
+      [
+        "Negative entries (< 0)",
+        "1,250,289",
+        "0.5502%",
+        "min -0.991211"
+      ],
+      [
+        "Entries <= -1.0",
+        "0",
+        "0.0000%",
+        "log2(x+1) avoids NaN"
+      ],
+      [
+        "Live GDC-redacted barcodes",
+        "7",
+        "Present in EB++",
+        "A1IP, A8M9, 6857, 4579..."
+      ],
+      [
+        "TCGA-GN-A261-06A lineage",
+        "MYH11 193,244",
+        "MLANA 5.01",
+        "38,572x myometrial/melanoma"
+      ]
+    ]
+  },
+  "executed_at": "2026-12-31T06:39:12Z",
+  "execution_mode": "isolated_docker_no_net",
+  "input_digests": {
+    "entry_json_sha256": "611e9b518096dd27e7b0dabeb87abd1611345e67c4a0adcdf83362e468ec7a4b",
+    "slice_json_sha256": "eae3cb4e1c1a0368b1e94b69a648d933ed79340eb881eac33827ca7ee4d48c17",
+    "sources_manifest_sha256": "494a4b07a9463e5d9af6913f2aaa24cf5fca69ad2797d3aaf800e0dc08d1df24",
+    "verifier_sha256": "414a03f2bb76e68fe2679bf358678b5cdb38d771a7771bb80a6df2981a945386"
+  },
+  "metrics": {
+    "chrY_6_genes_na_each": 598,
+    "file_md5": "02e72c33071307ff6570621480d3c90b",
+    "global_min": -0.99121057347755,
+    "gn_a261_myh11_over_mlana": 38571.7,
+    "le_minus1_count": 0,
+    "n_affected_cancers": 8,
+    "n_affected_samples": 1751,
+    "n_genes": 20531,
+    "n_samples": 11069,
+    "na_count": 3973192,
+    "negative_count": 1250289,
+    "pct_na": 1.7483,
+    "pct_negative": 0.5502,
+    "redacted_barcode_count": 7,
+    "total_cells": 227257639
+  },
+  "network_disabled": true,
+  "profile": "matrix-na-neg-and-redaction-leak-v1",
+  "reproduced": true,
+  "runner_identity": "github-actions:52917079816",
+  "schema_version": "1.0",
+  "integrity": {
+    "report_sha256": "dfdfbb07d7be150ca7c2f618dd86d70b5469b1f10d67799febb2227280f880e6",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "MeJWmME5lXTz5zx24ESPHRhNyUwsPzuB2CCEOeXPrX5z8FXOh163B2y+t/koz2UhCXoe8p/mzXHEV6BpOpwLCA==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "a6b6a1dafbf78e341b51b4610593ac06cc1d9b6f2bac3c18620a960927b911d7",
+    "runner_identity": "github-actions:52917079816",
+    "git_commit_sha": "fd671b5960ddaf146321a4cf8b3541ad9b8152ba"
+  }
+}

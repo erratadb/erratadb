@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0186",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s43587-025-00830-4",
+  "pmcid": "PMC11922754",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE288355",
+  "source_data_accession": "GSE288355",
+  "input_sha256": "71bd340a0500d193b9b3f89f4ddae218bdec58fd108984b36278f45e59403ede",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Jayne L, Lavin-Peter A, Roessler J, et al. (2025). A torpor-like state in mice slows blood epigenetic aging and prolongs healthspan. Nature Aging.",
+    "doi": "10.1038/s43587-025-00830-4",
+    "pmcid": "PMC11922754",
+    "data_accession": "GSE288355",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11922754_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "71bd340a0500d193b9b3f89f4ddae218bdec58fd108984b36278f45e59403ede",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11922754.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "40055478",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC11922754/replay_PMC11922754.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Published DESeq2 cohort design (see audit dossier)",
+    "primary_contrast": "WAT torpor vs control",
+    "n_genes_tested": 19115,
+    "n_replaced": 986,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 15
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 112,
+    "n_sig_delta_ge_1": 6,
+    "n_sig_same_sign": 5,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 2,
+    "n_overstated_degs_lost": 2,
+    "max_abs_delta_sig": 7.9018,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.593,
+      "voom_med_err_fixed": 0.74,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "6/6 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.3284 -> 0.6296"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "6/6 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.3517 -> 0.6161"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "6/6 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.2627 -> 0.6059"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "6/6 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "Spink10",
+        "symbol": "Spink10",
+        "baseMean": 13.6,
+        "padj": 0.04976,
+        "original_lfc": 7.9018,
+        "patched_lfc": 0.0,
+        "delta_lfc": -7.9018,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Calml3",
+        "symbol": "Calml3",
+        "baseMean": 73.0,
+        "padj": 0.02765,
+        "original_lfc": 0.0,
+        "patched_lfc": 3.6979,
+        "delta_lfc": 3.6979,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Tacstd2",
+        "symbol": "Tacstd2",
+        "baseMean": 9.2,
+        "padj": 0.04079,
+        "original_lfc": -0.0,
+        "patched_lfc": 3.4653,
+        "delta_lfc": 3.4653,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "Chil3",
+        "symbol": "Chil3",
+        "baseMean": 45.3,
+        "padj": 4.539e-07,
+        "original_lfc": 6.0584,
+        "patched_lfc": 3.4816,
+        "delta_lfc": -2.5769,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Mylpf",
+        "symbol": "Mylpf",
+        "baseMean": 99.9,
+        "padj": 0.02114,
+        "original_lfc": 5.2818,
+        "patched_lfc": 3.1083,
+        "delta_lfc": -2.1736,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Sema4d",
+        "symbol": "Sema4d",
+        "baseMean": 107.7,
+        "padj": 0.003153,
+        "original_lfc": 2.1342,
+        "patched_lfc": 0.9869,
+        "delta_lfc": -1.1473,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Obscn",
+        "symbol": "Obscn",
+        "baseMean": 24.0,
+        "padj": 0.04857,
+        "original_lfc": 4.982,
+        "patched_lfc": 4.0045,
+        "delta_lfc": -0.9776,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Myh1",
+        "symbol": "Myh1",
+        "baseMean": 151.3,
+        "padj": 0.009073,
+        "original_lfc": 5.9545,
+        "patched_lfc": 5.1456,
+        "delta_lfc": -0.8089,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Atp2a1",
+        "symbol": "Atp2a1",
+        "baseMean": 248.9,
+        "padj": 0.009822,
+        "original_lfc": 5.1994,
+        "patched_lfc": 4.9201,
+        "delta_lfc": -0.2793,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Defb43",
+        "symbol": "Defb43",
+        "baseMean": 16.9,
+        "padj": 6.359e-10,
+        "original_lfc": 0.0,
+        "patched_lfc": 0.0,
+        "delta_lfc": -0.0,
+        "sign_flip": false
+      }
+    ]
+  }
+}

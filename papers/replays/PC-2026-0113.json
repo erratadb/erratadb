@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0113",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41586-022-05613-0",
+  "pmcid": "PMC9980163",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE198971",
+  "source_data_accession": "GSE198971",
+  "input_sha256": "83e320fa10e53ed0807dfc19da90c9623c3eeecfb7af4edcbac4eed7de880920",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Clark IC, Wheeler MA, Lee HG, et al. (2023). Identification of astrocyte regulators by nucleic acid cytometry. Nature.",
+    "doi": "10.1038/s41586-022-05613-0",
+    "pmcid": "PMC9980163",
+    "data_accession": "GSE198971",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9980163_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "83e320fa10e53ed0807dfc19da90c9623c3eeecfb7af4edcbac4eed7de880920",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9980163.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "36599367",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9980163/replay_PMC9980163.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ disease (primary Fig. 2f: EAE n=11 vs naive/healthy n=10 Aqp4+ bulk FIND-seq 100-cell astrocyte pools; sensitivities: ~ edem1 + disease and ~ disease + edem1)",
+    "primary_contrast": "primary_EAE_vs_healthy_Aqp4pos",
+    "n_genes_tested": 18360,
+    "n_replaced": 18213,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 21
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 3252,
+    "n_sig_delta_ge_1": 508,
+    "n_sig_same_sign": 412,
+    "n_sig_flips": 179,
+    "n_hidden_degs_gained": 251,
+    "n_overstated_degs_lost": 186,
+    "max_abs_delta_sig": 13.535,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.776,
+      "voom_med_err_fixed": 1.671,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "348/508 (68.5%)",
+          "flip_agree": "171/179 (95.5%)",
+          "spearman_bug_vs_fix": "0.3943 -> 0.6868"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "345/508 (67.9%)",
+          "flip_agree": "171/179 (95.5%)",
+          "spearman_bug_vs_fix": "0.4214 -> 0.694"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "333/508 (65.6%)",
+          "flip_agree": "156/179 (87.2%)",
+          "spearman_bug_vs_fix": "0.3155 -> 0.595"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "505/508 (99.4%)",
+          "flip_agree": "173/179 (96.6%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSMUSG00000085862.2",
+        "symbol": "ENSMUSG00000085862.2",
+        "baseMean": 36.6,
+        "padj": 0.001534,
+        "original_lfc": -13.535,
+        "patched_lfc": -0.0,
+        "delta_lfc": 13.535,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000104078.1",
+        "symbol": "ENSMUSG00000104078.1",
+        "baseMean": 5.6,
+        "padj": 0.02522,
+        "original_lfc": 10.0967,
+        "patched_lfc": 0.0,
+        "delta_lfc": -10.0967,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000113633.1",
+        "symbol": "ENSMUSG00000113633.1",
+        "baseMean": 25.8,
+        "padj": 0.003806,
+        "original_lfc": -9.6923,
+        "patched_lfc": -0.0,
+        "delta_lfc": 9.6923,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000021900.10",
+        "symbol": "Btd",
+        "baseMean": 5.4,
+        "padj": 0.01773,
+        "original_lfc": -9.4936,
+        "patched_lfc": -0.0,
+        "delta_lfc": 9.4936,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000099702.1",
+        "symbol": "ENSMUSG00000099702.1",
+        "baseMean": 1549.7,
+        "padj": 1.814e-09,
+        "original_lfc": -0.0,
+        "patched_lfc": -9.4782,
+        "delta_lfc": -9.4782,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000049409.9",
+        "symbol": "Prokr1",
+        "baseMean": 11.8,
+        "padj": 0.008924,
+        "original_lfc": -9.256,
+        "patched_lfc": -0.0,
+        "delta_lfc": 9.256,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000103373.1",
+        "symbol": "ENSMUSG00000103373.1",
+        "baseMean": 7.8,
+        "padj": 0.01182,
+        "original_lfc": 8.9172,
+        "patched_lfc": 0.0,
+        "delta_lfc": -8.9172,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000098216.1",
+        "symbol": "ENSMUSG00000098216.1",
+        "baseMean": 6.8,
+        "padj": 0.01091,
+        "original_lfc": -8.7758,
+        "patched_lfc": -0.0,
+        "delta_lfc": 8.7758,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000060424.14",
+        "symbol": "ENSMUSG00000060424.14",
+        "baseMean": 8.4,
+        "padj": 0.01782,
+        "original_lfc": 8.5487,
+        "patched_lfc": 0.0,
+        "delta_lfc": -8.5487,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000054434.14",
+        "symbol": "Tmem120b",
+        "baseMean": 17.8,
+        "padj": 0.0053,
+        "original_lfc": 8.5271,
+        "patched_lfc": 0.0,
+        "delta_lfc": -8.5271,
+        "sign_flip": false
+      }
+    ]
+  }
+}

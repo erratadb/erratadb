@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0246",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1093/narcan/zcag014",
+  "pmcid": "PMC13288108",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE332646",
+  "source_data_accession": "GSE332646",
+  "input_sha256": "27d579a92f0e6b9301a9ba216ddfa50520fed82acebbad6c91628caf39eafe42",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Pribyl LJ, Kay JE, Corrigan JJ, et al. (2026). Persistent interferon signaling and clonal expansion mark early events in DNA methylation damage-induced liver cancer. NAR Cancer.",
+    "doi": "10.1093/narcan/zcag014",
+    "pmcid": "PMC13288108",
+    "data_accession": "GSE332646",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13288108_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "27d579a92f0e6b9301a9ba216ddfa50520fed82acebbad6c91628caf39eafe42",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13288108.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42344606",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13288108/replay_PMC13288108.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "UNAFFECTED_WORKFLOW_CONTROL",
+    "design_formula": "Published DESeq2 cohort design (see audit dossier)",
+    "primary_contrast": "Treatment_NDMA_vs_Saline",
+    "n_genes_tested": 14090,
+    "n_replaced": 470,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 16
+  },
+  "replay_finding": {
+    "published_status": "safe",
+    "mechanism": "Methods and GEO processing notes cite lfcShrink(type = 'apeglm'), but direct comparison against published DEG tables confirmed unshrunk DESeq2::results() MLEs were exported."
+  }
+}

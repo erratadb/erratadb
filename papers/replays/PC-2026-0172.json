@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0172",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3389/fonc.2020.614487",
+  "pmcid": "PMC7902765",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA-HNSC",
+  "input_sha256": "259409360633ab6846b8ecfa295345b594ca6b73688607330c7d6a659385cd1c",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Luo XJ, Zheng M, Cao MX, et al. (2021). Distinguishable Prognostic miRNA Signatures of Head and Neck Squamous Cell Cancer With or Without HPV Infection. Frontiers in Oncology.",
+    "doi": "10.3389/fonc.2020.614487",
+    "pmcid": "PMC7902765",
+    "data_accession": "TCGA-HNSC",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC7902765_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "259409360633ab6846b8ecfa295345b594ca6b73688607330c7d6a659385cd1c",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC7902765.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "33643915",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC7902765/replay_PMC7902765.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group (rowMeans(counts) > 1; HPV+ vs Normal, HPV- vs Normal, HPV+ vs HPV-, and All Primary Tumor vs Normal)",
+    "primary_contrast": "HPV_pos_vs_Normal (71 HPV+ vs 44 Solid Tissue Normal, rowMeans > 1, apeglm)",
+    "n_genes_tested": 620,
+    "n_replaced": 34,
+    "feature_type": "miRNA / small RNA",
+    "n_samples": 115
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 443,
+    "n_sig_delta_ge_1": 14,
+    "n_sig_same_sign": 11,
+    "n_sig_flips": 3,
+    "n_hidden_degs_gained": 6,
+    "n_overstated_degs_lost": 3,
+    "max_abs_delta_sig": 2.2784,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.31,
+      "voom_med_err_fixed": 0.803,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "12/14 (85.7%)",
+          "flip_agree": "3/3 (100.0%)",
+          "spearman_bug_vs_fix": "0.4827 -> 0.8197"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "10/14 (71.4%)",
+          "flip_agree": "3/3 (100.0%)",
+          "spearman_bug_vs_fix": "0.5285 -> 0.8439"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "9/14 (64.3%)",
+          "flip_agree": "2/3 (66.7%)",
+          "spearman_bug_vs_fix": "0.3096 -> 0.6994"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "12/14 (85.7%)",
+          "flip_agree": "3/3 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "hsa-mir-6715a",
+        "symbol": "hsa-mir-6715a",
+        "baseMean": 0.7,
+        "padj": 0.002171,
+        "original_lfc": 0.516,
+        "patched_lfc": -1.7623,
+        "delta_lfc": -2.2784,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "hsa-mir-449b",
+        "symbol": "hsa-mir-449b",
+        "baseMean": 1.0,
+        "padj": 0.03745,
+        "original_lfc": -1.0278,
+        "patched_lfc": 1.1408,
+        "delta_lfc": 2.1686,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "hsa-mir-105-1",
+        "symbol": "hsa-mir-105-1",
+        "baseMean": 4.5,
+        "padj": 0.04399,
+        "original_lfc": 2.9582,
+        "patched_lfc": 0.8449,
+        "delta_lfc": -2.1133,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "hsa-mir-1911",
+        "symbol": "hsa-mir-1911",
+        "baseMean": 0.9,
+        "padj": 0.03267,
+        "original_lfc": 0.874,
+        "patched_lfc": -1.2233,
+        "delta_lfc": -2.0973,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "hsa-mir-184",
+        "symbol": "hsa-mir-184",
+        "baseMean": 21.0,
+        "padj": 0.0465,
+        "original_lfc": 2.8002,
+        "patched_lfc": 0.7542,
+        "delta_lfc": -2.046,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "hsa-mir-1295b",
+        "symbol": "hsa-mir-1295b",
+        "baseMean": 1.5,
+        "padj": 0.02549,
+        "original_lfc": 3.2581,
+        "patched_lfc": 1.2513,
+        "delta_lfc": -2.0068,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "hsa-mir-509-3",
+        "symbol": "hsa-mir-509-3",
+        "baseMean": 7.2,
+        "padj": 2.507e-10,
+        "original_lfc": -0.2034,
+        "patched_lfc": -2.0712,
+        "delta_lfc": -1.8678,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "hsa-mir-767",
+        "symbol": "hsa-mir-767",
+        "baseMean": 7.4,
+        "padj": 0.005097,
+        "original_lfc": 3.0605,
+        "patched_lfc": 1.2479,
+        "delta_lfc": -1.8126,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "hsa-mir-514a-3",
+        "symbol": "hsa-mir-514a-3",
+        "baseMean": 12.0,
+        "padj": 2.787e-15,
+        "original_lfc": -0.8704,
+        "patched_lfc": -2.6573,
+        "delta_lfc": -1.7869,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "hsa-mir-514a-1",
+        "symbol": "hsa-mir-514a-1",
+        "baseMean": 11.9,
+        "padj": 9.895e-15,
+        "original_lfc": -1.0183,
+        "patched_lfc": -2.7695,
+        "delta_lfc": -1.7512,
+        "sign_flip": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0203",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.celrep.2025.115301",
+  "pmcid": "PMC11924119",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA-COAD",
+  "input_sha256": "6debb371154dee51e6546d4410d76262e2e72c687e5b443716c7fb61324d8b1c",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Tang WW, Battistone B, Bauer KM, et al. (2025). A microRNA-regulated transcriptional state defines intratumoral CD8+ T cells that respond to immunotherapy. Cell Reports.",
+    "doi": "10.1016/j.celrep.2025.115301",
+    "pmcid": "PMC11924119",
+    "data_accession": "TCGA-COAD",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11924119_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "6debb371154dee51e6546d4410d76262e2e72c687e5b443716c7fb61324d8b1c",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11924119.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "39951377",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC11924119/replay_PMC11924119.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group (TCGA-COAD primary tumors split at median voom-normalized CD8A RNA-seq expression)",
+    "primary_contrast": "TCGA-COAD miRNA CD8A-high vs low",
+    "n_genes_tested": 768,
+    "n_replaced": 64,
+    "feature_type": "miRNA / small RNA",
+    "n_samples": 443
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 190,
+    "n_sig_delta_ge_1": 3,
+    "n_sig_same_sign": 0,
+    "n_sig_flips": 4,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 3,
+    "max_abs_delta_sig": 1.7218,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.531,
+      "voom_med_err_fixed": 0.097,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "3/3 (100.0%)",
+          "flip_agree": "4/4 (100.0%)",
+          "spearman_bug_vs_fix": "0.1255 -> 0.8087"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "3/3 (100.0%)",
+          "flip_agree": "4/4 (100.0%)",
+          "spearman_bug_vs_fix": "0.1921 -> 0.8173"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "2/3 (66.7%)",
+          "flip_agree": "3/4 (75.0%)",
+          "spearman_bug_vs_fix": "0.0788 -> 0.6572"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "3/3 (100.0%)",
+          "flip_agree": "4/4 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "hsa-mir-944",
+        "symbol": "hsa-mir-944",
+        "baseMean": 1.0,
+        "padj": 8.244e-06,
+        "original_lfc": -0.665,
+        "patched_lfc": 1.0567,
+        "delta_lfc": 1.7218,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "hsa-mir-509-2",
+        "symbol": "hsa-mir-509-2",
+        "baseMean": 7.1,
+        "padj": 0.04812,
+        "original_lfc": 1.2186,
+        "patched_lfc": -0.3256,
+        "delta_lfc": -1.5442,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "hsa-mir-509-3",
+        "symbol": "hsa-mir-509-3",
+        "baseMean": 7.5,
+        "padj": 0.01687,
+        "original_lfc": 1.0362,
+        "patched_lfc": -0.4046,
+        "delta_lfc": -1.4408,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "hsa-mir-34b",
+        "symbol": "hsa-mir-34b",
+        "baseMean": 1.9,
+        "padj": 0.02988,
+        "original_lfc": -0.3684,
+        "patched_lfc": 0.3025,
+        "delta_lfc": 0.6709,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "hsa-mir-5683",
+        "symbol": "hsa-mir-5683",
+        "baseMean": 4.9,
+        "padj": 0.01052,
+        "original_lfc": 1.2232,
+        "patched_lfc": 0.5628,
+        "delta_lfc": -0.6604,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "hsa-mir-105-1",
+        "symbol": "hsa-mir-105-1",
+        "baseMean": 12.8,
+        "padj": 0.02604,
+        "original_lfc": -0.1163,
+        "patched_lfc": -0.6754,
+        "delta_lfc": -0.5591,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "hsa-mir-6718",
+        "symbol": "hsa-mir-6718",
+        "baseMean": 2.1,
+        "padj": 1.375e-09,
+        "original_lfc": 1.4856,
+        "patched_lfc": 1.0116,
+        "delta_lfc": -0.474,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "hsa-mir-105-2",
+        "symbol": "hsa-mir-105-2",
+        "baseMean": 12.8,
+        "padj": 0.0394,
+        "original_lfc": -0.1061,
+        "patched_lfc": -0.5643,
+        "delta_lfc": -0.4582,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "hsa-mir-1269b",
+        "symbol": "hsa-mir-1269b",
+        "baseMean": 26.8,
+        "padj": 0.0004022,
+        "original_lfc": -1.4514,
+        "patched_lfc": -1.8158,
+        "delta_lfc": -0.3643,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "hsa-mir-34c",
+        "symbol": "hsa-mir-34c",
+        "baseMean": 8.7,
+        "padj": 0.000599,
+        "original_lfc": 0.0694,
+        "patched_lfc": 0.3868,
+        "delta_lfc": 0.3174,
+        "sign_flip": false
+      }
+    ]
+  }
+}

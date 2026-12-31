@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0117",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.xcrm.2024.101438",
+  "pmcid": "PMC10982989",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA-LUAD",
+  "input_sha256": "794d4804e28f1b0e94bca23fdf25165d57a7b99473cd0e41bcfa95f8cee1277a",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Altorki NK, Bhinder B, Borczuk AC, et al. (2024). A signature of enhanced proliferation associated with response and survival to anti-PD-L1 therapy in early-stage non-small cell lung cancer. Cell Reports Medicine.",
+    "doi": "10.1016/j.xcrm.2024.101438",
+    "pmcid": "PMC10982989",
+    "data_accession": "TCGA-LUAD",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10982989_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "794d4804e28f1b0e94bca23fdf25165d57a7b99473cd0e41bcfa95f8cee1277a",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10982989.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "38401548",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10982989/replay_PMC10982989.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ pi_cluster",
+    "primary_contrast": "TCGA_LUAD_High_PI_vs_Low_PI",
+    "n_genes_tested": 19497,
+    "n_replaced": 2444,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 461
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 12215,
+    "n_sig_delta_ge_1": 381,
+    "n_sig_same_sign": 325,
+    "n_sig_flips": 88,
+    "n_hidden_degs_gained": 146,
+    "n_overstated_degs_lost": 234,
+    "max_abs_delta_sig": 5.7766,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.407,
+      "voom_med_err_fixed": 1.129,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "302/381 (79.3%)",
+          "flip_agree": "81/88 (92.0%)",
+          "spearman_bug_vs_fix": "0.6381 -> 0.8115"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "303/381 (79.5%)",
+          "flip_agree": "82/88 (93.2%)",
+          "spearman_bug_vs_fix": "0.6751 -> 0.8422"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "299/381 (78.5%)",
+          "flip_agree": "60/88 (68.2%)",
+          "spearman_bug_vs_fix": "0.4149 -> 0.5689"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "311/381 (81.6%)",
+          "flip_agree": "81/88 (92.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000164816.8",
+        "symbol": "DEFA5",
+        "baseMean": 3.2,
+        "padj": 1.349e-05,
+        "original_lfc": 10.9056,
+        "patched_lfc": 5.129,
+        "delta_lfc": -5.7766,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000204941.14",
+        "symbol": "PSG5",
+        "baseMean": 1.7,
+        "padj": 4.204e-12,
+        "original_lfc": 7.9817,
+        "patched_lfc": 3.0029,
+        "delta_lfc": -4.9788,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000138379.5",
+        "symbol": "MSTN",
+        "baseMean": 9.0,
+        "padj": 6.368e-06,
+        "original_lfc": 4.2686,
+        "patched_lfc": -0.6788,
+        "delta_lfc": -4.9473,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000179914.5",
+        "symbol": "ITLN1",
+        "baseMean": 57.8,
+        "padj": 7.248e-19,
+        "original_lfc": -6.7598,
+        "patched_lfc": -1.8185,
+        "delta_lfc": 4.9413,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000162494.6",
+        "symbol": "LRRC38",
+        "baseMean": 5.0,
+        "padj": 1.644e-06,
+        "original_lfc": 5.7168,
+        "patched_lfc": 1.1974,
+        "delta_lfc": -4.5194,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000147571.5",
+        "symbol": "CRH",
+        "baseMean": 1.9,
+        "padj": 0.001867,
+        "original_lfc": 3.4678,
+        "patched_lfc": -0.9422,
+        "delta_lfc": -4.41,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000081051.8",
+        "symbol": "AFP",
+        "baseMean": 17.4,
+        "padj": 1.655e-10,
+        "original_lfc": 6.336,
+        "patched_lfc": 2.0731,
+        "delta_lfc": -4.2629,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000123307.4",
+        "symbol": "NEUROD4",
+        "baseMean": 0.8,
+        "padj": 0.002945,
+        "original_lfc": 7.238,
+        "patched_lfc": 3.0581,
+        "delta_lfc": -4.1799,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000122585.8",
+        "symbol": "NPY",
+        "baseMean": 10.4,
+        "padj": 0.01263,
+        "original_lfc": 4.9914,
+        "patched_lfc": 0.8828,
+        "delta_lfc": -4.1086,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000006059.4",
+        "symbol": "KRT33A",
+        "baseMean": 0.7,
+        "padj": 0.007353,
+        "original_lfc": 5.9403,
+        "patched_lfc": 1.9309,
+        "delta_lfc": -4.0095,
+        "sign_flip": false
+      }
+    ]
+  }
+}

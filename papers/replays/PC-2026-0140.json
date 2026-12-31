@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0140",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1007/s00401-026-03113-3",
+  "pmcid": "PMC13739945",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE189521",
+  "source_data_accession": "GSE189521, GSE189672",
+  "input_sha256": "644b46712422815c2e857990efee9a5f3c6bf82330339da95fb48840511ca1ba",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Friedrich LS, Liesche-Starnecker F, Sievers P, et al. (2026). CALB1 expression in meningioma: associations with progression-free survival and chromosome arm 6q loss. Acta Neuropathologica.",
+    "doi": "10.1007/s00401-026-03113-3",
+    "pmcid": "PMC13739945",
+    "data_accession": "GSE189521, GSE189672",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13739945_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "644b46712422815c2e857990efee9a5f3c6bf82330339da95fb48840511ca1ba",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13739945.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42986461",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13739945/replay_PMC13739945.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ batch + grp6q (categorical sequencing batch [Illumina vs Tempus] + segmental/whole-arm 6q loss vs remaining eligible tumors, excluding focal 6q loss DCC42; repeated within 1p/22q-codeleted subgroup)",
+    "primary_contrast": "all_eligible_6q_loss_vs_other (~ batch + grp6q, n=109; focal 6q loss DCC42 excluded)",
+    "n_genes_tested": 19100,
+    "n_replaced": 873,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 109
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 3888,
+    "n_sig_delta_ge_1": 74,
+    "n_sig_same_sign": 54,
+    "n_sig_flips": 29,
+    "n_hidden_degs_gained": 36,
+    "n_overstated_degs_lost": 23,
+    "max_abs_delta_sig": 4.9017,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.336,
+      "voom_med_err_fixed": 0.809,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "54/74 (73.0%)",
+          "flip_agree": "27/29 (93.1%)",
+          "spearman_bug_vs_fix": "0.5824 -> 0.7169"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "55/74 (74.3%)",
+          "flip_agree": "26/29 (89.7%)",
+          "spearman_bug_vs_fix": "0.6282 -> 0.6857"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "57/74 (77.0%)",
+          "flip_agree": "27/29 (93.1%)",
+          "spearman_bug_vs_fix": "0.4199 -> 0.6646"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "74/74 (100.0%)",
+          "flip_agree": "28/29 (96.6%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000177108.5",
+        "symbol": "ZDHHC22",
+        "baseMean": 15.5,
+        "padj": 0.005538,
+        "original_lfc": 2.9362,
+        "patched_lfc": -1.9655,
+        "delta_lfc": -4.9017,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000169429.11",
+        "symbol": "CXCL8",
+        "baseMean": 447.0,
+        "padj": 0.02831,
+        "original_lfc": -4.1053,
+        "patched_lfc": -0.2191,
+        "delta_lfc": 3.8862,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000089199.10",
+        "symbol": "CHGB",
+        "baseMean": 161.5,
+        "padj": 0.002298,
+        "original_lfc": 1.5627,
+        "patched_lfc": -2.055,
+        "delta_lfc": -3.6178,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000105825.14",
+        "symbol": "TFPI2",
+        "baseMean": 171.7,
+        "padj": 0.03506,
+        "original_lfc": 3.3356,
+        "patched_lfc": -0.1922,
+        "delta_lfc": -3.5277,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000196353.11",
+        "symbol": "CPNE4",
+        "baseMean": 54.2,
+        "padj": 0.001279,
+        "original_lfc": 1.2247,
+        "patched_lfc": -2.2463,
+        "delta_lfc": -3.471,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000108684.14",
+        "symbol": "ASIC2",
+        "baseMean": 6.6,
+        "padj": 0.03539,
+        "original_lfc": -3.4607,
+        "patched_lfc": -0.2341,
+        "delta_lfc": 3.2266,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000196549.10",
+        "symbol": "MME",
+        "baseMean": 735.2,
+        "padj": 8.914e-06,
+        "original_lfc": -0.2283,
+        "patched_lfc": -3.4305,
+        "delta_lfc": -3.2022,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000179388.9",
+        "symbol": "EGR3",
+        "baseMean": 1190.7,
+        "padj": 1.239e-05,
+        "original_lfc": 0.0373,
+        "patched_lfc": -3.0871,
+        "delta_lfc": -3.1244,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000125740.14",
+        "symbol": "FOSB",
+        "baseMean": 9272.5,
+        "padj": 2.22e-05,
+        "original_lfc": -0.188,
+        "patched_lfc": -3.2856,
+        "delta_lfc": -3.0976,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000160870.14",
+        "symbol": "CYP3A7",
+        "baseMean": 106.9,
+        "padj": 0.007572,
+        "original_lfc": -3.4151,
+        "patched_lfc": -0.3646,
+        "delta_lfc": 3.0506,
+        "sign_flip": false
+      }
+    ]
+  }
+}

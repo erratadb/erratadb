@@ -1,0 +1,151 @@
+{
+  "badge": "verified",
+  "container_image": "erratadb-sandbox-py:local",
+  "container_image_digest": "sha256:3bbe1ddbbd8d904b24e766fc2a758556a9d2f06f03b5b5051a258c8e1651e1a3",
+  "copy_lint_passed": true,
+  "entry_id": "EDE-2026-0023",
+  "evidence_table": {
+    "caption": "Exact one-sided Fisher tests for 45 opposite-sex outliers across N=19,788 samples (max OR=123.1, min p=1.33e-15) plus 2x2 Pancreas bleed elevation (19.6x severe bleed ratio for dual vs unexposed batches).",
+    "headers": [
+      "Category",
+      "Batch / Stratum",
+      "Count",
+      "Primary Statistic",
+      "Tail / Bleed Metric"
+    ],
+    "rows": [
+      [
+        "Hotspot Batch",
+        "SMGEBTCH_LCSET-5048",
+        "5 / 84",
+        "OR = 31.1",
+        "p = 1.31e-06"
+      ],
+      [
+        "Hotspot Batch",
+        "SMGEBTCH_LCSET-6445",
+        "8 / 87",
+        "OR = 53.8",
+        "p = 1.90e-11"
+      ],
+      [
+        "Hotspot Batch",
+        "SMGEBTCH_LCSET-6805",
+        "10 / 86",
+        "OR = 73.9",
+        "p = 3.95e-15"
+      ],
+      [
+        "Hotspot Batch",
+        "SMNABTCH_BP-48852",
+        "9 / 49",
+        "OR = 123.1",
+        "p = 1.33e-15"
+      ],
+      [
+        "Hotspot Batch",
+        "SMNABTCH_BP-59341",
+        "4 / 65",
+        "OR = 31.5",
+        "p = 1.43e-05"
+      ],
+      [
+        "Pancreas 2x2",
+        "GE_0_NA_0",
+        "n=4,644",
+        "med 0.007",
+        ">=0.1%: 0.022%"
+      ],
+      [
+        "Pancreas 2x2",
+        "GE_0_NA_1",
+        "n=3,748",
+        "med 0.030",
+        ">=0.1%: 0.133%"
+      ],
+      [
+        "Pancreas 2x2",
+        "GE_1_NA_0",
+        "n=5,338",
+        "med 0.801",
+        ">=0.1%: 0.169%"
+      ],
+      [
+        "Pancreas 2x2",
+        "GE_1_NA_1",
+        "n=5,674",
+        "med 0.899",
+        ">=0.1%: 0.423%"
+      ]
+    ]
+  },
+  "executed_at": "2026-12-31T06:39:10Z",
+  "execution_mode": "isolated_docker_no_net",
+  "input_digests": {
+    "entry_json_sha256": "15236b063faf48f501a4fdc361c00e6550f7294f458056800d3f86d9b686cd61",
+    "slice_json_sha256": "de37a5215fbc1925e0e6bcfd13b56cf22521caa89814ef6eb06ce9f5e6502598",
+    "sources_manifest_sha256": "1dab83cb9d9b5584925ae19f728bb2a11e1c5c61ece75ba12c021dd68dddd29a",
+    "verifier_sha256": "414a03f2bb76e68fe2679bf358678b5cdb38d771a7771bb80a6df2981a945386"
+  },
+  "metrics": {
+    "conditional_extraction_frac_ge_0p1pct_ratio": 2.51,
+    "dual_vs_clean_frac_ge_0p1pct_ratio": 19.64,
+    "dual_vs_clean_med_ge_4_ratio": 11.19,
+    "exemplar_count": 2,
+    "female_y_outliers": 17,
+    "gtex_release": "v11 (2025-08-22)",
+    "hotspot_batch_count": 5,
+    "hotspot_batches": {
+      "SMGEBTCH_LCSET-5048": {
+        "fisher_or": 31.11,
+        "fisher_p": 1.306e-06,
+        "hits": 5,
+        "total": 84
+      },
+      "SMGEBTCH_LCSET-6445": {
+        "fisher_or": 53.82,
+        "fisher_p": 1.897e-11,
+        "hits": 8,
+        "total": 87
+      },
+      "SMGEBTCH_LCSET-6805": {
+        "fisher_or": 73.94,
+        "fisher_p": 3.949e-15,
+        "hits": 10,
+        "total": 86
+      },
+      "SMNABTCH_BP-48852": {
+        "fisher_or": 123.14,
+        "fisher_p": 1.332e-15,
+        "hits": 9,
+        "total": 49
+      },
+      "SMNABTCH_BP-59341": {
+        "fisher_or": 31.48,
+        "fisher_p": 1.428e-05,
+        "hits": 4,
+        "total": 65
+      }
+    },
+    "male_xist_outliers": 28,
+    "max_fisher_or": 123.14,
+    "min_fisher_p": 1.332e-15,
+    "n_rnaseq_samples": 19788,
+    "non_pancreas_2x2_n": 19404,
+    "opposite_sex_outliers_total": 45
+  },
+  "network_disabled": true,
+  "profile": "batch-cross-contamination-v1",
+  "reproduced": true,
+  "runner_identity": "github-actions:52917079816",
+  "schema_version": "1.0",
+  "integrity": {
+    "report_sha256": "66787b7a838ea1fc1c9b0eee441a4b4fb018eef139aa25946ebd3b6b69e31ec4",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "gj5PDEHoM9VdsefleucsQ+FPx9uAwc6m6FrI0JvfhIGK14zLTdgkopvoxBDB/1wV4v+b+Je1Gj7/7U4wDmTzBg==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "43af0340e5a8fb179ae7da3e2642e9b4e751ea88519dfb246acb38515221404c",
+    "runner_identity": "github-actions:52917079816",
+    "git_commit_sha": "fd671b5960ddaf146321a4cf8b3541ad9b8152ba"
+  }
+}

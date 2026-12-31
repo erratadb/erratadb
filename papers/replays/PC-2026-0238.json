@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0238",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1101/2025.10.17.683151",
+  "pmcid": "PMC12632850",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE335423",
+  "source_data_accession": "GSE335423",
+  "input_sha256": "cc072cd9b279399a394f7375f1232c4c6db1d30aba07fc785ab3eb3f1c829cd5",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Olmstead JA, King LE, Bloodgood BL (2025). Intersection of transient cell states with stable cell types in hippocampus. bioRxiv.",
+    "doi": "10.1101/2025.10.17.683151",
+    "pmcid": "PMC12632850",
+    "data_accession": "GSE335423",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12632850_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "cc072cd9b279399a394f7375f1232c4c6db1d30aba07fc785ab3eb3f1c829cd5",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12632850.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "41279424",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC12632850/replay_PMC12632850.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ activity_condition",
+    "primary_contrast": "activity_condition_KA6h_vs_SE",
+    "n_genes_tested": 20167,
+    "n_replaced": 4,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 48
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 10897,
+    "n_sig_delta_ge_1": 1,
+    "n_sig_same_sign": 1,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 0,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 1.0082,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 0.28,
+      "voom_med_err_fixed": 1.288,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "0/1 (0.0%)",
+          "spearman_bug_vs_fix": "0.8 -> 0.0"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "0/1 (0.0%)",
+          "spearman_bug_vs_fix": "1.0 -> 0.6"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "0/1 (0.0%)",
+          "spearman_bug_vs_fix": "0.4 -> -0.4"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "Gm20619",
+        "symbol": "Gm20619",
+        "baseMean": 30.5,
+        "padj": 1.055e-06,
+        "original_lfc": 1.2475,
+        "patched_lfc": 2.2558,
+        "delta_lfc": 1.0082,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Gm33466",
+        "symbol": "Gm33466",
+        "baseMean": 2.4,
+        "padj": 0.008878,
+        "original_lfc": 1.4074,
+        "patched_lfc": 1.4099,
+        "delta_lfc": 0.0025,
+        "sign_flip": false
+      }
+    ]
+  }
+}

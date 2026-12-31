@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0191",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.4103/NRR.NRR-D-25-01839",
+  "pmcid": "PMC13792374",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE205450",
+  "source_data_accession": "GSE205450",
+  "input_sha256": "da26693ab255141370f5a4a16acd6b6f625e853bf8b1c414beb5b198d40fd4c3",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Lian C, Xu Z, Wu ZC, et al. (2026). Mesenchymal stem cell–derived small extracellular vesicles promote mitochondrial repair of dopaminergic neurons via Homer protein homolog 3 in Parkinson’s disease. Neural Regeneration Research.",
+    "doi": "10.4103/NRR.NRR-D-25-01839",
+    "pmcid": "PMC13792374",
+    "data_accession": "GSE205450",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13792374_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "da26693ab255141370f5a4a16acd6b6f625e853bf8b1c414beb5b198d40fd4c3",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13792374.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42322649",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13792374/replay_PMC13792374.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Single-factor two-group categorical design ~ condition on all 150 post-mortem human striatum RNA-seq samples from GSE205450 (70 PD samples from 35 donors vs 80 Control samples from 40 donors across caudate and putamen), using DESeqDataSetFromMatrix -> DESeq -> results -> lfcShrink (DESeq2 default apeglm, confirmed by exact HOMER3 match; normal, rowSums>=1...",
+    "primary_contrast": "all150_nofilter (~ condition, 70 PD vs 80 CTRL, apeglm)",
+    "n_genes_tested": 22901,
+    "n_replaced": 203,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 150
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 12117,
+    "n_sig_delta_ge_1": 5,
+    "n_sig_same_sign": 4,
+    "n_sig_flips": 4,
+    "n_hidden_degs_gained": 2,
+    "n_overstated_degs_lost": 12,
+    "max_abs_delta_sig": 3.4459,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.234,
+      "voom_med_err_fixed": 0.551,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "4/5 (80.0%)",
+          "flip_agree": "3/4 (75.0%)",
+          "spearman_bug_vs_fix": "0.4421 -> 0.7089"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "4/5 (80.0%)",
+          "flip_agree": "4/4 (100.0%)",
+          "spearman_bug_vs_fix": "0.5346 -> 0.726"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "3/5 (60.0%)",
+          "flip_agree": "3/4 (75.0%)",
+          "spearman_bug_vs_fix": "0.3729 -> 0.6545"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "5/5 (100.0%)",
+          "flip_agree": "4/4 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "HDC",
+        "symbol": "HDC",
+        "baseMean": 3.3,
+        "padj": 2.975e-05,
+        "original_lfc": 2.0707,
+        "patched_lfc": -1.3752,
+        "delta_lfc": -3.4459,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "RNA5S9",
+        "symbol": "RNA5S9",
+        "baseMean": 46.0,
+        "padj": 0.03439,
+        "original_lfc": 2.1048,
+        "patched_lfc": 0.471,
+        "delta_lfc": -1.6339,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LOC100288637",
+        "symbol": "LOC100288637",
+        "baseMean": 150.0,
+        "padj": 0.01187,
+        "original_lfc": 1.5414,
+        "patched_lfc": 0.2168,
+        "delta_lfc": -1.3246,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "CALCA",
+        "symbol": "CALCA",
+        "baseMean": 2.1,
+        "padj": 0.0003479,
+        "original_lfc": 0.1636,
+        "patched_lfc": 1.4119,
+        "delta_lfc": 1.2483,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "SLC17A6",
+        "symbol": "SLC17A6",
+        "baseMean": 17.6,
+        "padj": 0.0009111,
+        "original_lfc": -0.5435,
+        "patched_lfc": -1.5528,
+        "delta_lfc": -1.0094,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "MTRNR2L5",
+        "symbol": "MTRNR2L5",
+        "baseMean": 45.2,
+        "padj": 0.04873,
+        "original_lfc": 1.2833,
+        "patched_lfc": 0.3998,
+        "delta_lfc": -0.8835,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ROS1",
+        "symbol": "ROS1",
+        "baseMean": 2.6,
+        "padj": 0.02178,
+        "original_lfc": -1.3204,
+        "patched_lfc": -0.4681,
+        "delta_lfc": 0.8523,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LOC101928087",
+        "symbol": "LOC101928087",
+        "baseMean": 1.3,
+        "padj": 0.01513,
+        "original_lfc": -0.0734,
+        "patched_lfc": -0.7463,
+        "delta_lfc": -0.6729,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "CSAG1",
+        "symbol": "CSAG1",
+        "baseMean": 13.4,
+        "padj": 0.01962,
+        "original_lfc": -0.3179,
+        "patched_lfc": 0.3409,
+        "delta_lfc": 0.6588,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "TMEM95",
+        "symbol": "TMEM95",
+        "baseMean": 2.8,
+        "padj": 0.01521,
+        "original_lfc": -0.0324,
+        "patched_lfc": 0.5956,
+        "delta_lfc": 0.628,
+        "sign_flip": true
+      }
+    ]
+  }
+}

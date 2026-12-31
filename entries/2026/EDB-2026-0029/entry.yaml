@@ -1,0 +1,107 @@
+id: EDB-2026-0029
+domain: "bioinformatics"
+title: "DESeq2::estimateDispersionsGeneEst(..., niter > 1) applies wrong genes' observation weights on iteration >= 2"
+discovered_at: "2026-12-16"
+submitted_at: "2026-12-25T03:00:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Ben Kamholtz (@bennybuoy): source audit of DESeq2 R/core.R :: estimateDispersionsGeneEst() and live weighted dispersion verification"
+  notes: "Confirmed across Bioconductor release DESeq2 1.40.2-1.54.2 and devel 1.55.19."
+target:
+  package: "DESeq2"
+  ecosystem: "bioconductor"
+  affected_versions: "Since commit ef4f4c4 (2017) through release 1.54.2 and devel 1.55.19 (Docker-verified on 1.40.2, 1.46.0, 1.48.2, 1.50.2, 1.52.0, 1.54.2 release and 1.55.19 devel)"
+  affected_version_ranges:
+    - "*"
+  default_affected_in_latest: false
+  component: "estimateDispersionsGeneEst(niter > 1)"
+  source_locations:
+    - "R/core.R :: estimateDispersionsGeneEst (DESeq2 1.46.0:778-789, 1.54.2:818-829, 1.55.19:1041-1052)"
+    - "src/DESeq2.cpp :: fitDisp (DESeq2 1.46.0-1.55.19:194-206)"
+  repo_url: "https://github.com/thelovelab/DESeq2"
+defect_kind: "code_defect"
+failure_mode: "silent_corruption"
+summary: |
+  In all DESeq2 releases since 2017 through 1.54.2 and devel 1.55.19, calling estimateDispersionsGeneEst(..., niter > 1) directly on a weighted DESeqDataSet (assays(dds)[["weights"]], type != "glmGamPoi") silently applies unrelated genes' observation weights on iteration >= 2, corrupting gene-wise dispersions and breaking row independence with zero warning.
+
+  Inside R/core.R :: estimateDispersionsGeneEst() (iter >= 2), counts, fitMu, and log(alpha_hat) are subsetted to fitidx, but full un-subsetted weightsSEXP = weights is passed into src/DESeq2.cpp :: fitDisp() via fitDispWrapper(), so fitidx rows inherit the first sum(fitidx) rows' weights. Standard DESeq2 wrappers (hardcoded niter = 1) and unweighted DEXSeq (no weights assay) are immune.
+
+  Git history confirms a partial-fix coding bug: commit ef4f4c4 (Feb 2017) left weights un-subsetted at 3 sites, commit 6969808 (Apr 2018) fixed the two fitDispGridWrapper() calls to weights[refitDisp, , drop = FALSE] while missing fitDispWrapper(), and commit f9eaa56 (Feb 2023) fixed only the glmGamPoi branch. Remains unfixed in release 1.54.2 and devel 1.55.19.
+severity:
+  level: "moderate"
+  trigger_conditions: "Calling DESeq2::estimateDispersionsGeneEst(..., niter > 1) directly (with type != 'glmGamPoi') on a DESeqDataSet carrying an assays(dds)[['weights']] observation weights matrix (such as zinbwave single-cell weights)."
+  downstream_impact: "Gene-wise dispersion estimates silently inherit unrelated genes' observation weights on iteration >= 2, breaking gene-level row independence and shifting dispersions by up to 14.2x without warning."
+  estimated_prevalence: "edge_case"
+  evidence_level: "real_cohort_verified"
+  empirical_impact: >
+    In a live weighted TCGA-BRCA (10 vs 10, 2,000 genes) replay with estimateDispersionsGeneEst(..., niter = 2),
+    510/2,000 genes (25.5%) shifted by > 1% and 133 genes shifted by > 50% (max 14.2x relative error) relative to
+    properly subsetted weights[fitidx, , drop = FALSE]. Zero impact under default niter = 1 or unweighted
+    DESeqDataSet objects. Wild prevalence queries found 0 Europe PMC and 0 NCBI PMC articles mentioning DESeq2,
+    estimateDispersionsGeneEst, and niter (only 4 Europe PMC / 4 NCBI PMC mentions of estimateDispersionsGeneEst
+    overall, and 45 GitHub code hits for "estimateDispersionsGeneEst" "DESeq2" "niter", primarily DESeq2 source
+    mirrors and Python ports).
+  unaffected_regimes:
+    - "Standard DESeq2 wrapper pipelines (DESeq(), estimateDispersions(), DESeqParallel(), rlog(), vst(), varianceStabilizingTransformation()), all of which call estimateDispersionsGeneEst() with hardcoded niter = 1."
+    - "Direct estimateDispersionsGeneEst(dds, niter = 1) calls (no fitidx subsetting occurs on iteration 1; verified row-invariant to 6.217e-15 in the MRE)."
+    - "Unweighted workflows without an assays(dds)[['weights']] matrix (including standard unweighted DEXSeq::estimateDispersions(niter = 10) runs, and unweighted group designs where linearMu = TRUE is already exact at niter = 1)."
+    - "estimateDispersionsGeneEst(..., type = 'glmGamPoi') (does not call fitDispWrapper())."
+breakage_scenarios:
+  - scenario: "Gene 40 inherits a low-index gene's 0.001 outlier weight on niter = 2, shifting its dispersion by ~0.30"
+    workflow: "50-gene weighted DESeqDataSet where Genes 1-10 carry weight 0.001 on sample 1 while Gene 40 carries weight 1.0 on a 10,000-count outlier in sample 1, fitted with estimateDispersionsGeneEst(dds, niter = 2)."
+    expected_outcome: "Gene 40's dispGeneEst matches its isolated single-gene niter = 2 estimate (4.6412), invariant to other rows' observation weights."
+    broken_outcome: "Gene 40's dispGeneEst silently shifts to 4.9378 (+0.2966 absolute error) because fitDispWrapper() reads weights.row(i) from low-index rows instead of row 40."
+    real_world_example: "Live weighted TCGA-BRCA cohort replay (10 vs 10, 2,000 genes, estimateDispersionsGeneEst(..., niter = 2)): 510/2,000 genes (25.5%) shifted > 1% and 133 genes shifted > 50% (max 14.2x relative error) vs properly subsetted weights[fitidx, , drop = FALSE]; 0 wild published studies are confirmed hitting this non-default combination (0 Europe PMC and 0 NCBI PMC hits for estimateDispersionsGeneEst + niter)."
+  - scenario: "Gene ordering and unrelated row filtering silently alter weighted multi-iteration dispersion estimates"
+    workflow: "Custom weighted workflow combining observation weights (assays(dds)[['weights']], e.g. zinbwave) with alternating mean-dispersion refinement (estimateDispersionsGeneEst(dds, niter = 2) or higher), where gene order is permuted or unrelated rows are filtered out."
+    expected_outcome: "Every gene's gene-wise MLE dispersion (dispGeneEst) is strictly row-independent and unaffected by row order or unrelated genes."
+    broken_outcome: "Because fitDisp() indexes rows 1..sum(fitidx) of the un-subsetted weights matrix against counts(objectNZ)[fitidx, ], permuting or pre-filtering unrelated rows changes which foreign weights each unconverged gene inherits on iteration >= 2, silently altering dispGeneEst and downstream MAP shrinkage."
+    real_world_example: "Demonstrated directly by isolated-vs-full-matrix comparison in repro.R (Gene 40 shifts from 4.6412 isolated to 4.9378 in a 50-gene weighted object at niter = 2, whereas niter = 1 matches to 6.217e-15) and across 510/2,000 genes in the weighted TCGA-BRCA replay (0 confirmed wild literature studies to date)."
+reproduction:
+  language: "r"
+  runtime_version: "4.4"
+  script_file: "repro.R"
+  env_file: "env.yaml"
+  expected_behavior: "Gene 40's dispGeneEst inside the 50-gene weighted dds under niter = 2 matches its isolated single-gene niter = 2 estimate (4.6412)."
+  actual_behavior: "estimateDispersionsGeneEst(dds, niter = 2) passes un-subsetted weights into fitDispWrapper() and shifts Gene 40's dispGeneEst to 4.9378 (+0.2966 error)."
+workaround:
+  available: true
+  summary: "Avoidance workaround: keep niter = 1 (the default) when calling estimateDispersionsGeneEst() on weighted DESeqDataSet objects to skip the broken iteration >= 2 fitidx path altogether; this returns the 1-iteration estimator rather than the multi-iteration (niter > 1) alternating estimate. For exact bug-free niter > 1 estimation without patching DESeq2, fit each row in isolation (estimateDispersionsGeneEst(dds[i, ], niter = k))."
+  snippet: |
+    # Option 1 (avoidance workaround; returns 1-iteration estimate, skips broken iter >= 2 path):
+    dds <- estimateDispersionsGeneEst(dds, niter = 1)
+
+    # Option 2 (exact bug-free niter > 1 estimate on weighted data without patching DESeq2):
+    # disp_exact <- vapply(seq_len(nrow(dds)), function(i) {
+    #   mcols(estimateDispersionsGeneEst(dds[i, ], niter = 2, quiet = TRUE))$dispGeneEst[1L]
+    # }, numeric(1))
+  suggested_upstream_fix: "Inside R/core.R :: estimateDispersionsGeneEst() (DESeq2 1.46.0:786, 1.54.2:826, 1.55.19:1049), pass weightsSEXP = weights[fitidx, , drop = FALSE] to fitDispWrapper(), matching the weights[refitDisp, , drop = FALSE] subsetting already applied to fitDispGridWrapper() in commit 6969808."
+  caveats: "Option 1 (niter = 1) is an avoidance workaround returning a different estimator (the 1-iteration estimate, verified workaround_value = 4.6417 matching isolated niter = 1 within 6.217e-15) and does not compute the 2-iteration alternating mean-dispersion estimate (expected_value = 4.6412 when Gene 40 is fitted in isolation; 0.0005 gap in the MRE, though larger gaps can arise when weighted GLM means shift substantially after iteration 1). Option 2 (per-gene isolation) computes the exact uncorrupted niter > 1 estimate at higher runtime cost; alternatively patch estimateDispersionsGeneEst() to pass weightsSEXP = weights[fitidx, , drop = FALSE]."
+  verified_by_agent: true
+scan_rules:
+  trigger_patterns:
+    - "estimateDispersionsGeneEst\\s*\\([^\\n]*niter\\s*=\\s*(?:[2-9]\\d*|1\\d+)"
+  safe_patterns:
+    - "niter\\s*=\\s*1\\b"
+  caveat: "Only affects weighted DESeqDataSet objects (assays(dds)[['weights']]) when niter > 1."
+maintainer_status:
+  status: "tracker_locked"
+  last_checked_at: "2026-12-25T13:00:00Z"
+  notes: "Public GitHub issues and PRs on thelovelab/DESeq2 remain restricted to collaborators. Un-subsetted weightsSEXP = weights inside R/core.R :: estimateDispersionsGeneEst() remains present through release 1.54.2 (line 826) and devel 1.55.19 (line 1049)."
+references:
+  - label: "Staged Patch PR bennybuoy/DESeq2#4"
+    url: "https://github.com/bennybuoy/DESeq2/pull/4"
+  - label: "DESeq2 R/core.R (estimateDispersionsGeneEst)"
+    url: "https://github.com/thelovelab/DESeq2/blob/devel/R/core.R"
+  - label: "DESeq2 collaborator-only issue & PR policy notice (thelovelab/DESeq2#1)"
+    url: "https://github.com/thelovelab/DESeq2/issues/1"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-29T04:13:48Z"
+  execution_mode: "docker_isolated"
+  report_file: "verification.json"

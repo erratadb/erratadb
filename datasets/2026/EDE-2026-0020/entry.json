@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "id": "EDE-2026-0020",
+  "domain": "bioinformatics",
+  "title": "TCGA-KIRC pair TCGA-CW-5591 shows inverted tumour and normal expression in GDC and EB++",
+  "submitted_at": "2026-12-28T03:38:18Z",
+  "submitted_by": {
+    "name": "Ben Kamholtz",
+    "handle": "@bennybuoy",
+    "orcid": "0009-0002-7144-2239"
+  },
+  "credit": {
+    "discovered_by": [
+      "Prior medRxiv transcriptomic QC report flagging TCGA-CW-5591 tumour/normal inversion"
+    ],
+    "notes": "Independently reproduced and quantified across native GDC STAR-Counts, full PanCanAtlas EB++, VHL DNA mutation context, and live GDC Release 46.0 annotations."
+  },
+  "target": {
+    "portal": "GDC",
+    "accession": "TCGA-CW-5591",
+    "component": "Paired TCGA-KIRC RNA-seq aliquots TCGA-CW-5591-01A and TCGA-CW-5591-11A",
+    "modality": "bulk_rnaseq",
+    "related_accessions": [
+      "TCGA-KIRC",
+      "TCGA-CW-5591-01A-01R-1541-07",
+      "TCGA-CW-5591-11A-01R-1541-07"
+    ],
+    "species": "Homo sapiens"
+  },
+  "defect_class": "mechanical_file_defect",
+  "profile": "paired-tumour-normal-inversion-v1",
+  "summary": "In TCGA-KIRC patient TCGA-CW-5591, the sample labelled primary tumour (-01A) expresses healthy renal tubule and glomerular markers with near-zero clear-cell RCC hypoxia markers, while the sample labelled solid tissue normal (-11A) expresses strong clear-cell RCC markers across both native GDC STAR-Counts and PanCanAtlas EB++.",
+  "finding": "In native GDC counts, -11A exceeds -01A by 652.8x on CA9 (193.89 vs 0.30 CPM) and 208.1x on NDUFA4L2 (1,813.42 vs 8.71 CPM), whereas -01A exceeds -11A by 357.0x on UMOD (366.27 vs 1.03 CPM) and retains NPHS2 (55.47 vs 0.02 CPM) and SLC12A1 (83.91 vs 2.10 CPM). PanCanAtlas EB++ reproduces the same inversion (CA9 1,046.1x, NDUFA4L2 230.0x, UMOD 365.7x). Clinical DNA records confirm a VHL nonsense mutation and 0.58 purity, ruling out pure margin infiltration on -11A alone. Live GDC Release 46.0 carries zero annotations on this case.",
+  "limitation": "Bulk RNA-seq marker inversion cannot by itself establish where physical tube or label transposition occurred without laboratory chain-of-custody records.",
+  "recommended_action": "Exclude both TCGA-CW-5591-01A and TCGA-CW-5591-11A from paired KIRC tumour-versus-normal differential expression by default, or apply an explicit user-approved label-swap patch only after checking sensitivity.",
+  "headline_metric": {
+    "label": "CA9 expression ratio (labelled normal -11A over tumour -01A)",
+    "expected": "Normal much lower than Tumour in VHL-mutant clear-cell RCC",
+    "observed": "652.8x in GDC CPM (1,046.1x in EB++ RSEM)",
+    "unit": "fold-change"
+  },
+  "sources": [
+    {
+      "name": "EBPlusPlusAdjustPANCAN_IlluminaHiSeq_RNASeqV2.geneExp.tsv",
+      "url": "https://api.gdc.cancer.gov/data/3586c0da-64d0-4b74-a449-5ff4d9136611",
+      "retrieved_utc": "2026-12-28",
+      "sha256": "674b19b7ed9ae4c5ef35ee2824936429aa5d46c0735a3d180f41552fcbbdb658",
+      "size_bytes": 1882540959
+    },
+    {
+      "name": "gdc_tcga_biospecimen_annotations.json",
+      "url": "https://api.gdc.cancer.gov/annotations",
+      "retrieved_utc": "2026-12-28",
+      "sha256": "0b4f4e5013cb2da2d02b18eb598c5ae42371657217e6056d00f66bd5bf3d7c5e",
+      "size_bytes": 5023329
+    }
+  ],
+  "slice_sha256": "97e6d2783df6f17597720e3e68569d2285c552d5ad450958b22e8751bf8893a8",
+  "upstream_status": {
+    "status": "active",
+    "last_checked_utc": "2026-12-28",
+    "reporting_status": "unreported",
+    "notes": "Verified against native GDC STAR-Counts, PanCanAtlas EB++, DNA mutation/purity context, and live GDC Release 46.0 annotations (0 annotations on TCGA-CW-5591); no upstream submission yet."
+  },
+  "severity": "high"
+}

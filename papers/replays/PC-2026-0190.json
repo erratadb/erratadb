@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0190",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1002/glia.70078",
+  "pmcid": "PMC12541897",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE296508",
+  "source_data_accession": "GSE296508",
+  "input_sha256": "c79291f4f7d52c0088344f085bc1b443cc19568ee23eaced4553ab17aeafe06e",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Lopez-Ortiz AO, Doceti M, Thomas J, et al. (2025). Transcriptional Regulation of Microglial Metabolic and Activation States by P2RY12. Glia.",
+    "doi": "10.1002/glia.70078",
+    "pmcid": "PMC12541897",
+    "data_accession": "GSE296508",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12541897_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "c79291f4f7d52c0088344f085bc1b443cc19568ee23eaced4553ab17aeafe06e",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12541897.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "40814757",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC12541897/replay_PMC12541897.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "LPS cohort (Fig 4-5): ~ condition across 4 sex-pooled cells (WT_NS n=6, WT_LPS n=7, KO_NS n=8, KO_LPS n=8; total n=29 = 13 WT [6M, 7F] + 16 KO [8M, 8F]; sensitivity: separate pairwise KO16 ~ treatment n=8 vs n=8). Basal cohort (Fig 1-2): ~ genotype (WT n=6 [3M, 3F] vs KO n=10 [5M, 5F], pooled sexes as stated in Results).",
+    "primary_contrast": "LPS29_4grp_KO_LPS_vs_KO_NS",
+    "n_genes_tested": 14120,
+    "n_replaced": 836,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 29
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 4770,
+    "n_sig_delta_ge_1": 5,
+    "n_sig_same_sign": 1,
+    "n_sig_flips": 78,
+    "n_hidden_degs_gained": 16,
+    "n_overstated_degs_lost": 8,
+    "max_abs_delta_sig": 1.141,
+    "claim_audit_tier": "TIER_3_SUPPRESSED_CENTRAL_BIOLOGY",
+    "comparators": {
+      "voom_med_err_buggy": 0.629,
+      "voom_med_err_fixed": 0.488,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "4/5 (80.0%)",
+          "flip_agree": "78/78 (100.0%)",
+          "spearman_bug_vs_fix": "0.8677 -> 0.8498"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "4/5 (80.0%)",
+          "flip_agree": "78/78 (100.0%)",
+          "spearman_bug_vs_fix": "0.938 -> 0.8054"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "4/5 (80.0%)",
+          "flip_agree": "78/78 (100.0%)",
+          "spearman_bug_vs_fix": "0.8638 -> 0.8461"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "5/5 (100.0%)",
+          "flip_agree": "78/78 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "mt-Nd1",
+        "symbol": "mt-Nd1",
+        "baseMean": 48927.8,
+        "padj": 0.002581,
+        "original_lfc": -0.3687,
+        "patched_lfc": 0.7724,
+        "delta_lfc": 1.141,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "Rpl36a-ps2",
+        "symbol": "Rpl36a-ps2",
+        "baseMean": 25.8,
+        "padj": 0.01308,
+        "original_lfc": -0.2479,
+        "patched_lfc": 0.8519,
+        "delta_lfc": 1.0998,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "Gpr34",
+        "symbol": "Gpr34",
+        "baseMean": 22828.3,
+        "padj": 6.506e-09,
+        "original_lfc": -3.6405,
+        "patched_lfc": -2.5766,
+        "delta_lfc": 1.0639,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Gm9794",
+        "symbol": "Gm9794",
+        "baseMean": 55.1,
+        "padj": 0.008292,
+        "original_lfc": -0.3563,
+        "patched_lfc": 0.679,
+        "delta_lfc": 1.0353,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "Rpl39",
+        "symbol": "Rpl39",
+        "baseMean": 1672.5,
+        "padj": 0.02486,
+        "original_lfc": -0.4649,
+        "patched_lfc": 0.5647,
+        "delta_lfc": 1.0296,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "Rps28",
+        "symbol": "Rps28",
+        "baseMean": 3133.4,
+        "padj": 0.03729,
+        "original_lfc": -0.4703,
+        "patched_lfc": 0.5163,
+        "delta_lfc": 0.9866,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "Lst1",
+        "symbol": "Lst1",
+        "baseMean": 704.7,
+        "padj": 0.03093,
+        "original_lfc": -1.6837,
+        "patched_lfc": -0.7335,
+        "delta_lfc": 0.9503,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "mt-Co1",
+        "symbol": "mt-Co1",
+        "baseMean": 150811.2,
+        "padj": 0.004243,
+        "original_lfc": -0.1936,
+        "patched_lfc": 0.7497,
+        "delta_lfc": 0.9434,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "Rpl38",
+        "symbol": "Rpl38",
+        "baseMean": 1794.9,
+        "padj": 0.0002314,
+        "original_lfc": -0.1199,
+        "patched_lfc": 0.8219,
+        "delta_lfc": 0.9418,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "Rpl23",
+        "symbol": "Rpl23",
+        "baseMean": 6229.2,
+        "padj": 0.01324,
+        "original_lfc": -0.3712,
+        "patched_lfc": 0.5669,
+        "delta_lfc": 0.9381,
+        "sign_flip": true
+      }
+    ]
+  }
+}

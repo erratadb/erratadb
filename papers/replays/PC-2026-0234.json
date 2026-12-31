@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0234",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.cell.2023.06.002",
+  "pmcid": "PMC10372881",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE211938",
+  "source_data_accession": "GSE211938",
+  "input_sha256": "934b6208845fa41a9332cfaf16e92a8f6ba833b8b48886cbdadba66e16790a44",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Ma L, Hostetler A, Morgan DM, et al. (2023). Vaccine-boosted CAR T crosstalk with host immunity to reject tumors with antigen heterogeneity. Cell.",
+    "doi": "10.1016/j.cell.2023.06.002",
+    "pmcid": "PMC10372881",
+    "data_accession": "GSE211938",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10372881_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "934b6208845fa41a9332cfaf16e92a8f6ba833b8b48886cbdadba66e16790a44",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10372881.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "37413990",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10372881/replay_PMC10372881.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group across all 23 GSE211938 samples (Ctrl_Tumor n=8, Vax_Tumor n=5, Ctrl_Spleen n=5, Vax_Spleen n=5), primary contrast Vax_Tumor vs Ctrl_Tumor; sensitivity: intratumor subset only (Vax_Tumor n=5 vs Ctrl_Tumor n=8)",
+    "primary_contrast": "group_Vax_Tumor_vs_Ctrl_Tumor",
+    "n_genes_tested": 12156,
+    "n_replaced": 218,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 23
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 115,
+    "n_sig_delta_ge_1": 1,
+    "n_sig_same_sign": 1,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 6.6255,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 4.513,
+      "voom_med_err_fixed": 2.113,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.5456 -> 0.6491"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.5684 -> 0.6947"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.3333 -> 0.4649"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSMUSG00000052305",
+        "symbol": "ENSMUSG00000052305",
+        "baseMean": 34.2,
+        "padj": 0.0002816,
+        "original_lfc": -0.0,
+        "patched_lfc": -6.6255,
+        "delta_lfc": -6.6255,
+        "sign_flip": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0236",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41467-025-56150-z",
+  "pmcid": "PMC11770129",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC11770129)",
+  "input_sha256": "2bf3b42f9448310c11f19db7e1698c04119b684c5ea0b299bff52d48d943a3e5",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Sasa N, Kishikawa T, Mori M, et al. (2025). Intratumor heterogeneity of HPV integration in HPV-associated head and neck cancer. Nature Communications.",
+    "doi": "10.1038/s41467-025-56150-z",
+    "pmcid": "PMC11770129",
+    "data_accession": "Open-data supplement (PMC11770129)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11770129_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "2bf3b42f9448310c11f19db7e1698c04119b684c5ea0b299bff52d48d943a3e5",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11770129.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "39865078",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC11770129/replay_PMC11770129.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Published DESeq2 cohort design (see audit dossier)",
+    "primary_contrast": "HPV+ OPSCC pseudobulk",
+    "n_genes_tested": 7821,
+    "n_replaced": 3,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 80
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 157,
+    "n_sig_delta_ge_1": 1,
+    "n_sig_same_sign": 1,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 1.3458,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.293,
+      "voom_med_err_fixed": 0.053,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "-0.5 -> -0.5"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "-0.5 -> -0.5"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "-0.5 -> -0.5"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ECM1",
+        "symbol": "ECM1",
+        "baseMean": 27.4,
+        "padj": 0.02719,
+        "original_lfc": -0.0205,
+        "patched_lfc": -1.3663,
+        "delta_lfc": -1.3458,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "SPRR1A",
+        "symbol": "SPRR1A",
+        "baseMean": 36.6,
+        "padj": 0.03784,
+        "original_lfc": -0.0229,
+        "patched_lfc": -0.0485,
+        "delta_lfc": -0.0257,
+        "sign_flip": false
+      }
+    ]
+  }
+}

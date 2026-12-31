@@ -1,0 +1,404 @@
+name: Validate Schema & Static Safety
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-data:
+    name: Validate Data with Trusted Base Tooling
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout trusted base branch tooling
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.base_ref || github.sha }}
+          fetch-depth: 0
+      - name: Overlay untrusted PR data files only (entries, datasets, papers, updates, subscriptions)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REPO_URL: ${{ github.event.pull_request.head.repo.clone_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if ! git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags origin "pull/${PR_NUMBER}/head" || git fetch --no-tags "${HEAD_REPO_URL}" "${HEAD_SHA}" || git fetch --no-tags origin "${HEAD_SHA}"
+          fi
+          git merge-base "origin/${BASE_REF}" "${HEAD_SHA}" >/dev/null
+          python3 - <<'PY'
+          import os, pathlib, subprocess
+
+          root = pathlib.Path(".").resolve()
+          base_ref = os.environ["BASE_REF"]
+          head_sha = os.environ["HEAD_SHA"]
+          prefixes = ("entries/", "datasets/", "papers/", "updates/", "subscriptions/")
+
+          def list_tree(ref: str, paths: tuple[str, ...]) -> dict[str, tuple[str, str]]:
+              out = subprocess.check_output(["git", "ls-tree", "-r", "-z", ref, "--", *paths])
+              entries: dict[str, tuple[str, str]] = {}
+              for rec in out.split(b"\0"):
+                  if not rec:
+                      continue
+                  meta, rel_b = rec.split(b"\t", 1)
+                  mode, obj_type, _oid = meta.decode("ascii").split(" ", 2)
+                  entries[rel_b.decode("utf-8")] = (mode, obj_type)
+              return entries
+
+          def prune_empty_parents(path: pathlib.Path) -> None:
+              cur = path.parent
+              while cur != root and root in cur.parents:
+                  try:
+                      cur.rmdir()
+                  except OSError:
+                      break
+                  cur = cur.parent
+
+          diff_out = subprocess.check_output(
+              ["git", "diff", "-z", "--name-status", f"origin/{base_ref}...{head_sha}", "--", *prefixes]
+          )
+          tokens = [t.decode("utf-8", errors="strict") for t in diff_out.split(b"\0") if t]
+          to_delete, to_write = [], []
+          idx = 0
+          while idx < len(tokens):
+              status = tokens[idx]
+              idx += 1
+              if status.startswith(("R", "C")):
+                  if idx + 1 >= len(tokens):
+                      break
+                  old_rel, new_rel = tokens[idx], tokens[idx + 1]
+                  idx += 2
+                  if status.startswith("R"):
+                      to_delete.append(old_rel)
+                  to_write.append(new_rel)
+              else:
+                  if idx >= len(tokens):
+                      break
+                  rel = tokens[idx]
+                  idx += 1
+                  if status == "D":
+                      to_delete.append(rel)
+                  else:
+                      to_write.append(rel)
+
+          head_entries = list_tree(head_sha, prefixes)
+          for rel, (mode, obj_type) in sorted(head_entries.items()):
+              if mode == "120000" or obj_type != "blob":
+                  raise SystemExit(f"Disallowed non-blob or symlink entry in PR data overlay: {rel}")
+
+          for rel in sorted(set(to_delete)):
+              dest = (root / rel).resolve()
+              if root not in dest.parents:
+                  raise SystemExit(f"Path traversal outside repository root: {rel}")
+              if dest.is_symlink() or dest.exists():
+                  dest.unlink()
+                  prune_empty_parents(dest)
+
+          for rel in sorted(set(to_write)):
+              if rel not in head_entries:
+                  raise SystemExit(f"Expected blob missing from PR head tree: {rel}")
+              dest = (root / rel).resolve()
+              if root not in dest.parents:
+                  raise SystemExit(f"Path traversal outside repository root: {rel}")
+              blob = subprocess.check_output(["git", "cat-file", "blob", f"{head_sha}:{rel}"])
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              dest.write_bytes(blob)
+          print(f"Materialized {len(set(to_write))} changed blob(s) and pruned {len(set(to_delete))} deletion(s).")
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install minimal validation dependencies
+        run: python -m pip install --upgrade pip && pip install pyyaml "jsonschema[format-nongpl]" packaging
+      - name: Block forged verification.json receipts from untrusted PRs
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          AUTHOR_ASSOC: ${{ github.event.pull_request.author_association }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD_REF: ${{ github.head_ref }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys, yaml
+          sys.path.insert(0, ".")
+          from agents.path_safety import resolve_contained_path
+          from scripts.sign_receipt import verify_verification_report
+
+          base_ref = os.environ["BASE_REF"]
+          head_sha = os.environ["HEAD_SHA"]
+          head_repo = os.environ.get("HEAD_REPO", "").strip()
+          base_repo = os.environ.get("BASE_REPO", "").strip()
+          assoc = os.environ.get("AUTHOR_ASSOC", "").strip()
+          pr_author = os.environ.get("PR_AUTHOR", "").strip()
+          head_ref = os.environ.get("HEAD_REF", "").strip()
+          pr_labels = json.loads(os.environ.get("PR_LABELS", "[]"))
+
+          is_same_repo = bool(head_repo and base_repo and head_repo == base_repo)
+          is_web_submission = head_ref.startswith("web-submit/") or ("web-submission" in pr_labels)
+          is_same_repo_writer = bool(
+              is_same_repo
+              and not is_web_submission
+              and not pr_author.endswith("[bot]")
+          )
+          is_trusted_maintainer = (
+              (is_same_repo and assoc in ("OWNER", "MEMBER", "COLLABORATOR") or is_same_repo_writer)
+              and not is_web_submission
+              and not pr_author.endswith("[bot]")
+          )
+          is_trusted_bot = is_same_repo and pr_author == "github-actions[bot]" and head_ref.startswith("upstream-watch/")
+
+          # Security (P0-1): Block non-maintainer PRs (including bots/forks/web) from modifying keys/
+          if not is_trusted_maintainer:
+              keys_raw = subprocess.check_output(
+                  ["git", "diff", "-z", "--name-status", f"origin/{base_ref}...{head_sha}", "--", "keys"]
+              )
+              keys_tokens = [t.decode("utf-8") for t in keys_raw.split(b"\0") if t]
+              touched_keys = []
+              k_idx = 0
+              while k_idx < len(keys_tokens):
+                  kst = keys_tokens[k_idx]
+                  k_idx += 1
+                  if kst.startswith(("R", "C")):
+                      if k_idx + 1 < len(keys_tokens):
+                          touched_keys.extend([keys_tokens[k_idx], keys_tokens[k_idx + 1]])
+                      k_idx += 2
+                  else:
+                      if k_idx < len(keys_tokens):
+                          touched_keys.append(keys_tokens[k_idx])
+                      k_idx += 1
+              if touched_keys:
+                  for kp in sorted(set(touched_keys)):
+                      print(f"ERROR: {kp}: non-maintainer PR cannot create, edit, or delete signing trust root files under keys/.", file=sys.stderr)
+                  raise SystemExit(1)
+
+          if is_trusted_maintainer or is_trusted_bot:
+              print("Trusted actor; skipping forged verification.json PR block.")
+              raise SystemExit(0)
+
+          raw = subprocess.check_output(
+              ["git", "diff", "-z", "--name-status", f"origin/{base_ref}...{head_sha}", "--", "entries", "datasets"]
+          )
+          tokens = [t.decode("utf-8") for t in raw.split(b"\0") if t]
+          changed_paths = []
+          idx = 0
+          while idx < len(tokens):
+              status = tokens[idx]
+              idx += 1
+              if status.startswith(("R", "C")):
+                  if idx + 1 < len(tokens):
+                      changed_paths.extend([tokens[idx], tokens[idx + 1]])
+                  idx += 2
+              else:
+                  if idx < len(tokens):
+                      changed_paths.append(tokens[idx])
+                  idx += 1
+
+          touched_vm = sorted(p for p in set(changed_paths) if p.endswith("/version_matrix.yaml"))
+          touched_verif = sorted(p for p in set(changed_paths) if p.endswith("/verification.json"))
+          if not touched_verif and not touched_vm:
+              print("No verification receipt or version matrix files modified by untrusted PR.")
+              raise SystemExit(0)
+
+          def sha256_canonical(obj) -> str:
+              return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+          POLICY_FIELDS = ("title", "summary", "maintainer_status", "references")
+          root = pathlib.Path(".").resolve()
+          verified_edb_digests = {}
+
+          def check_signed_receipt(p: str):
+              vpath = (root / p).resolve()
+              if root not in vpath.parents or not vpath.is_file() or vpath.is_symlink():
+                  return False, "deleted, missing, or non-regular file", None
+              report = json.loads(vpath.read_text(encoding="utf-8"))
+              ok_sig, sig_msg = verify_verification_report(report)
+              if not ok_sig:
+                  return False, f"invalid Ed25519 signature ({sig_msg})", None
+              edir = vpath.parent
+              if p.startswith("entries/"):
+                  av = report.get("auditor_verdict") or {}
+                  av_flags = av.get("policy_flags")
+                  if not (
+                      report.get("scientific_audit_status") == "audited_passed"
+                      and report.get("target_package_verified") is True
+                      and av.get("honesty_check_passed") is True
+                      and av.get("severity_validated") is True
+                      and av.get("policy_safe") is not False
+                      and not (isinstance(av_flags, list) and len(av_flags) > 0)
+                  ):
+                      return False, "signed receipt lacks audited_passed + honesty/severity/policy validation", None
+                  eyaml = resolve_contained_path(edir, "entry.yaml", must_exist=True, field_name="entry.yaml")
+                  entry = yaml.safe_load(eyaml.read_text(encoding="utf-8")) or {}
+                  spec_sha = sha256_canonical({k: v for k, v in entry.items() if k not in ("verification", "maintainer_status", "references")})
+                  digests = report.get("input_digests") or {}
+                  if digests.get("entry.yaml#scientific_spec") != spec_sha:
+                      return False, "receipt scientific_spec digest mismatch", None
+                  if digests.get("policy_text_sha256") != sha256_canonical({k: entry.get(k) for k in POLICY_FIELDS}):
+                      return False, "receipt policy_text_sha256 mismatch", None
+                  return True, "ok", digests
+              elif p.startswith("datasets/"):
+                  digests = report.get("input_digests") or {}
+                  for fname, dkey in (("entry.json", "entry_json_sha256"), ("slice.json", "slice_json_sha256")):
+                      fp = resolve_contained_path(edir, fname, must_exist=True, field_name=fname)
+                      if digests.get(dkey) != hashlib.sha256(fp.read_bytes()).hexdigest():
+                          return False, f"dataset {dkey} mismatch", None
+                  return True, "ok", digests
+              return False, "unsupported receipt path", None
+
+          rejected = []
+          for p in touched_verif:
+              ok, reason, digests = check_signed_receipt(p)
+              if not ok:
+                  rejected.append((p, reason))
+              elif p.startswith("entries/"):
+                  verified_edb_digests[str(pathlib.PurePosixPath(p).parent)] = digests
+
+          for vm_rel in touched_vm:
+              vm_path = (root / vm_rel).resolve()
+              if root not in vm_path.parents or not vm_path.is_file() or vm_path.is_symlink():
+                  rejected.append((vm_rel, "deleted, missing, or non-regular version_matrix.yaml"))
+                  continue
+              parent_rel = str(pathlib.PurePosixPath(vm_rel).parent)
+              digests = verified_edb_digests.get(parent_rel)
+              if digests is None:
+                  ok_v, reason_v, digests = check_signed_receipt(f"{parent_rel}/verification.json")
+                  if not ok_v:
+                      rejected.append((vm_rel, f"no valid Ed25519-signed sibling verification.json ({reason_v})"))
+                      continue
+              expected_vm_sha = (digests or {}).get("version_matrix_sha256")
+              actual_vm_sha = hashlib.sha256(vm_path.read_bytes()).hexdigest()
+              if not (isinstance(expected_vm_sha, str) and len(expected_vm_sha) == 64 and expected_vm_sha == actual_vm_sha):
+                  rejected.append((vm_rel, "version_matrix.yaml SHA-256 does not match Ed25519-signed verification.json"))
+
+          if rejected:
+              for p, reason in rejected:
+                  print(f"ERROR: {p}: untrusted PR cannot create, edit, or delete CI-generated verification artifacts ({reason}).", file=sys.stderr)
+              raise SystemExit(1)
+          print(f"Verified {len(touched_verif)} Ed25519-signed receipt(s) and {len(touched_vm)} attested version_matrix.yaml file(s) matching PR head.")
+          PY
+      - name: Run MRE static safety scan, repo-records prompt-injection firewall & dataset copy linter
+        run: |
+          if compgen -G "entries/*/*" > /dev/null; then
+            python agents/static_scan.py --strict-prose --repo-records entries/*/*
+          else
+            python agents/static_scan.py --strict-prose --repo-records
+          fi
+          if compgen -G "datasets/*/*" > /dev/null; then
+            python agents/dataset_copy_lint.py datasets/*/*
+          fi
+      - name: Validate database schemas and Ed25519 receipts
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            python scripts/validate_db.py --require-signed
+          else
+            python scripts/validate_db.py
+          fi
+      - name: Informational notice for related existing entries (non-blocking)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re, subprocess, yaml
+
+          base_ref = os.environ.get("BASE_REF", "").strip()
+          head_sha = os.environ.get("HEAD_SHA", "").strip()
+          if not (base_ref and head_sha):
+              raise SystemExit(0)
+
+          def norm(val) -> str:
+              return re.sub(r"\s+", " ", str(val or "").strip()).lower()
+
+          def read_base_paths(prefix: str, pattern: str) -> list[str]:
+              out = subprocess.check_output(["git", "ls-tree", "-r", "-z", f"origin/{base_ref}", "--", prefix])
+              rx = re.compile(pattern)
+              paths = []
+              for rec in out.split(b"\0"):
+                  if not rec:
+                      continue
+                  _meta, rel_b = rec.split(b"\t", 1)
+                  rel = rel_b.decode("utf-8", errors="ignore")
+                  if rx.fullmatch(rel):
+                      paths.append(rel)
+              return sorted(paths)
+
+          try:
+              added_raw = subprocess.check_output(
+                  ["git", "diff", "-z", "--name-only", "--diff-filter=A", f"origin/{base_ref}...{head_sha}", "--", "entries/", "datasets/"]
+              )
+              added = [p.decode("utf-8", errors="ignore") for p in added_raw.split(b"\0") if p]
+              new_edb = [p for p in added if re.fullmatch(r"entries/[0-9]{4}/EDB-[^/]+/entry\.yaml", p)]
+              new_ede = [p for p in added if re.fullmatch(r"datasets/[0-9]{4}/EDE-[^/]+/entry\.json", p)]
+              if not (new_edb or new_ede):
+                  raise SystemExit(0)
+
+              edb_index: dict[tuple[str, str], list[str]] = {}
+              if new_edb:
+                  for rel in read_base_paths("entries/", r"entries/[0-9]{4}/EDB-[^/]+/entry\.yaml"):
+                      txt = subprocess.check_output(["git", "show", f"origin/{base_ref}:{rel}"], text=True)
+                      doc = yaml.safe_load(txt) or {}
+                      t = doc.get("target") or {}
+                      key = (norm(t.get("package")), norm(t.get("component")))
+                      if key[0]:
+                          edb_index.setdefault(key, []).append(f"{doc.get('id', rel)} ({t.get('package')} / {t.get('component')})")
+
+              ede_index: dict[tuple[str, str], list[str]] = {}
+              if new_ede:
+                  for rel in read_base_paths("datasets/", r"datasets/[0-9]{4}/EDE-[^/]+/entry\.json"):
+                      txt = subprocess.check_output(["git", "show", f"origin/{base_ref}:{rel}"], text=True)
+                      doc = json.loads(txt)
+                      t = doc.get("target") or {}
+                      key = (norm(t.get("portal")), norm(t.get("accession")))
+                      if key[0] and key[1]:
+                          ede_index.setdefault(key, []).append(f"{doc.get('id', rel)} ({t.get('portal')} / {t.get('accession')})")
+
+              notices = []
+              for rel in new_edb:
+                  p = pathlib.Path(rel)
+                  if not p.is_file():
+                      continue
+                  doc = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+                  t = doc.get("target") or {}
+                  key = (norm(t.get("package")), norm(t.get("component")))
+                  matches = edb_index.get(key) or []
+                  if matches:
+                      notices.append(f"- `{doc.get('id', rel)}` matches existing (package, component): {', '.join(matches)}")
+              for rel in new_ede:
+                  p = pathlib.Path(rel)
+                  if not p.is_file():
+                      continue
+                  doc = json.loads(p.read_text(encoding="utf-8"))
+                  t = doc.get("target") or {}
+                  key = (norm(t.get("portal")), norm(t.get("accession")))
+                  matches = ede_index.get(key) or []
+                  if matches:
+                      notices.append(f"- `{doc.get('id', rel)}` matches existing (portal, accession): {', '.join(matches)}")
+
+              if notices:
+                  msg = (
+                      "### Related Existing Entries (Informational Only, Non-Blocking)\n"
+                      "Multiple distinct bugs on the same package/function or dataset/cohort are valid. "
+                      "Please confirm new entries cover a distinct defect:\n"
+                      + "\n".join(notices)
+                      + "\n"
+                  )
+                  print(msg)
+                  summary_path = os.environ.get("GITHUB_STEP_SUMMARY", "")
+                  if summary_path:
+                      with open(summary_path, "a", encoding="utf-8") as fh:
+                          fh.write(msg + "\n")
+              else:
+                  print("No overlapping existing entries found for newly added EDB/EDE records.")
+          except Exception as exc:
+              print(f"INFO: Non-blocking related-entries check skipped ({exc}).")
+          raise SystemExit(0)
+          PY

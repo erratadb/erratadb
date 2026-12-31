@@ -1,0 +1,22 @@
+id: PATCH-001
+entry_id: EDB-2026-0002
+title: Use Cook-replaced counts in DeseqStats.lfc_shrink() and guard empty shrink_idx
+  / new_all_zeroes_genes
+kind: unified_diff
+target_versions: '>=0.6.0, <=0.7.0 (src/pydeseq2/ layout; PyPI v0.7.0)'
+tested_baseline_version: 0.7.0
+patch_file: PATCH-001.patch
+apply_command: git apply PATCH-001.patch && pip install -e .
+author:
+  name: Ben Kamholtz
+  handle: bennybuoy
+  orcid: 0009-0002-7144-2239
+submitted_at: '2026-12-11T10:02:00Z'
+upstream_pr_url: https://github.com/scverse/PyDESeq2/pull/554
+verification_status: patch_attached
+summary: Single unified diff against PyDESeq2 v0.7.0 wiring Cook-replaced counts into
+  lfc_shrink(), excluding newly-zeroed genes before L-BFGS-B optimization, and guarding
+  empty shrink_idx masks.
+notes: 'Partial fixes landed on GitHub main via PRs #565 and #567, while PyPI v0.7.0
+  remains unpatched and two edge cases from #554 remain open on main.'
+tested_baseline_commit: 8137f7f

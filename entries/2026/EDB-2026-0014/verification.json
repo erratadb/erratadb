@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "entry_id": "EDB-2026-0014",
+  "executed_at": "2026-12-31T06:39:24Z",
+  "execution_mode": "docker_isolated",
+  "network_disabled": true,
+  "dependency_prep_network": true,
+  "mre_execution_network": false,
+  "container_image": "erratadb-sandbox-r:bioc-3.20",
+  "container_image_digest": "sha256:8af69cb50504dd70c4c41d320c8b6859121d428f4f93dc90db3556ec252e04ad",
+  "runner_identity": "erratadb/erratadb-platform/.github/workflows/sign-regenesis-bundle.yml@refs/heads/staging/sign-regenesis-20261231b",
+  "target_package_verified": true,
+  "observed_target_version": "3.62.2",
+  "sandbox_execution_status": "passed",
+  "scientific_audit_status": "audited_passed",
+  "audited_by": "bennybuoy",
+  "proposed_badge": "workaround_verified",
+  "input_digests": {
+    "entry.yaml#scientific_spec": "538e26e6928c8345490ed32abc9ea5add2ec3cd89ad935e9bed1393c90d9154e",
+    "repro.R": "aea87276932688b63d6c8d4b39d6eab7a4e794e2e90560a9c02987491bd8f59f",
+    "env.yaml": "ac728459c58fd56ce9e5c12dbdf863e6d4adac0e82647ddd41f3dd8769c0206d",
+    "manifest_files": {
+      "entry.scientific.json": "538e26e6928c8345490ed32abc9ea5add2ec3cd89ad935e9bed1393c90d9154e",
+      "env.yaml": "ac728459c58fd56ce9e5c12dbdf863e6d4adac0e82647ddd41f3dd8769c0206d",
+      "repro.R": "aea87276932688b63d6c8d4b39d6eab7a4e794e2e90560a9c02987491bd8f59f"
+    },
+    "policy_text_sha256": "3c34194812c90cda57b2a23fee48008ed31545828ee484ef75d18fe6ef47d50e"
+  },
+  "installed_packages": {
+    "jsonlite": "1.8.9",
+    "limma": "3.62.2"
+  },
+  "runtime_info": "R version 4.4.2 (2024-10-31)",
+  "repro_execution": {
+    "exit_code": 0,
+    "runtime_ms": 817,
+    "timed_out": false,
+    "reproduced": true,
+    "metric_name": "analytical_moderated_F",
+    "expected_value": 101,
+    "actual_value": 2,
+    "max_abs_diff": 99,
+    "discrepancy_resolved": true,
+    "workaround_value": 101,
+    "details": {
+      "limma_version": "3.62.2",
+      "F_bug_basis_BA_CA": 2,
+      "F_bug_basis_AB_CB": 125.8582,
+      "F_exact_basis_BA_CA": 101,
+      "F_exact_basis_AB_CB": 101,
+      "subspace_invariance_error_bug": 123.8582,
+      "subspace_invariance_error_workaround": 6.253e-13
+    },
+    "stdout_excerpt": "---ERRATADB_RESULT_JSON_BEGIN---\n{\"schema_version\":\"1.0\",\"reproduced\":true,\"metric_name\":\"analytical_moderated_F\",\"expected_value\":101,\"actual_value\":2,\"max_abs_diff\":99,\"workaround_tested\":true,\"discrepancy_resolved\":true,\"workaround_value\":101,\"details\":{\"limma_version\":\"3.62.2\",\"F_bug_basis_BA_CA\":2,\"F_bug_basis_AB_CB\":125.8582,\"F_exact_basis_BA_CA\":101,\"F_exact_basis_AB_CB\":101,\"subspace_invariance_error_bug\":123.8582,\"subspace_invariance_error_workaround\":6.253e-13}} \n---ERRATADB_RESULT_JSON_END---\n---ERRATADB_WRAPPER_SENTINEL:c501179c6fec449fbbdd6895d2c9ed92---\n---ERRATADB_RESULT_JSON_BEGIN---\n{\n  \"schema_version\": \"1.0\",\n  \"reproduced\": true,\n  \"metric_name\": \"analytical_moderated_F\",\n  \"expected_value\": 101,\n  \"actual_value\": 2,\n  \"max_abs_diff\": 99,\n  \"workaround_tested\": true,\n  \"discrepancy_resolved\": true,\n  \"workaround_value\": 101,\n  \"details\": {\n    \"limma_version\": \"3.62.2\",\n    \"F_bug_basis_BA_CA\": 2,\n    \"F_bug_basis_AB_CB\": 125.8582,\n    \"F_exact_basis_BA_CA\": 101,\n    \"F_exact_basis_AB_CB\": 101,\n    \"subspace_invariance_error_bug\": 123.8582,\n    \"subspace_invariance_error_workaround\": 6.253e-13\n  }\n}\n\n---ERRATADB_RESULT_JSON_END---\n---ERRATADB_RUNTIME_BEGIN---\nR version 4.4.2 (2024-10-31) \n---ERRATADB_RUNTIME_END---",
+    "stderr_excerpt": ""
+  },
+  "workaround_execution": {
+    "tested": true,
+    "mode": "inline_paired",
+    "exit_code": null,
+    "runtime_ms": null,
+    "discrepancy_resolved": true,
+    "workaround_value": 101,
+    "stdout_excerpt": "",
+    "stderr_excerpt": ""
+  },
+  "auditor_verdict": {
+    "agent_model": "human-review:bennybuoy",
+    "auditor_mode": "human_verified_audit",
+    "reviewer": "bennybuoy",
+    "audited_at": "2026-12-31T06:39:24Z",
+    "bound_execution_report_sha256": "6400bc64032c595a37fbba3eafd8f2c5bb20347c160eccbc7acf13e8518cdedd",
+    "bound_scientific_spec_sha256": "538e26e6928c8345490ed32abc9ea5add2ec3cd89ad935e9bed1393c90d9154e",
+    "badge": "workaround_verified",
+    "severity_validated": true,
+    "validated_severity": "moderate",
+    "severity_rationale": "Verified isolated Docker MRE reproduction, workaround resolution, and public-documentation scope alignment.",
+    "workaround_verified": true,
+    "upstream_vs_misuse": "design_choice_with_scientific_risk",
+    "honesty_check_passed": true,
+    "concise_audit_summary": "Verified EDB-2026-0014 sandbox MRE reproduction and drop-in R workaround."
+  },
+  "badge": "workaround_verified",
+  "integrity": {
+    "report_sha256": "943eb2d116f863e4a4986611a8466de9d60569e1feecd778b70adf439b454ae8",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "kiS7knvd5ibu9xm5NvhRTONgukq0frf9ByVx91V7wggyiH1AlzANHANMe1RqXRrN6kc0uyXRgBFixHd1vg1kDw==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "496d8c77cb40a9ce894146a6d6de240009da29714fbd673ed47bf1edc48b883a",
+    "runner_identity": "erratadb/erratadb-platform/.github/workflows/sign-regenesis-bundle.yml@refs/heads/staging/sign-regenesis-20261231b",
+    "git_commit_sha": "fd671b5960ddaf146321a4cf8b3541ad9b8152ba"
+  }
+}

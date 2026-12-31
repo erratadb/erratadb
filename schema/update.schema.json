@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://erratadb.org/api/v1/schemas/update.schema.json",
+  "title": "ErrataDBUpdateFeed",
+  "description": "Draft 2020-12 JSON Schema validating curated ecosystem milestones in updates/feed.yaml. Reserves auto-generated namespaces (advisory:, patch:, paper:, reply:, comment:).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "updates"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "updates": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/UpdateItem" }
+    }
+  },
+  "$defs": {
+    "update_type": {
+      "type": "string",
+      "enum": ["advisory", "patch", "paper", "upstream", "reply", "comment"],
+      "description": "Activity event category."
+    },
+    "UpdateItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "date", "type", "title", "summary", "url"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(?!(?:advisory|patch|paper|reply|comment):)[A-Za-z0-9][A-Za-z0-9:._-]{2,80}$",
+          "description": "Stable unique curated event identifier (e.g. UPD-2026-0001; cannot use reserved generated prefixes advisory:, patch:, paper:, reply:, comment:)."
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO-8601 UTC event timestamp."
+        },
+        "type": { "$ref": "#/$defs/update_type" },
+        "package": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Optional related software package name."
+        },
+        "entry_id": {
+          "type": "string",
+          "pattern": "^EDB-[0-9]{4}-[0-9]{4}$",
+          "description": "Optional related ErrataDB advisory identifier."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200,
+          "description": "Concise factual headline."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600,
+          "description": "Short grounded summary of the update."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[^\\s]+$",
+          "description": "Canonical URL for details or primary source."
+        },
+        "badge": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "description": "Optional compact status badge label."
+        }
+      }
+    }
+  }
+}

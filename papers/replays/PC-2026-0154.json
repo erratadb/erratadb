@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0154",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.isci.2026.118147",
+  "pmcid": "PMC13818940",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC13818940)",
+  "input_sha256": "7b71bd71ba115d2535398fa6798bca81e3e436b469e4587a2870f8589b97e002",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Antón-Cameselle A, Diz-de Almeida S, Betancor YZ, et al. (2026). Clinical, molecular, and immune correlates of TmS in patients with platinum-pretreated advanced bladder carcinoma receiving atezolizumab. iScience.",
+    "doi": "10.1016/j.isci.2026.118147",
+    "pmcid": "PMC13818940",
+    "data_accession": "Open-data supplement (PMC13818940)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13818940_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "7b71bd71ba115d2535398fa6798bca81e3e436b469e4587a2870f8589b97e002",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13818940.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "43115844",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13818940/replay_PMC13818940.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Single-factor categorical design ~ tms_cat (relevel ref = 'tms_low', coef = 'tms_cat_tms_high_vs_tms_low') on N = 101 IMvigor210 Cohort 2 platinum-pretreated bladder cancer patients (70 tms_low vs 31 tms_high at optimal OS cutpoint TmS = 1.14337), pre-filtered to genes with >= 10 counts in >= 101/3 samples (exact 16,376 genes from 31,085 unique symbols), ...",
+    "primary_contrast": "primary",
+    "n_genes_tested": 16376,
+    "n_replaced": 806,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 101
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 1778,
+    "n_sig_delta_ge_1": 28,
+    "n_sig_same_sign": 18,
+    "n_sig_flips": 21,
+    "n_hidden_degs_gained": 15,
+    "n_overstated_degs_lost": 17,
+    "max_abs_delta_sig": 3.8216,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.763,
+      "voom_med_err_fixed": 0.587,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "22/28 (78.6%)",
+          "flip_agree": "20/21 (95.2%)",
+          "spearman_bug_vs_fix": "0.2926 -> 0.6834"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "22/28 (78.6%)",
+          "flip_agree": "20/21 (95.2%)",
+          "spearman_bug_vs_fix": "0.3464 -> 0.6969"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "23/28 (82.1%)",
+          "flip_agree": "19/21 (90.5%)",
+          "spearman_bug_vs_fix": "0.1798 -> 0.551"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "24/28 (85.7%)",
+          "flip_agree": "20/21 (95.2%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "TARP",
+        "symbol": "TARP",
+        "baseMean": 84.2,
+        "padj": 0.01788,
+        "original_lfc": -3.0879,
+        "patched_lfc": 0.7337,
+        "delta_lfc": 3.8216,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "NTS",
+        "symbol": "NTS",
+        "baseMean": 35.5,
+        "padj": 0.01148,
+        "original_lfc": 3.4307,
+        "patched_lfc": -0.1865,
+        "delta_lfc": -3.6172,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "CLDN8",
+        "symbol": "CLDN8",
+        "baseMean": 11.0,
+        "padj": 0.04594,
+        "original_lfc": -3.0245,
+        "patched_lfc": -0.1642,
+        "delta_lfc": 2.8604,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "NLRP7",
+        "symbol": "NLRP7",
+        "baseMean": 287.6,
+        "padj": 0.02664,
+        "original_lfc": -2.5089,
+        "patched_lfc": -0.1549,
+        "delta_lfc": 2.354,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "SFTA2",
+        "symbol": "SFTA2",
+        "baseMean": 36.5,
+        "padj": 0.004749,
+        "original_lfc": 0.0814,
+        "patched_lfc": 2.3924,
+        "delta_lfc": 2.311,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "IL5RA",
+        "symbol": "IL5RA",
+        "baseMean": 15.5,
+        "padj": 0.01416,
+        "original_lfc": -1.4274,
+        "patched_lfc": 0.874,
+        "delta_lfc": 2.3014,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "NEFH",
+        "symbol": "NEFH",
+        "baseMean": 201.4,
+        "padj": 0.03875,
+        "original_lfc": -1.6664,
+        "patched_lfc": 0.5956,
+        "delta_lfc": 2.262,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "NKX3-1",
+        "symbol": "NKX3-1",
+        "baseMean": 16.6,
+        "padj": 0.02406,
+        "original_lfc": -2.4296,
+        "patched_lfc": -0.5595,
+        "delta_lfc": 1.87,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ALB",
+        "symbol": "ALB",
+        "baseMean": 549.1,
+        "padj": 0.0004594,
+        "original_lfc": 4.5497,
+        "patched_lfc": 2.7281,
+        "delta_lfc": -1.8216,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "CES1",
+        "symbol": "CES1",
+        "baseMean": 435.7,
+        "padj": 0.03417,
+        "original_lfc": -1.0227,
+        "patched_lfc": 0.6774,
+        "delta_lfc": 1.7001,
+        "sign_flip": true
+      }
+    ]
+  }
+}

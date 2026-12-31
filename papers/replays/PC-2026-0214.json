@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0214",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1172/jci.insight.163789",
+  "pmcid": "PMC9977299",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE218810",
+  "source_data_accession": "GSE218810",
+  "input_sha256": "8b00a86a1be96a7493c327ed26e4cc6f614b7ebf4e7500e403c161bdbca484e5",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Ernst MK, Evans ST, Techner JM, et al. (2023). Vitamin D3 and deconvoluting a rash. JCI Insight.",
+    "doi": "10.1172/jci.insight.163789",
+    "pmcid": "PMC9977299",
+    "data_accession": "GSE218810",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9977299_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "8b00a86a1be96a7493c327ed26e4cc6f614b7ebf4e7500e403c161bdbca484e5",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9977299.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "36692020",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9977299/replay_PMC9977299.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ grp (11-level timepoint x exposure x treatment factor across 110 human skin biopsies; ref='Biopsy_Baseline__Unexposed__Untreated' n=28)",
+    "primary_contrast": "72h_Post1st_Severe_vs_Baseline_14v28",
+    "n_genes_tested": 28616,
+    "n_replaced": 28,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 110
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 12596,
+    "n_sig_delta_ge_1": 2,
+    "n_sig_same_sign": 0,
+    "n_sig_flips": 2,
+    "n_hidden_degs_gained": 2,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 2.6622,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 0.445,
+      "voom_med_err_fixed": 1.501,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "0/2 (0.0%)",
+          "flip_agree": "1/2 (50.0%)",
+          "spearman_bug_vs_fix": "0.4887 -> 0.4226"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "0/2 (0.0%)",
+          "flip_agree": "1/2 (50.0%)",
+          "spearman_bug_vs_fix": "0.5026 -> 0.3652"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1/2 (50.0%)",
+          "flip_agree": "1/2 (50.0%)",
+          "spearman_bug_vs_fix": "0.4 -> 0.3339"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/2 (50.0%)",
+          "flip_agree": "1/2 (50.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000270672",
+        "symbol": "ENSG00000270672",
+        "baseMean": 2.2,
+        "padj": 0.001185,
+        "original_lfc": 0.1506,
+        "patched_lfc": -2.5116,
+        "delta_lfc": -2.6622,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000201201",
+        "symbol": "RN7SKP118",
+        "baseMean": 13.4,
+        "padj": 0.003755,
+        "original_lfc": 0.1897,
+        "patched_lfc": -1.0406,
+        "delta_lfc": -1.2302,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000200087",
+        "symbol": "SNORA73B",
+        "baseMean": 2568.0,
+        "padj": 0.000488,
+        "original_lfc": 0.2165,
+        "patched_lfc": 0.8468,
+        "delta_lfc": 0.6303,
+        "sign_flip": false
+      }
+    ]
+  }
+}

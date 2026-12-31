@@ -1,0 +1,244 @@
+{
+  "badge": "verified",
+  "container_image": "erratadb-sandbox-py:local",
+  "container_image_digest": "sha256:3bbe1ddbbd8d904b24e766fc2a758556a9d2f06f03b5b5051a258c8e1651e1a3",
+  "copy_lint_passed": true,
+  "entry_id": "EDE-2026-0003",
+  "evidence_table": {
+    "caption": "Verified Excel date-mangled gene symbols extracted directly from column 'Geneid' (27 affected rows).",
+    "headers": [
+      "File Row",
+      "Deposited Symbol",
+      "Pattern",
+      "Affected Gene Family",
+      "First Count Values"
+    ],
+    "rows": [
+      [
+        370,
+        "4-Mar",
+        "day_month",
+        "MARCH/MARC family",
+        "15, 23, 18"
+      ],
+      [
+        602,
+        "2-Sep",
+        "day_month",
+        "SEPT family",
+        "11750, 16808, 10635"
+      ],
+      [
+        1219,
+        "1-Mar",
+        "day_month",
+        "MARCH/MARC family",
+        "1, 4, 1"
+      ],
+      [
+        1220,
+        "2-Mar",
+        "day_month",
+        "MARCH/MARC family",
+        "1527, 1911, 1466"
+      ],
+      [
+        1613,
+        "10-Sep",
+        "day_month",
+        "SEPT family",
+        "703, 1083, 719"
+      ],
+      [
+        2239,
+        "9-Mar",
+        "day_month",
+        "MARCH/MARC family",
+        "29, 49, 31"
+      ],
+      [
+        2777,
+        "8-Sep",
+        "day_month",
+        "SEPT family",
+        "2736, 3593, 2567"
+      ],
+      [
+        3446,
+        "4-Sep",
+        "day_month",
+        "SEPT family",
+        "1, 3, 3"
+      ],
+      [
+        3852,
+        "10-Mar",
+        "day_month",
+        "MARCH/MARC family",
+        "1, 0, 8"
+      ],
+      [
+        4032,
+        "9-Sep",
+        "day_month",
+        "SEPT family",
+        "4159, 5646, 4065"
+      ],
+      [
+        6765,
+        "11-Mar",
+        "day_month",
+        "MARCH/MARC family",
+        "16, 13, 9"
+      ],
+      [
+        6777,
+        "6-Mar",
+        "day_month",
+        "MARCH/MARC family",
+        "3224, 4936, 3224"
+      ],
+      [
+        7196,
+        "3-Sep",
+        "day_month",
+        "SEPT family",
+        "1, 9, 1"
+      ],
+      [
+        7590,
+        "12-Sep",
+        "day_month",
+        "SEPT family",
+        "0, 0, 2"
+      ],
+      [
+        7739,
+        "5-Sep",
+        "day_month",
+        "SEPT family",
+        "35, 33, 38"
+      ],
+      [
+        8780,
+        "2-Mar",
+        "day_month",
+        "MARCH/MARC family",
+        "438, 568, 465"
+      ],
+      [
+        9804,
+        "3-Mar",
+        "day_month",
+        "MARCH/MARC family",
+        "25, 46, 46"
+      ],
+      [
+        10519,
+        "5-Mar",
+        "day_month",
+        "MARCH/MARC family",
+        "3242, 4277, 3034"
+      ],
+      [
+        11293,
+        "7-Mar",
+        "day_month",
+        "MARCH/MARC family",
+        "1469, 2522, 1398"
+      ],
+      [
+        13757,
+        "15-Sep",
+        "day_month",
+        "SEPT family",
+        "9647, 13299, 9246"
+      ],
+      [
+        15823,
+        "11-Sep",
+        "day_month",
+        "SEPT family",
+        "8187, 13561, 7311"
+      ],
+      [
+        16237,
+        "14-Sep",
+        "day_month",
+        "SEPT family",
+        "1, 2, 3"
+      ],
+      [
+        17394,
+        "8-Mar",
+        "day_month",
+        "MARCH/MARC family",
+        "3104, 3922, 2771"
+      ],
+      [
+        19625,
+        "1-Sep",
+        "day_month",
+        "SEPT family",
+        "10, 5, 6"
+      ],
+      [
+        20339,
+        "1-Mar",
+        "day_month",
+        "MARCH/MARC family",
+        "15, 30, 12"
+      ],
+      [
+        21237,
+        "7-Sep",
+        "day_month",
+        "SEPT family",
+        "5271, 7691, 4898"
+      ],
+      [
+        22563,
+        "6-Sep",
+        "day_month",
+        "SEPT family",
+        "1134, 1393, 1082"
+      ]
+    ]
+  },
+  "executed_at": "2026-12-31T06:38:47Z",
+  "execution_mode": "isolated_docker_no_net",
+  "input_digests": {
+    "entry_json_sha256": "62194009b5232bf8b125afd3f3c59060eb94ed4df113584accfcdf2cfe97587d",
+    "slice_json_sha256": "7765fffd4f51e7ca6daf784827bd5ca1b0e68cd0495d41b49974110bba163c1f",
+    "sources_manifest_sha256": "b2388df6be5a1e6ca09fd6dd9c15eb994fea082eca3b5416ba5d8c1a58f282dd",
+    "verifier_sha256": "414a03f2bb76e68fe2679bf358678b5cdb38d771a7771bb80a6df2981a945386"
+  },
+  "metrics": {
+    "duplicate_collapsed_token_count": 2,
+    "duplicate_collapsed_tokens": {
+      "1-Mar": 2,
+      "2-Mar": 2
+    },
+    "mangled_row_count": 27,
+    "pattern_counts": {
+      "day_month": 27
+    },
+    "symbol_column": "Geneid",
+    "total_columns": 161,
+    "total_data_rows": 23420
+  },
+  "network_disabled": true,
+  "profile": "excel-date-mangling-v1",
+  "reproduced": true,
+  "runner_identity": "github-actions:52917079816",
+  "schema_version": "1.0",
+  "integrity": {
+    "report_sha256": "13960dd21f7cff79c6b4eed5e7fb9f1181eeb156ce59ceb726b3cfa815beaa40",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "zBXqYn0bzAstmkfjXxrxiUIJFDOSrDI3UjBcSS4UbQ8c/f6qCCAe3yOKB3qcpo7mQ2L9VzMOBd2HtGRJl6mzCQ==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "aa5a683a11da721d8a85fec62fa00b7d5823e7e73e422ce479b861e2a140a807",
+    "runner_identity": "github-actions:52917079816",
+    "git_commit_sha": "fd671b5960ddaf146321a4cf8b3541ad9b8152ba"
+  }
+}

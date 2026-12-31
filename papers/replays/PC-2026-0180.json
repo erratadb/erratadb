@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0180",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1101/2025.11.22.689869",
+  "pmcid": "PMC13674598",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC13674598)",
+  "input_sha256": "271c723c579d9fab9dc7edd10b7794e9aecc30a8ccb175039185bf77158d4bd2",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Dan S, Turner MA, DeBerardine M, et al. (2025). Spatial patterning of transcriptional and regulatory programs in the primate subcortex. bioRxiv.",
+    "doi": "10.1101/2025.11.22.689869",
+    "pmcid": "PMC13674598",
+    "data_accession": "Open-data supplement (PMC13674598)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13674598_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "271c723c579d9fab9dc7edd10b7794e9aecc30a8ccb175039185bf77158d4bd2",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13674598.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42892763",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13674598/replay_PMC13674598.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ contrast_group (Fig S5H microglia cluster metacells: BST-localized n=4 [cluster_854,855,857,858] vs Other microglia n=10 [cluster_846..853,856,859])",
+    "primary_contrast": "contrast_group_numer_vs_denom",
+    "n_genes_tested": 14834,
+    "n_replaced": 91,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 14
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 1750,
+    "n_sig_delta_ge_1": 9,
+    "n_sig_same_sign": 9,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 6,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 3.0471,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 3.585,
+      "voom_med_err_fixed": 1.697,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "9/9 (100.0%)",
+          "spearman_bug_vs_fix": "0.773 -> 0.8629"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "8/9 (88.9%)",
+          "spearman_bug_vs_fix": "0.6878 -> 0.8109"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "9/9 (100.0%)",
+          "spearman_bug_vs_fix": "0.7181 -> 0.8314"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "9/9 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "FBN2",
+        "symbol": "FBN2",
+        "baseMean": 99.0,
+        "padj": 0.0139,
+        "original_lfc": 0.1262,
+        "patched_lfc": 3.1733,
+        "delta_lfc": 3.0471,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LOC103787374",
+        "symbol": "LOC103787374",
+        "baseMean": 15.8,
+        "padj": 0.009134,
+        "original_lfc": 0.0591,
+        "patched_lfc": 2.3926,
+        "delta_lfc": 2.3335,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "FAT2",
+        "symbol": "FAT2",
+        "baseMean": 69.9,
+        "padj": 0.003881,
+        "original_lfc": 0.2981,
+        "patched_lfc": 2.4671,
+        "delta_lfc": 2.1689,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LOC118151397",
+        "symbol": "LOC118151397",
+        "baseMean": 143.6,
+        "padj": 2.928e-05,
+        "original_lfc": 0.3155,
+        "patched_lfc": 2.2892,
+        "delta_lfc": 1.9737,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "CRYAB",
+        "symbol": "CRYAB",
+        "baseMean": 14.2,
+        "padj": 0.03569,
+        "original_lfc": -3.0276,
+        "patched_lfc": -1.1418,
+        "delta_lfc": 1.8858,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ARMC9",
+        "symbol": "ARMC9",
+        "baseMean": 79.5,
+        "padj": 2.517e-07,
+        "original_lfc": 1.474,
+        "patched_lfc": 2.9845,
+        "delta_lfc": 1.5105,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "DOCK1",
+        "symbol": "DOCK1",
+        "baseMean": 53.1,
+        "padj": 0.04284,
+        "original_lfc": 0.095,
+        "patched_lfc": 1.5815,
+        "delta_lfc": 1.4865,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "GRIN2C",
+        "symbol": "GRIN2C",
+        "baseMean": 33.9,
+        "padj": 0.02671,
+        "original_lfc": 0.0965,
+        "patched_lfc": 1.4526,
+        "delta_lfc": 1.3561,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "MYLK",
+        "symbol": "MYLK",
+        "baseMean": 139.6,
+        "padj": 0.01139,
+        "original_lfc": 2.219,
+        "patched_lfc": 3.5349,
+        "delta_lfc": 1.3159,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "NTRK3",
+        "symbol": "NTRK3",
+        "baseMean": 165.7,
+        "padj": 0.0001347,
+        "original_lfc": 2.1957,
+        "patched_lfc": 2.9291,
+        "delta_lfc": 0.7334,
+        "sign_flip": false
+      }
+    ]
+  }
+}

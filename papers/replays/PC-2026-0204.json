@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0204",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1084/jem.20230180",
+  "pmcid": "PMC10443211",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE223840",
+  "source_data_accession": "GSE223840",
+  "input_sha256": "6b9dbaec2739b35cc3a2dc29b708dc9dd22a296ed382167f4f1f8b252afbe326",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Acri DJ, You Y, Tate MD, et al. (2023). Network analysis identifies strain-dependent response to tau and tau seeding-associated genes. The Journal of Experimental Medicine.",
+    "doi": "10.1084/jem.20230180",
+    "pmcid": "PMC10443211",
+    "data_accession": "GSE223840",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10443211_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "6b9dbaec2739b35cc3a2dc29b708dc9dd22a296ed382167f4f1f8b252afbe326",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10443211.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "37606887",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10443211/replay_PMC10443211.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Per genetic background (B6, CAST, PWK, WSB): ~ injection (ref = eGFP; 8 AAV-hTauP301L vs 8 AAV-eGFP per strain, 16/16 replaceable each; rowSums >= 10)",
+    "primary_contrast": "B6: injection_hTauP301L_vs_eGFP",
+    "n_genes_tested": 17963,
+    "n_replaced": 18,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 16
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 10878,
+    "n_sig_delta_ge_1": 3,
+    "n_sig_same_sign": 3,
+    "n_sig_flips": 2,
+    "n_hidden_degs_gained": 3,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 2.8668,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 0.788,
+      "voom_med_err_fixed": 1.241,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/3 (33.3%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.5686 -> 0.7792"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "2/3 (66.7%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.6656 -> 0.8658"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1/3 (33.3%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.6512 -> 0.8514"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "3/3 (100.0%)",
+          "flip_agree": "2/2 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "Cxcl1",
+        "symbol": "Cxcl1",
+        "baseMean": 1.9,
+        "padj": 0.02163,
+        "original_lfc": 4.0791,
+        "patched_lfc": 1.2122,
+        "delta_lfc": -2.8668,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Mir6236",
+        "symbol": "Mir6236",
+        "baseMean": 3268.9,
+        "padj": 0.001728,
+        "original_lfc": -0.4334,
+        "patched_lfc": -2.1504,
+        "delta_lfc": -1.7169,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Rpph1",
+        "symbol": "Rpph1",
+        "baseMean": 156.8,
+        "padj": 0.0009116,
+        "original_lfc": -0.9476,
+        "patched_lfc": -2.5246,
+        "delta_lfc": -1.5769,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Slc18a2",
+        "symbol": "Slc18a2",
+        "baseMean": 9.2,
+        "padj": 0.002213,
+        "original_lfc": 0.2473,
+        "patched_lfc": 1.0988,
+        "delta_lfc": 0.8515,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "1500015O10Rik",
+        "symbol": "1500015O10Rik",
+        "baseMean": 28.5,
+        "padj": 0.01634,
+        "original_lfc": -0.1014,
+        "patched_lfc": 0.7053,
+        "delta_lfc": 0.8067,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "Folr1",
+        "symbol": "Folr1",
+        "baseMean": 14.3,
+        "padj": 0.03309,
+        "original_lfc": -0.0413,
+        "patched_lfc": 0.6086,
+        "delta_lfc": 0.6499,
+        "sign_flip": true
+      }
+    ]
+  }
+}

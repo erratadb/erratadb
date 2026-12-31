@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0118",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1007/s12015-022-10433-w",
+  "pmcid": "PMC9902330",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE178846",
+  "source_data_accession": "GSE178846, GSE89189, GSE99074",
+  "input_sha256": "7429fe649b803b64229444cd9c5d1165be0e254caddb64a3778553bec0858f52",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Mathews M, Wißfeld J, Flitsch LJ, et al. (2022). Reenacting Neuroectodermal Exposure of Hematopoietic Progenitors Enables Scalable Production of Cryopreservable iPSC-Derived Human Microglia. Stem Cell Reviews and Reports.",
+    "doi": "10.1007/s12015-022-10433-w",
+    "pmcid": "PMC9902330",
+    "data_accession": "GSE178846, GSE89189, GSE99074",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9902330_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "7429fe649b803b64229444cd9c5d1165be0e254caddb64a3778553bec0858f52",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9902330.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "35971018",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9902330/replay_PMC9902330.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ celltype (6 pure categorical cell-type groups across 82 samples: Primary_Microglia=39, Cortex=16, iPSdMiG=9, iMGL=9, THP1=6, iPSC=3; integer RUVSeq_normalized_gene_counts.csv.gz verified identical to DESeq2_normalized_gene_counts.csv.gz)",
+    "primary_contrast": "celltype_iPSdMiG_vs_Primary_Microglia (9 iPSdMiG vs 39 Primary_Microglia; GSE178846 RUVSeq integer counts, ~ celltype, apeglm)",
+    "n_genes_tested": 32797,
+    "n_replaced": 4802,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 82
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 8758,
+    "n_sig_delta_ge_1": 379,
+    "n_sig_same_sign": 343,
+    "n_sig_flips": 36,
+    "n_hidden_degs_gained": 70,
+    "n_overstated_degs_lost": 25,
+    "max_abs_delta_sig": 7.5131,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.698,
+      "voom_med_err_fixed": 0.91,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "365/379 (96.3%)",
+          "flip_agree": "36/36 (100.0%)",
+          "spearman_bug_vs_fix": "0.4692 -> 0.6328"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "369/379 (97.4%)",
+          "flip_agree": "36/36 (100.0%)",
+          "spearman_bug_vs_fix": "0.4816 -> 0.7063"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "337/379 (88.9%)",
+          "flip_agree": "31/36 (86.1%)",
+          "spearman_bug_vs_fix": "0.4621 -> 0.5534"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "360/379 (95.0%)",
+          "flip_agree": "29/36 (80.6%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000197085",
+        "symbol": "NPSR1-AS1",
+        "baseMean": 4.3,
+        "padj": 0.0163,
+        "original_lfc": -7.9756,
+        "patched_lfc": -0.4626,
+        "delta_lfc": 7.5131,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000183378",
+        "symbol": "OVCH2",
+        "baseMean": 2.3,
+        "padj": 0.03312,
+        "original_lfc": -7.9541,
+        "patched_lfc": -0.6357,
+        "delta_lfc": 7.3183,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000205835",
+        "symbol": "GMNC",
+        "baseMean": 2.9,
+        "padj": 0.02463,
+        "original_lfc": -7.7073,
+        "patched_lfc": -0.5351,
+        "delta_lfc": 7.1722,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000135773",
+        "symbol": "CAPN9",
+        "baseMean": 5.5,
+        "padj": 0.02804,
+        "original_lfc": -7.7223,
+        "patched_lfc": -0.6526,
+        "delta_lfc": 7.0697,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000225087",
+        "symbol": "ENSG00000225087",
+        "baseMean": 4.3,
+        "padj": 0.03769,
+        "original_lfc": -7.7071,
+        "patched_lfc": -0.6823,
+        "delta_lfc": 7.0248,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000249330",
+        "symbol": "ENSG00000249330",
+        "baseMean": 2.5,
+        "padj": 0.04746,
+        "original_lfc": -7.6938,
+        "patched_lfc": -0.8079,
+        "delta_lfc": 6.8859,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000236466",
+        "symbol": "RCAN2-DT",
+        "baseMean": 3.9,
+        "padj": 0.03922,
+        "original_lfc": -7.2457,
+        "patched_lfc": -0.5494,
+        "delta_lfc": 6.6963,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000284690",
+        "symbol": "CD300H",
+        "baseMean": 3.2,
+        "padj": 0.009937,
+        "original_lfc": -7.2492,
+        "patched_lfc": -0.6474,
+        "delta_lfc": 6.6018,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000186867",
+        "symbol": "QRFPR",
+        "baseMean": 5.1,
+        "padj": 0.03966,
+        "original_lfc": -6.0251,
+        "patched_lfc": -0.4665,
+        "delta_lfc": 5.5586,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000287671",
+        "symbol": "ENSG00000287671",
+        "baseMean": 3.8,
+        "padj": 0.03548,
+        "original_lfc": -5.8387,
+        "patched_lfc": -1.0885,
+        "delta_lfc": 4.7502,
+        "sign_flip": false
+      }
+    ]
+  }
+}

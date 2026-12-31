@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0003",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41467-024-47348-8",
+  "pmcid": "PMC11058813",
+  "source_repo_url": "https://doi.org/10.6084/m9.figshare.25396525",
+  "source_data_accession": "Figshare:10.6084/m9.figshare.25396525",
+  "input_sha256": "c453755ae9728e261224ca7410aaa41909d4d217c0aa116563b713fbdcd88e8e",
+  "secondary_input_sha256": "a08e8bf62b9c27b449e17679a45b17bf3162b3fcc549d434788eb331fd8edc9f",
+  "replay_script_reference": "https://doi.org/10.5281/zenodo.24976063",
+  "study": {
+    "citation": "Peng Z, Qian X, Liu Y, et al. (2024). Land conversion to agriculture induces taxonomic homogenization of soil microbial communities globally. Nature Communications 15:3624.",
+    "doi": "10.1038/s41467-024-47348-8",
+    "pmcid": "PMC11058813",
+    "pmid": "38684659",
+    "data_accession": "Figshare:10.6084/m9.figshare.25396525",
+    "source_count_files": {
+      "asv_fa.csv": "c453755ae9728e261224ca7410aaa41909d4d217c0aa116563b713fbdcd88e8e",
+      "asv_ff.csv": "a08e8bf62b9c27b449e17679a45b17bf3162b3fcc549d434788eb331fd8edc9f"
+    },
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11058813.html"
+  },
+  "design_and_units": {
+    "provenance_tier": "EXACT_PUBLISHED_REPLAY",
+    "classification": "UNAFFECTED_WORKFLOW_CONTROL",
+    "design_formula": "~ eco (ref = Cropland; mat[rowSums(mat) > 0, ] + 1L pseudocount)",
+    "primary_contrast": "eco_Forest_vs_Cropland",
+    "n_samples": 606,
+    "n_features_input": 28974,
+    "n_features_tested": 22795,
+    "n_replaced": 1219
+  },
+  "replay_finding": {
+    "published_status": "safe",
+    "mechanism": "Although Methods mention apeglm shrinkage, direct inspection of all 22 DESeq2 sheets in published Source Data (41467_2024_47348_MOESM4_ESM.xlsx) verified log2FoldChange / lfcSE == stat to ~1e-14, confirming unshrunk results(dds) estimates were exported."
+  }
+}

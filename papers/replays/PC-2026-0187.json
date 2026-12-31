@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0187",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1007/s11357-026-02297-6",
+  "pmcid": "PMC13356186",
+  "source_repo_url": "https://github.com/Mohd-Shahzaib/Senescence-Transcriptome-MetaAnalysis",
+  "source_data_accession": "GSE130727, GSE222400, GSE235768, GSE262856, GSE63577, GSE64553",
+  "input_sha256": "dfaadd70e349f593ada96bdbe11d344b61a67d970842d78f2f90b0582f73506b",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Shahzaib M, Aprile D, Squillaro T, et al. (2026). A conserved regulatory architecture stabilizes cellular senescence across distinct triggers in human fibroblasts. GeroScience.",
+    "doi": "10.1007/s11357-026-02297-6",
+    "pmcid": "PMC13356186",
+    "data_accession": "GSE130727, GSE222400, GSE235768, GSE262856, GSE63577, GSE64553",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13356186_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "dfaadd70e349f593ada96bdbe11d344b61a67d970842d78f2f90b0582f73506b",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13356186.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42096035",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13356186/replay_PMC13356186.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Published DESeq2 cohort design (see audit dossier)",
+    "primary_contrast": "7-cohort senescence (~Batch+Condition)",
+    "n_genes_tested": 24837,
+    "n_replaced": 31,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 79
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 8914,
+    "n_sig_delta_ge_1": 6,
+    "n_sig_same_sign": 5,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 2,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 3.9442,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.142,
+      "voom_med_err_fixed": 1.135,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "5/6 (83.3%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.6704 -> 0.8735"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "4/6 (66.7%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.8215 -> 0.8769"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "3/6 (50.0%)",
+          "flip_agree": "0/1 (0.0%)",
+          "spearman_bug_vs_fix": "0.6189 -> 0.573"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "5/6 (83.3%)",
+          "flip_agree": "0/1 (0.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "GABRA4",
+        "symbol": "GABRA4",
+        "baseMean": 3.6,
+        "padj": 1.443e-05,
+        "original_lfc": -0.6898,
+        "patched_lfc": -4.634,
+        "delta_lfc": -3.9442,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "STEAP4",
+        "symbol": "STEAP4",
+        "baseMean": 3.0,
+        "padj": 0.005827,
+        "original_lfc": 0.3921,
+        "patched_lfc": -1.4341,
+        "delta_lfc": -1.8262,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "PRB1",
+        "symbol": "PRB1",
+        "baseMean": 1.4,
+        "padj": 0.01265,
+        "original_lfc": 4.098,
+        "patched_lfc": 2.4782,
+        "delta_lfc": -1.6198,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "PRB2",
+        "symbol": "PRB2",
+        "baseMean": 1.8,
+        "padj": 0.005296,
+        "original_lfc": 3.7873,
+        "patched_lfc": 2.1891,
+        "delta_lfc": -1.5983,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "SPTSSB",
+        "symbol": "SPTSSB",
+        "baseMean": 4.6,
+        "padj": 0.0006581,
+        "original_lfc": 4.9062,
+        "patched_lfc": 3.3307,
+        "delta_lfc": -1.5756,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LAMP3",
+        "symbol": "LAMP3",
+        "baseMean": 3.0,
+        "padj": 0.0004592,
+        "original_lfc": 3.1629,
+        "patched_lfc": 1.6268,
+        "delta_lfc": -1.5361,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "GRINA",
+        "symbol": "GRINA",
+        "baseMean": 2541.6,
+        "padj": 1.648e-08,
+        "original_lfc": 0.868,
+        "patched_lfc": 0.7743,
+        "delta_lfc": -0.0937,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ARHGDIA",
+        "symbol": "ARHGDIA",
+        "baseMean": 4366.9,
+        "padj": 0.01289,
+        "original_lfc": -0.2295,
+        "patched_lfc": -0.2892,
+        "delta_lfc": -0.0597,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "EPN1",
+        "symbol": "EPN1",
+        "baseMean": 1620.5,
+        "padj": 0.0001456,
+        "original_lfc": -0.3699,
+        "patched_lfc": -0.4261,
+        "delta_lfc": -0.0563,
+        "sign_flip": false
+      }
+    ]
+  }
+}

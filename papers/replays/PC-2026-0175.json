@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0175",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1186/s40001-025-03471-w",
+  "pmcid": "PMC12667071",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE226151",
+  "source_data_accession": "GSE226151",
+  "input_sha256": "be95d9ebeb7de7d85b75d817a98fa2a2b792799920d858ae072d7a0e59e807b5",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Sun W, Shangguan Z, Li J, et al. (2025). UQCR10 and TNNT1: novel biomarkers for sarcopenia identified through integrated transcriptomic analysis and machine learning. European Journal of Medical Research.",
+    "doi": "10.1186/s40001-025-03471-w",
+    "pmcid": "PMC12667071",
+    "data_accession": "GSE226151",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12667071_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "be95d9ebeb7de7d85b75d817a98fa2a2b792799920d858ae072d7a0e59e807b5",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12667071.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "41320776",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC12667071/replay_PMC12667071.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group (both 2-group S vs HA [n=20v20] and 3-group S/PS/HA [n=20/20/20] explicitly run in Methods)",
+    "primary_contrast": "3grp_S_vs_PS",
+    "n_genes_tested": 15948,
+    "n_replaced": 434,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 60
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 82,
+    "n_sig_delta_ge_1": 11,
+    "n_sig_same_sign": 10,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 7,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 4.1225,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 0.745,
+      "voom_med_err_fixed": 0.818,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "3/11 (27.3%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.3468 -> 0.599"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "5/11 (45.5%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.6473 -> 0.6047"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "5/11 (45.5%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.2275 -> 0.5074"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "11/11 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "MZB1",
+        "symbol": "MZB1",
+        "baseMean": 3.1,
+        "padj": 0.02408,
+        "original_lfc": -2.155,
+        "patched_lfc": 1.9676,
+        "delta_lfc": 4.1225,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "MT1A",
+        "symbol": "MT1A",
+        "baseMean": 22.6,
+        "padj": 0.009064,
+        "original_lfc": 0.0075,
+        "patched_lfc": 2.552,
+        "delta_lfc": 2.5445,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "MT1G",
+        "symbol": "MT1G",
+        "baseMean": 10.5,
+        "padj": 0.02417,
+        "original_lfc": 5.6297,
+        "patched_lfc": 3.1141,
+        "delta_lfc": -2.5155,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "MYC",
+        "symbol": "MYC",
+        "baseMean": 527.1,
+        "padj": 0.01881,
+        "original_lfc": 0.0142,
+        "patched_lfc": 1.7275,
+        "delta_lfc": 1.7133,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "MPZL2",
+        "symbol": "MPZL2",
+        "baseMean": 27.0,
+        "padj": 0.009064,
+        "original_lfc": 0.0167,
+        "patched_lfc": 1.5476,
+        "delta_lfc": 1.5309,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ALPL",
+        "symbol": "ALPL",
+        "baseMean": 29.7,
+        "padj": 0.009064,
+        "original_lfc": 0.0059,
+        "patched_lfc": 1.5249,
+        "delta_lfc": 1.519,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "HBA1",
+        "symbol": "HBA1",
+        "baseMean": 32.8,
+        "padj": 0.025,
+        "original_lfc": 2.7431,
+        "patched_lfc": 1.5624,
+        "delta_lfc": -1.1807,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "FCGR3A",
+        "symbol": "FCGR3A",
+        "baseMean": 37.3,
+        "padj": 0.03245,
+        "original_lfc": 0.0098,
+        "patched_lfc": 1.144,
+        "delta_lfc": 1.1342,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "FCGR2A",
+        "symbol": "FCGR2A",
+        "baseMean": 69.2,
+        "padj": 0.01465,
+        "original_lfc": 0.022,
+        "patched_lfc": 1.1136,
+        "delta_lfc": 1.0916,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "RGS16",
+        "symbol": "RGS16",
+        "baseMean": 168.7,
+        "padj": 0.01337,
+        "original_lfc": 0.9167,
+        "patched_lfc": 1.9754,
+        "delta_lfc": 1.0587,
+        "sign_flip": false
+      }
+    ]
+  }
+}

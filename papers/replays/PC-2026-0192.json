@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0192",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3390/ijms27052167",
+  "pmcid": "PMC12984949",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE220095",
+  "source_data_accession": "GSE220095, TCGA-PRAD",
+  "input_sha256": "c72cc1cd9ad0733c9d3f4e4d10a1b5bc1e6b9677ef55927f9214f9fc8a886722",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Aktan C, Breneman CM, Argun O, et al. (2026). An Interferon-Response Transcriptomic Signature of Lymphovascular Invasion in Prostate Cancer. International Journal of Molecular Sciences.",
+    "doi": "10.3390/ijms27052167",
+    "pmcid": "PMC12984949",
+    "data_accession": "GSE220095, TCGA-PRAD",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12984949_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "c72cc1cd9ad0733c9d3f4e4d10a1b5bc1e6b9677ef55927f9214f9fc8a886722",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12984949.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "41828396",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC12984949/replay_PMC12984949.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "GSE220095: ~ pN (pN1 n=22 vs pN0 n=146); TCGA-PRAD staged DESeq2 + apeglm: Model 1 ~ LVI, Model 2 ~ gleason_bin + pT_bin + LVI (primary categorical), Model 3 + margin, Model 4 + log(PSA) + age (continuous -> immune); protein-coding genes >= 10 reads in >= 5 samples",
+    "primary_contrast": "GSE220095_pN (exact 100% open external validation cohort: pN0 n=146 vs pN1 n=22, ~ pN)",
+    "n_genes_tested": 15612,
+    "n_replaced": 524,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 168
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 748,
+    "n_sig_delta_ge_1": 5,
+    "n_sig_same_sign": 4,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 3,
+    "n_overstated_degs_lost": 1,
+    "max_abs_delta_sig": 2.6476,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.138,
+      "voom_med_err_fixed": 0.203,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "5/5 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.53 -> 0.6729"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "5/5 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.5634 -> 0.6987"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "5/5 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.384 -> 0.603"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "5/5 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000175832",
+        "symbol": "ETV4",
+        "baseMean": 22.2,
+        "padj": 0.03469,
+        "original_lfc": -2.6968,
+        "patched_lfc": -0.0493,
+        "delta_lfc": 2.6476,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000129151",
+        "symbol": "BBOX1",
+        "baseMean": 4.0,
+        "padj": 0.03741,
+        "original_lfc": 3.5557,
+        "patched_lfc": 1.3934,
+        "delta_lfc": -2.1623,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000135094",
+        "symbol": "SDS",
+        "baseMean": 6.5,
+        "padj": 0.009332,
+        "original_lfc": 0.0192,
+        "patched_lfc": 1.3467,
+        "delta_lfc": 1.3275,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000130208",
+        "symbol": "APOC1",
+        "baseMean": 17.2,
+        "padj": 0.00683,
+        "original_lfc": -0.0038,
+        "patched_lfc": 1.2276,
+        "delta_lfc": 1.2314,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000141576",
+        "symbol": "RNF157",
+        "baseMean": 160.5,
+        "padj": 0.0008738,
+        "original_lfc": -0.0094,
+        "patched_lfc": -1.1167,
+        "delta_lfc": -1.1073,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000150594",
+        "symbol": "ADRA2A",
+        "baseMean": 103.6,
+        "padj": 0.0001001,
+        "original_lfc": 0.0806,
+        "patched_lfc": 0.8581,
+        "delta_lfc": 0.7775,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000183918",
+        "symbol": "SH2D1A",
+        "baseMean": 21.1,
+        "padj": 3.651e-05,
+        "original_lfc": 1.2132,
+        "patched_lfc": 1.6362,
+        "delta_lfc": 0.423,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000080298",
+        "symbol": "RFX3",
+        "baseMean": 836.1,
+        "padj": 0.02486,
+        "original_lfc": -0.0228,
+        "patched_lfc": -0.3785,
+        "delta_lfc": -0.3557,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000123358",
+        "symbol": "NR4A1",
+        "baseMean": 541.2,
+        "padj": 0.012,
+        "original_lfc": -0.9696,
+        "patched_lfc": -0.7489,
+        "delta_lfc": 0.2207,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000203985",
+        "symbol": "LDLRAD1",
+        "baseMean": 15.3,
+        "padj": 0.01816,
+        "original_lfc": -0.0005,
+        "patched_lfc": -0.0413,
+        "delta_lfc": -0.0408,
+        "sign_flip": false
+      }
+    ]
+  }
+}

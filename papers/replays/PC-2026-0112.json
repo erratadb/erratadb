@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0112",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1172/jci.insight.192686",
+  "pmcid": "PMC13502177",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "TCGA-SARC",
+  "input_sha256": "df1d64f5c5992b48f20fecf108896be5b8d701b6bbe614a8f1b7ec4f38c5d1d5",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Huang J, Liu X, Floyd W, et al. (2026). A tailored in vivo CRISPR screen identifies BAP1 as a potent tumor suppressor of sarcoma. JCI Insight.",
+    "doi": "10.1172/jci.insight.192686",
+    "pmcid": "PMC13502177",
+    "data_accession": "TCGA-SARC",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13502177_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "df1d64f5c5992b48f20fecf108896be5b8d701b6bbe614a8f1b7ec4f38c5d1d5",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13502177.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42378032",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13502177/replay_PMC13502177.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition (Human TCGA-SARC UPS n=50 vs GTEx Esophagus Muscularis n=515 + Cultured Fibroblasts n=504; mouse PRJNA1212052 PB n=10 / PRB n=7 / PR n=5 / NM n=5 is SRA FASTQ-only)",
+    "primary_contrast": "TCGA_SARC_UPS_vs_GTEx_EsoMusc_plus_Fibroblasts (50 vs 1,019)",
+    "n_genes_tested": 29072,
+    "n_replaced": 1921,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 1069
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 23108,
+    "n_sig_delta_ge_1": 534,
+    "n_sig_same_sign": 405,
+    "n_sig_flips": 156,
+    "n_hidden_degs_gained": 267,
+    "n_overstated_degs_lost": 92,
+    "max_abs_delta_sig": 7.8316,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.737,
+      "voom_med_err_fixed": 1.127,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "397/534 (74.3%)",
+          "flip_agree": "143/156 (91.7%)",
+          "spearman_bug_vs_fix": "0.692 -> 0.8169"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "376/534 (70.4%)",
+          "flip_agree": "135/156 (86.5%)",
+          "spearman_bug_vs_fix": "0.7154 -> 0.827"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "428/534 (80.1%)",
+          "flip_agree": "128/156 (82.1%)",
+          "spearman_bug_vs_fix": "0.5678 -> 0.6878"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "491/534 (91.9%)",
+          "flip_agree": "151/156 (96.8%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000166917",
+        "symbol": "MIR202HG",
+        "baseMean": 4.4,
+        "padj": 1.89e-12,
+        "original_lfc": 4.9409,
+        "patched_lfc": -2.8907,
+        "delta_lfc": -7.8316,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000133124",
+        "symbol": "IRS4",
+        "baseMean": 4.5,
+        "padj": 0.0001229,
+        "original_lfc": 4.9053,
+        "patched_lfc": -1.8563,
+        "delta_lfc": -6.7616,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000151655",
+        "symbol": "ITIH2",
+        "baseMean": 12.5,
+        "padj": 5.796e-10,
+        "original_lfc": 7.6126,
+        "patched_lfc": 1.298,
+        "delta_lfc": -6.3146,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000261409",
+        "symbol": "ENSG00000261409",
+        "baseMean": 16.8,
+        "padj": 1.114e-07,
+        "original_lfc": 3.7663,
+        "patched_lfc": -2.3754,
+        "delta_lfc": -6.1416,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000135409",
+        "symbol": "AMHR2",
+        "baseMean": 9.9,
+        "padj": 0.001303,
+        "original_lfc": 4.7221,
+        "patched_lfc": -1.1402,
+        "delta_lfc": -5.8622,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000186092",
+        "symbol": "OR4F5",
+        "baseMean": 1.3,
+        "padj": 1.461e-09,
+        "original_lfc": -1.2123,
+        "patched_lfc": -6.9298,
+        "delta_lfc": -5.7175,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000166863",
+        "symbol": "TAC3",
+        "baseMean": 9.9,
+        "padj": 7.644e-07,
+        "original_lfc": 4.0158,
+        "patched_lfc": -1.6083,
+        "delta_lfc": -5.6241,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000282651",
+        "symbol": "IGHV5-10-1",
+        "baseMean": 1.9,
+        "padj": 2.427e-11,
+        "original_lfc": 9.8265,
+        "patched_lfc": 4.2307,
+        "delta_lfc": -5.5958,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000236959",
+        "symbol": "SULT1D1P",
+        "baseMean": 0.7,
+        "padj": 0.03521,
+        "original_lfc": -0.1007,
+        "patched_lfc": -5.6837,
+        "delta_lfc": -5.583,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000243709",
+        "symbol": "LEFTY1",
+        "baseMean": 22.3,
+        "padj": 2.6e-14,
+        "original_lfc": 3.3106,
+        "patched_lfc": -2.0333,
+        "delta_lfc": -5.3439,
+        "sign_flip": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0185",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s43587-024-00635-x",
+  "pmcid": "PMC11333293",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE255864",
+  "source_data_accession": "GSE255864",
+  "input_sha256": "b0f7cd7155866c48e503333c0e1bc40da944d3732d515fbf3ccd3476d94c46dc",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Ortega-Molina A, Lebrero-Fernández C, Sanz A, et al. (2024). A mild increase in nutrient signaling to mTORC1 in mice leads to parenchymal damage, myeloid inflammation and shortened lifespan. Nature Aging.",
+    "doi": "10.1038/s43587-024-00635-x",
+    "pmcid": "PMC11333293",
+    "data_accession": "GSE255864",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11333293_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "b0f7cd7155866c48e503333c0e1bc40da944d3732d515fbf3ccd3476d94c46dc",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11333293.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "38849535",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC11333293/replay_PMC11333293.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "NIA kidney aging cohort (GSE255864, 20 WT mice = 10 young [4mo: 5M+5F] vs 10 old [25mo: 5M+5F]): primary sex-pooled ~ age (10 old vs 10 young, filter rowSums(cnt > 10) >= 10, DESeq2 v1.40.2 + apeglm) supported by Reporting Summary (MOESM2_ESM.pdf p.1 checking 'n/a' for covariates tested), Methods/GEO filter >=10 samples, and Fig. 3D forensic GSEA NES matc...",
+    "primary_contrast": "age_old_vs_young",
+    "n_genes_tested": 20694,
+    "n_replaced": 19,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 20
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 2058,
+    "n_sig_delta_ge_1": 7,
+    "n_sig_same_sign": 7,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 0,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 3.085,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.393,
+      "voom_med_err_fixed": 0.693,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "5/7 (71.4%)",
+          "spearman_bug_vs_fix": "0.9456 -> 0.9351"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "6/7 (85.7%)",
+          "spearman_bug_vs_fix": "0.9439 -> 0.9193"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "6/7 (85.7%)",
+          "spearman_bug_vs_fix": "0.7965 -> 0.8035"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "7/7 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSMUSG00000104213",
+        "symbol": "ENSMUSG00000104213",
+        "baseMean": 22.7,
+        "padj": 0.02971,
+        "original_lfc": 4.1887,
+        "patched_lfc": 1.1037,
+        "delta_lfc": -3.085,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000096833",
+        "symbol": "ENSMUSG00000096833",
+        "baseMean": 30.8,
+        "padj": 3.175e-07,
+        "original_lfc": 5.8579,
+        "patched_lfc": 3.3046,
+        "delta_lfc": -2.5533,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000076695",
+        "symbol": "Ighv1-18",
+        "baseMean": 32.1,
+        "padj": 3.304e-05,
+        "original_lfc": 4.7442,
+        "patched_lfc": 2.3481,
+        "delta_lfc": -2.3961,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000094420",
+        "symbol": "Igkv10-96",
+        "baseMean": 110.1,
+        "padj": 1.292e-14,
+        "original_lfc": 5.2312,
+        "patched_lfc": 3.0529,
+        "delta_lfc": -2.1784,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000093861",
+        "symbol": "Igkv1-110",
+        "baseMean": 190.1,
+        "padj": 0.000235,
+        "original_lfc": 3.6415,
+        "patched_lfc": 1.5551,
+        "delta_lfc": -2.0864,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000096490",
+        "symbol": "Igkv10-94",
+        "baseMean": 38.0,
+        "padj": 6.532e-10,
+        "original_lfc": 4.2691,
+        "patched_lfc": 2.6592,
+        "delta_lfc": -1.6099,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000095571",
+        "symbol": "ENSMUSG00000095571",
+        "baseMean": 25.3,
+        "padj": 3.444e-14,
+        "original_lfc": 5.0918,
+        "patched_lfc": 3.8288,
+        "delta_lfc": -1.263,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000074934",
+        "symbol": "Grem1",
+        "baseMean": 82.8,
+        "padj": 2.269e-28,
+        "original_lfc": 4.4919,
+        "patched_lfc": 3.6769,
+        "delta_lfc": -0.8149,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000031710",
+        "symbol": "Ucp1",
+        "baseMean": 2636.0,
+        "padj": 0.03874,
+        "original_lfc": 0.0319,
+        "patched_lfc": 0.0391,
+        "delta_lfc": 0.0072,
+        "sign_flip": false
+      }
+    ]
+  }
+}

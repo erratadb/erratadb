@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0184",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3389/fimmu.2024.1290523",
+  "pmcid": "PMC10894962",
+  "source_repo_url": "https://github.com/jonathandlee12/covid19-brain-lnc",
+  "source_data_accession": "Open-data supplement (PMC10894962)",
+  "input_sha256": "01e952099619af238f9ffc9b2c7646b50045495b499bb5b3bcfa65c39e390a78",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Lee JD, Solomon IH, Slack FJ, et al. (2024). Cognition-associated long noncoding RNAs are dysregulated upon severe COVID-19. Frontiers in Immunology.",
+    "doi": "10.3389/fimmu.2024.1290523",
+    "pmcid": "PMC10894962",
+    "data_accession": "Open-data supplement (PMC10894962)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10894962_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "01e952099619af238f9ffc9b2c7646b50045495b499bb5b3bcfa65c39e390a78",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10894962.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "38410515",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10894962/replay_PMC10894962.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ treatment (author covid19_lncrna_rscripts_final.Rmd L118-137: ICU/VENT n=9, Control n=23, COVID-19 n=22; lfcShrink(dds=rnaseq_dds, coef=3) [default type='apeglm' -> COVID-19 vs ICU/VENT])",
+    "primary_contrast": "primary_covid_vs_icuvent",
+    "n_genes_tested": 24510,
+    "n_replaced": 653,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 54
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 930,
+    "n_sig_delta_ge_1": 7,
+    "n_sig_same_sign": 6,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 6,
+    "max_abs_delta_sig": 4.0935,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.764,
+      "voom_med_err_fixed": 0.334,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "7/7 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "-0.128 -> 0.3651"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "6/7 (85.7%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.0148 -> 0.4595"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "6/7 (85.7%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.4189 -> 0.5961"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "7/7 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000206505",
+        "symbol": "ENSG00000206505",
+        "baseMean": 118.6,
+        "padj": 0.0005358,
+        "original_lfc": 0.0,
+        "patched_lfc": 4.0935,
+        "delta_lfc": 4.0935,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000160471",
+        "symbol": "COX6B2",
+        "baseMean": 15.0,
+        "padj": 0.01485,
+        "original_lfc": 1.8595,
+        "patched_lfc": -0.7928,
+        "delta_lfc": -2.6524,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000105366",
+        "symbol": "SIGLEC8",
+        "baseMean": 29.5,
+        "padj": 0.04561,
+        "original_lfc": 2.6166,
+        "patched_lfc": 0.7841,
+        "delta_lfc": -1.8326,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000237973",
+        "symbol": "MTCO1P12",
+        "baseMean": 92.1,
+        "padj": 0.02162,
+        "original_lfc": -3.4237,
+        "patched_lfc": -1.707,
+        "delta_lfc": 1.7167,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000266844",
+        "symbol": "MBP-AS1",
+        "baseMean": 18.3,
+        "padj": 0.004308,
+        "original_lfc": 3.9456,
+        "patched_lfc": 2.5015,
+        "delta_lfc": -1.4441,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000160781",
+        "symbol": "PAQR6",
+        "baseMean": 1064.1,
+        "padj": 0.03804,
+        "original_lfc": 2.1669,
+        "patched_lfc": 0.8664,
+        "delta_lfc": -1.3005,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000197971",
+        "symbol": "MBP",
+        "baseMean": 59547.9,
+        "padj": 0.01362,
+        "original_lfc": 2.591,
+        "patched_lfc": 1.4757,
+        "delta_lfc": -1.1153,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000263740",
+        "symbol": "RN7SL4P",
+        "baseMean": 4602.0,
+        "padj": 0.0002961,
+        "original_lfc": 3.1239,
+        "patched_lfc": 2.1341,
+        "delta_lfc": -0.9899,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000180354",
+        "symbol": "MTURN",
+        "baseMean": 18690.3,
+        "padj": 0.01231,
+        "original_lfc": 1.709,
+        "patched_lfc": 0.8749,
+        "delta_lfc": -0.8341,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000126709",
+        "symbol": "IFI6",
+        "baseMean": 329.8,
+        "padj": 0.0337,
+        "original_lfc": 1.4397,
+        "patched_lfc": 0.7951,
+        "delta_lfc": -0.6446,
+        "sign_flip": false
+      }
+    ]
+  }
+}

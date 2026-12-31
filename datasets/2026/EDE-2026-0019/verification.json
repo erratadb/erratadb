@@ -1,0 +1,107 @@
+{
+  "badge": "verified",
+  "container_image": "erratadb-sandbox-py:local",
+  "container_image_digest": "sha256:3bbe1ddbbd8d904b24e766fc2a758556a9d2f06f03b5b5051a258c8e1651e1a3",
+  "copy_lint_passed": true,
+  "entry_id": "EDE-2026-0019",
+  "evidence_table": {
+    "caption": "Cohorts: COAD_Illumina_GA: 0/2 (2 disc.); COAD_control: 24/24 (0 disc.) (log2(CPM+1)).",
+    "headers": [
+      "Sample ID",
+      "Cohort",
+      "Deposited SEX",
+      "Marker Profile",
+      "XIST log2CPM",
+      "Y-core med."
+    ],
+    "rows": [
+      [
+        "TCGA-CM-5868-01A",
+        "COAD_control",
+        "F",
+        "Concordant XX",
+        "7.78",
+        "0.00"
+      ],
+      [
+        "TCGA-CM-6165-01A",
+        "COAD_control",
+        "M",
+        "Concordant XY",
+        "0.07",
+        "5.44"
+      ],
+      [
+        "TCGA-AA-3956-01A",
+        "COAD_control",
+        "M",
+        "Concordant XY",
+        "0.00",
+        "3.67"
+      ],
+      [
+        "TCGA-AA-3664-01A",
+        "COAD_Illumina_GA",
+        "F",
+        "Discordant XY (Y+ / low XIST)",
+        "0.84",
+        "2.92"
+      ],
+      [
+        "TCGA-AA-3695-01A",
+        "COAD_Illumina_GA",
+        "F",
+        "Discordant XY (Y+ / low XIST)",
+        "0.70",
+        "1.98"
+      ]
+    ]
+  },
+  "executed_at": "2026-12-31T06:39:04Z",
+  "execution_mode": "isolated_docker_no_net",
+  "input_digests": {
+    "entry_json_sha256": "6e4b52b3bbbed1ed2f3ece2ed784b6cfccf052b853b13668dfbd03e487258b36",
+    "slice_json_sha256": "1a157c75eb2d2725622001fc3a34804c63ac070493e42c06ad885bbfe51314df",
+    "sources_manifest_sha256": "3f650670811037cf3fe4f465e02036063de9e04a6637a6bc7d5afaeeac9c2df2",
+    "verifier_sha256": "414a03f2bb76e68fe2679bf358678b5cdb38d771a7771bb80a6df2981a945386"
+  },
+  "metrics": {
+    "ambiguous_samples": 0,
+    "by_group": {
+      "COAD_Illumina_GA": {
+        "ambiguous": 0,
+        "concordant": 0,
+        "discordant": 2,
+        "total": 2
+      },
+      "COAD_control": {
+        "ambiguous": 0,
+        "concordant": 24,
+        "discordant": 0,
+        "total": 24
+      }
+    },
+    "concordant_samples": 24,
+    "discordance_rate": 0.0769,
+    "discordant_f_to_xy": 2,
+    "discordant_m_to_xx": 0,
+    "discordant_samples": 2,
+    "evaluable_samples": 26,
+    "total_samples": 26,
+    "xx_xy_axis_gap_lcpm": 5.182
+  },
+  "network_disabled": true,
+  "profile": "sex-label-mismatch-v1",
+  "reproduced": true,
+  "runner_identity": "github-actions:52917079816",
+  "schema_version": "1.0",
+  "integrity": {
+    "report_sha256": "dd22e037b5425fba328b94eb994bfd656228c92689a6999109cfcb787121d55c",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "rG1e3GmuFA6z5ViaHXgQPrLSgBBlgzvsTnHgVGhMMxyiFpPTb/DmJBUwz/Rv2B+bEa0tpgrBPkpyAGTeUo7hCg==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "e61bb05745411201734357fcfbef14929e3fb8276dfa1502847ecc808e07850e",
+    "runner_identity": "github-actions:52917079816",
+    "git_commit_sha": "fd671b5960ddaf146321a4cf8b3541ad9b8152ba"
+  }
+}

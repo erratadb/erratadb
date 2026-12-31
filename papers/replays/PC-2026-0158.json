@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0158",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1186/s10020-023-00664-z",
+  "pmcid": "PMC10201779",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE134719",
+  "source_data_accession": "GSE134719, GSE149739, GSE69556",
+  "input_sha256": "07b83c8dc7732e954a2d433652dfe7cefdde42ab0579f564ef5170ab638924d9",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Wilk EJ, Howton TC, Fisher JL, et al. (2023). Prioritized polycystic kidney disease drug targets and repurposing candidates from pre-cystic and cystic mouse Pkd2 model gene expression reversion. Molecular Medicine.",
+    "doi": "10.1186/s10020-023-00664-z",
+    "pmcid": "PMC10201779",
+    "data_accession": "GSE134719, GSE149739, GSE69556",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10201779_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "07b83c8dc7732e954a2d433652dfe7cefdde42ab0579f564ef5170ab638924d9",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10201779.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "37217845",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10201779/replay_PMC10201779.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ Genotype (11 Pdk2KO vs 12 wildtype, ref='wildtype'; verbatim salmon2dds + deseq2_analyses.Rmd L383-407)",
+    "primary_contrast": "Pdk2KO_vs_wildtype_p28_GSE134719",
+    "n_genes_tested": 25181,
+    "n_replaced": 106,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 23
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 17352,
+    "n_sig_delta_ge_1": 25,
+    "n_sig_same_sign": 22,
+    "n_sig_flips": 4,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 3,
+    "max_abs_delta_sig": 6.2062,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.275,
+      "voom_med_err_fixed": 1.062,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "23/25 (92.0%)",
+          "flip_agree": "4/4 (100.0%)",
+          "spearman_bug_vs_fix": "0.8088 -> 0.8186"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "23/25 (92.0%)",
+          "flip_agree": "4/4 (100.0%)",
+          "spearman_bug_vs_fix": "0.8499 -> 0.8193"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "24/25 (96.0%)",
+          "flip_agree": "4/4 (100.0%)",
+          "spearman_bug_vs_fix": "0.5714 -> 0.6589"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "25/25 (100.0%)",
+          "flip_agree": "4/4 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSMUSG00000075604",
+        "symbol": "ENSMUSG00000075604",
+        "baseMean": 8.8,
+        "padj": 9.72e-08,
+        "original_lfc": 13.3147,
+        "patched_lfc": 7.1085,
+        "delta_lfc": -6.2062,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000026751",
+        "symbol": "Nr5a1",
+        "baseMean": 1.7,
+        "padj": 0.03825,
+        "original_lfc": 7.5632,
+        "patched_lfc": 1.563,
+        "delta_lfc": -6.0002,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000024365",
+        "symbol": "Cyp21a1",
+        "baseMean": 12.7,
+        "padj": 2.059e-08,
+        "original_lfc": 9.617,
+        "patched_lfc": 3.6277,
+        "delta_lfc": -5.9892,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000027871",
+        "symbol": "Hsd3b1",
+        "baseMean": 18.9,
+        "padj": 0.000761,
+        "original_lfc": 8.6018,
+        "patched_lfc": 2.6264,
+        "delta_lfc": -5.9754,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000027350",
+        "symbol": "Chgb",
+        "baseMean": 5.4,
+        "padj": 0.007933,
+        "original_lfc": 6.9441,
+        "patched_lfc": 1.1404,
+        "delta_lfc": -5.8038,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000032323",
+        "symbol": "Cyp11a1",
+        "baseMean": 9.7,
+        "padj": 3.113e-05,
+        "original_lfc": 7.9569,
+        "patched_lfc": 2.4338,
+        "delta_lfc": -5.5231,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000021194",
+        "symbol": "Chga",
+        "baseMean": 5.4,
+        "padj": 1.809e-05,
+        "original_lfc": 7.3658,
+        "patched_lfc": 1.9857,
+        "delta_lfc": -5.3801,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000031574",
+        "symbol": "Star",
+        "baseMean": 125.1,
+        "padj": 0.01473,
+        "original_lfc": 4.6537,
+        "patched_lfc": 0.6079,
+        "delta_lfc": -4.0458,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000005716",
+        "symbol": "Pvalb",
+        "baseMean": 435.3,
+        "padj": 0.0001674,
+        "original_lfc": -7.4013,
+        "patched_lfc": -3.879,
+        "delta_lfc": 3.5222,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000054459",
+        "symbol": "Vsnl1",
+        "baseMean": 2.5,
+        "padj": 0.01953,
+        "original_lfc": 2.2241,
+        "patched_lfc": -1.1311,
+        "delta_lfc": -3.3552,
+        "sign_flip": true
+      }
+    ]
+  }
+}

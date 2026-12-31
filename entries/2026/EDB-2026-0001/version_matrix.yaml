@@ -1,0 +1,2014 @@
+schema_version: '1.0'
+entry_id: EDB-2026-0001
+effective_affected_ranges:
+- <1.55.6
+open_ended_until_fixed: true
+first_affected_version: 1.40.2
+fixed_in_devel_version: 1.55.6
+latest_upstream_version: 1.54.2
+latest_devel_version: 1.55.19
+last_upstream_check_at: '2026-12-27T12:44:31Z'
+tested_versions:
+- version: 1.40.2
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:20:37Z'
+  method: backtest_bisect
+  bioc_release: '3.17'
+  released_at: '2023-04-26'
+  expected_value: 1.87
+  actual_value: 0.0146
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8554
+  workaround_value: 1.87
+  discrepancy_resolved: true
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: true
+    wald_mle_lfc: 1.9114
+    wald_padj: '1.19e-17'
+    reported_lfc: 0.0146
+    expected_lfc: 1.87
+    reported_svalue: '0.184'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.31'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '6.89e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: true
+    wald_mle_lfc: 0.0503
+    wald_padj: '0.941'
+    reported_lfc: 3.9962
+    expected_lfc: 0.0483
+    reported_svalue: '9.44e-225'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.14e-127'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: true
+    wald_mle_lfc: 1.4851
+    wald_padj: '9.68e-17'
+    reported_lfc: -4.4174
+    expected_lfc: 1.4548
+    reported_svalue: '7.89e-149'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '0'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00867'
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 1.42.1
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:20:37Z'
+  method: backtest_bisect
+  bioc_release: '3.18'
+  released_at: '2023-10-25'
+  expected_value: 1.87
+  actual_value: 0.0146
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8554
+  workaround_value: 1.87
+  discrepancy_resolved: true
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: true
+    wald_mle_lfc: 1.9114
+    wald_padj: '1.19e-17'
+    reported_lfc: 0.0146
+    expected_lfc: 1.87
+    reported_svalue: '0.184'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.31'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '6.89e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: true
+    wald_mle_lfc: 0.0503
+    wald_padj: '0.941'
+    reported_lfc: 3.9962
+    expected_lfc: 0.0483
+    reported_svalue: '9.44e-225'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.14e-127'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: true
+    wald_mle_lfc: 1.4851
+    wald_padj: '9.68e-17'
+    reported_lfc: -4.4174
+    expected_lfc: 1.4548
+    reported_svalue: '7.89e-149'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '0'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00867'
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 1.44.0
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:20:37Z'
+  method: backtest_bisect
+  bioc_release: '3.19'
+  released_at: '2024-05-01'
+  expected_value: 1.87
+  actual_value: 0.0146
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8554
+  workaround_value: 1.87
+  discrepancy_resolved: true
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: true
+    wald_mle_lfc: 1.9114
+    wald_padj: '1.19e-17'
+    reported_lfc: 0.0146
+    expected_lfc: 1.87
+    reported_svalue: '0.184'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.31'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: true
+    wald_mle_lfc: 0.0503
+    wald_padj: '0.941'
+    reported_lfc: 3.9962
+    expected_lfc: 0.0483
+    reported_svalue: '9.44e-225'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.14e-127'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: true
+    wald_mle_lfc: 1.4851
+    wald_padj: '9.68e-17'
+    reported_lfc: -4.4174
+    expected_lfc: 1.4548
+    reported_svalue: '7.89e-149'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '0'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 1.46.0
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:14:09Z'
+  method: sandbox_docker
+  bioc_release: '3.20'
+  released_at: '2024-10-30'
+  expected_value: 1.87
+  actual_value: 0.0146
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8554
+  workaround_value: 1.87
+  discrepancy_resolved: true
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: true
+    wald_mle_lfc: 1.9114
+    wald_padj: '1.19e-17'
+    reported_lfc: 0.0146
+    expected_lfc: 1.87
+    reported_svalue: '0.184'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.31'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: true
+    wald_mle_lfc: 0.0503
+    wald_padj: '0.941'
+    reported_lfc: 3.9962
+    expected_lfc: 0.0483
+    reported_svalue: '9.44e-225'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.14e-127'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: true
+    wald_mle_lfc: 1.4851
+    wald_padj: '9.68e-17'
+    reported_lfc: -4.4174
+    expected_lfc: 1.4548
+    reported_svalue: '7.89e-149'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '0'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 1.48.2
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:20:37Z'
+  method: backtest_bisect
+  bioc_release: '3.21'
+  released_at: '2025-04-16'
+  expected_value: 1.87
+  actual_value: 0.0146
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8554
+  workaround_value: 1.87
+  discrepancy_resolved: true
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: true
+    wald_mle_lfc: 1.9114
+    wald_padj: '1.19e-17'
+    reported_lfc: 0.0146
+    expected_lfc: 1.87
+    reported_svalue: '0.184'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.31'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: true
+    wald_mle_lfc: 0.0503
+    wald_padj: '0.941'
+    reported_lfc: 3.9962
+    expected_lfc: 0.0483
+    reported_svalue: '9.44e-225'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.14e-127'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: true
+    wald_mle_lfc: 1.4851
+    wald_padj: '9.68e-17'
+    reported_lfc: -4.4174
+    expected_lfc: 1.4548
+    reported_svalue: '7.89e-149'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '0'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 1.50.2
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:20:37Z'
+  method: backtest_bisect
+  bioc_release: '3.22'
+  released_at: '2025-10-30'
+  expected_value: 1.87
+  actual_value: 0.0146
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8554
+  workaround_value: 1.87
+  discrepancy_resolved: true
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: true
+    wald_mle_lfc: 1.9114
+    wald_padj: '1.19e-17'
+    reported_lfc: 0.0146
+    expected_lfc: 1.87
+    reported_svalue: '0.184'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.31'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: true
+    wald_mle_lfc: 0.0503
+    wald_padj: '0.941'
+    reported_lfc: 3.9962
+    expected_lfc: 0.0483
+    reported_svalue: '9.44e-225'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.14e-127'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: true
+    wald_mle_lfc: 1.4851
+    wald_padj: '9.68e-17'
+    reported_lfc: -4.4174
+    expected_lfc: 1.4548
+    reported_svalue: '7.89e-149'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '0'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 1.52.0
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:20:37Z'
+  method: backtest_bisect
+  bioc_release: '3.23'
+  released_at: '2026-04-29'
+  expected_value: 1.87
+  actual_value: 0.0146
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8554
+  workaround_value: 1.87
+  discrepancy_resolved: true
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: true
+    wald_mle_lfc: 1.9114
+    wald_padj: '1.19e-17'
+    reported_lfc: 0.0146
+    expected_lfc: 1.87
+    reported_svalue: '0.184'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.31'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: true
+    wald_mle_lfc: 0.0503
+    wald_padj: '0.941'
+    reported_lfc: 3.9962
+    expected_lfc: 0.0483
+    reported_svalue: '9.44e-225'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.14e-127'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: true
+    wald_mle_lfc: 1.4851
+    wald_padj: '9.68e-17'
+    reported_lfc: -4.4174
+    expected_lfc: 1.4548
+    reported_svalue: '7.89e-149'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '0'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 1.54.2
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:20:37Z'
+  method: backtest_bisect
+  bioc_release: '3.24'
+  released_at: '2026-11-26'
+  expected_value: 1.87
+  actual_value: 0.0146
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8554
+  workaround_value: 1.87
+  discrepancy_resolved: true
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: true
+    wald_mle_lfc: 1.9114
+    wald_padj: '1.19e-17'
+    reported_lfc: 0.0146
+    expected_lfc: 1.87
+    reported_svalue: '0.184'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.31'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: true
+    wald_mle_lfc: 0.0503
+    wald_padj: '0.941'
+    reported_lfc: 3.9962
+    expected_lfc: 0.0483
+    reported_svalue: '9.44e-225'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.14e-127'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: true
+    wald_mle_lfc: 1.4851
+    wald_padj: '9.68e-17'
+    reported_lfc: -4.4174
+    expected_lfc: 1.4548
+    reported_svalue: '7.89e-149'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '0'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  opt_in_fix_available: true
+  opt_in_fix_arg: useReplaced = TRUE
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 1.55.0
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: backtest_bisect
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-11-23'
+  expected_value: 1.87
+  actual_value: 0.0146
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8554
+  workaround_value: 1.87
+  discrepancy_resolved: true
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: true
+    wald_mle_lfc: 1.9114
+    wald_padj: '1.19e-17'
+    reported_lfc: 0.0146
+    expected_lfc: 1.87
+    reported_svalue: '0.184'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.31'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: true
+    wald_mle_lfc: 0.0503
+    wald_padj: '0.941'
+    reported_lfc: 3.9962
+    expected_lfc: 0.0483
+    reported_svalue: '9.44e-225'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.14e-127'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: true
+    wald_mle_lfc: 1.4851
+    wald_padj: '9.68e-17'
+    reported_lfc: -4.4174
+    expected_lfc: 1.4548
+    reported_svalue: '7.89e-149'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '0'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit aab955ac: bump x.y.z version to odd y following creation of
+    RELEASE_3_24 branch'
+- version: 1.55.1
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: backtest_bisect
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-11-28'
+  expected_value: 1.87
+  actual_value: 0.0146
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8554
+  workaround_value: 1.87
+  discrepancy_resolved: true
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: true
+    wald_mle_lfc: 1.9114
+    wald_padj: '1.19e-17'
+    reported_lfc: 0.0146
+    expected_lfc: 1.87
+    reported_svalue: '0.184'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.31'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: true
+    wald_mle_lfc: 0.0503
+    wald_padj: '0.941'
+    reported_lfc: 3.9962
+    expected_lfc: 0.0483
+    reported_svalue: '9.44e-225'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.14e-127'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: true
+    wald_mle_lfc: 1.4851
+    wald_padj: '9.68e-17'
+    reported_lfc: -4.4174
+    expected_lfc: 1.4548
+    reported_svalue: '7.89e-149'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '0'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  opt_in_fix_available: true
+  opt_in_fix_arg: useReplaced = TRUE
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit 0bbdc838: addressing lfcShrink behavior around replaced counts,
+    fixes #136'
+- version: 1.55.2
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: backtest_bisect
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-12-02'
+  expected_value: 1.87
+  actual_value: 0.0146
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8554
+  workaround_value: 1.87
+  discrepancy_resolved: true
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: true
+    wald_mle_lfc: 1.9114
+    wald_padj: '1.19e-17'
+    reported_lfc: 0.0146
+    expected_lfc: 1.87
+    reported_svalue: '0.184'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.31'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: true
+    wald_mle_lfc: 0.0503
+    wald_padj: '0.941'
+    reported_lfc: 3.9962
+    expected_lfc: 0.0483
+    reported_svalue: '9.44e-225'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.14e-127'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: true
+    wald_mle_lfc: 1.4851
+    wald_padj: '9.68e-17'
+    reported_lfc: -4.4174
+    expected_lfc: 1.4548
+    reported_svalue: '7.89e-149'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '0'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  opt_in_fix_available: true
+  opt_in_fix_arg: useReplaced = TRUE
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit aaf09d06: adding additional warnings and messages about potential
+    model fit issues'
+- version: 1.55.3
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: backtest_bisect
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-12-02'
+  expected_value: 1.87
+  actual_value: 0.0146
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8554
+  workaround_value: 1.87
+  discrepancy_resolved: true
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: true
+    wald_mle_lfc: 1.9114
+    wald_padj: '1.19e-17'
+    reported_lfc: 0.0146
+    expected_lfc: 1.87
+    reported_svalue: '0.184'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.31'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: true
+    wald_mle_lfc: 0.0503
+    wald_padj: '0.941'
+    reported_lfc: 3.9962
+    expected_lfc: 0.0483
+    reported_svalue: '9.44e-225'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.14e-127'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: true
+    wald_mle_lfc: 1.4851
+    wald_padj: '9.68e-17'
+    reported_lfc: -4.4174
+    expected_lfc: 1.4548
+    reported_svalue: '7.89e-149'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '0'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  opt_in_fix_available: true
+  opt_in_fix_arg: useReplaced = TRUE
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit b91462fc: version bump with NEWS'
+- version: 1.55.4
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: backtest_bisect
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-12-15'
+  expected_value: 1.87
+  actual_value: 0.0146
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8554
+  workaround_value: 1.87
+  discrepancy_resolved: true
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: true
+    wald_mle_lfc: 1.9114
+    wald_padj: '1.19e-17'
+    reported_lfc: 0.0146
+    expected_lfc: 1.87
+    reported_svalue: '0.184'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.31'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: true
+    wald_mle_lfc: 0.0503
+    wald_padj: '0.941'
+    reported_lfc: 3.9962
+    expected_lfc: 0.0483
+    reported_svalue: '9.44e-225'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.14e-127'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: true
+    wald_mle_lfc: 1.4851
+    wald_padj: '9.68e-17'
+    reported_lfc: -4.4174
+    expected_lfc: 1.4548
+    reported_svalue: '7.89e-149'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '0'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  opt_in_fix_available: true
+  opt_in_fix_arg: useReplaced = TRUE
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit aa64fd80: version bump'
+- version: 1.55.5
+  ecosystem: bioconductor
+  status: reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: backtest_bisect
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-12-15'
+  expected_value: 1.87
+  actual_value: 0.0146
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8554
+  workaround_value: 1.87
+  discrepancy_resolved: true
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: true
+    wald_mle_lfc: 1.9114
+    wald_padj: '1.19e-17'
+    reported_lfc: 0.0146
+    expected_lfc: 1.87
+    reported_svalue: '0.184'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.31'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: true
+    wald_mle_lfc: 0.0503
+    wald_padj: '0.941'
+    reported_lfc: 3.9962
+    expected_lfc: 0.0483
+    reported_svalue: '9.44e-225'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.14e-127'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: true
+    wald_mle_lfc: 1.4851
+    wald_padj: '9.68e-17'
+    reported_lfc: -4.4174
+    expected_lfc: 1.4548
+    reported_svalue: '7.89e-149'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '0'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  opt_in_fix_available: true
+  opt_in_fix_arg: useReplaced = TRUE
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit 6d73c6a8: updating news style'
+- version: 1.55.6
+  ecosystem: bioconductor
+  status: not_reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: backtest_bisect
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-12-16'
+  expected_value: 1.87
+  actual_value: 0.0096
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8604
+  discrepancy_resolved: false
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: false
+    wald_mle_lfc: 0.0166
+    wald_padj: NA
+    reported_lfc: 0.0096
+    expected_lfc: 1.87
+    reported_svalue: '0.197'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.0243'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: false
+    wald_mle_lfc: 4.003
+    wald_padj: NA
+    reported_lfc: 3.5948
+    expected_lfc: 0.0483
+    reported_svalue: '1.80e-06'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.00e-04'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: false
+    wald_mle_lfc: -4.4306
+    wald_padj: NA
+    reported_lfc: -3.8081
+    expected_lfc: 1.4548
+    reported_svalue: '2.29e-05'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '3.55e-04'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit 53bbbab0: version bump'
+  behavior_changed: true
+  behavior_change_summary: 'Upstream behaviour changed: outputs shifted from prior
+    patched reference (1.87 -> 0.0096; confirm feature removal vs fix).'
+- version: 1.55.7
+  ecosystem: bioconductor
+  status: not_reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: backtest_bisect
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-12-16'
+  expected_value: 1.87
+  actual_value: 0.0096
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8604
+  discrepancy_resolved: false
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: false
+    wald_mle_lfc: 0.0166
+    wald_padj: NA
+    reported_lfc: 0.0096
+    expected_lfc: 1.87
+    reported_svalue: '0.197'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.0243'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: false
+    wald_mle_lfc: 4.003
+    wald_padj: NA
+    reported_lfc: 3.5948
+    expected_lfc: 0.0483
+    reported_svalue: '1.80e-06'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.00e-04'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: false
+    wald_mle_lfc: -4.4306
+    wald_padj: NA
+    reported_lfc: -3.8081
+    expected_lfc: 1.4548
+    reported_svalue: '2.29e-05'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '3.55e-04'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit 5e959060: small tweaks and new imports'
+  behavior_changed: true
+  behavior_change_summary: 'Upstream behaviour changed: outputs shifted from prior
+    patched reference (1.87 -> 0.0096; confirm feature removal vs fix).'
+- version: 1.55.8
+  ecosystem: bioconductor
+  status: not_reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: backtest_bisect
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-12-16'
+  expected_value: 1.87
+  actual_value: 0.0096
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8604
+  discrepancy_resolved: false
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: false
+    wald_mle_lfc: 0.0166
+    wald_padj: NA
+    reported_lfc: 0.0096
+    expected_lfc: 1.87
+    reported_svalue: '0.197'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.0243'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: false
+    wald_mle_lfc: 4.003
+    wald_padj: NA
+    reported_lfc: 3.5948
+    expected_lfc: 0.0483
+    reported_svalue: '1.80e-06'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.00e-04'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: false
+    wald_mle_lfc: -4.4306
+    wald_padj: NA
+    reported_lfc: -3.8081
+    expected_lfc: 1.4548
+    reported_svalue: '2.29e-05'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '3.55e-04'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit 050e50cb: update main vignette to refer to new one and skills'
+  behavior_changed: true
+  behavior_change_summary: 'Upstream behaviour changed: outputs shifted from prior
+    patched reference (1.87 -> 0.0096; confirm feature removal vs fix).'
+- version: 1.55.9
+  ecosystem: bioconductor
+  status: not_reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: backtest_bisect
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-12-17'
+  expected_value: 1.87
+  actual_value: 0.0096
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8604
+  discrepancy_resolved: false
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: false
+    wald_mle_lfc: 0.0166
+    wald_padj: NA
+    reported_lfc: 0.0096
+    expected_lfc: 1.87
+    reported_svalue: '0.197'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.0243'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: false
+    wald_mle_lfc: 4.003
+    wald_padj: NA
+    reported_lfc: 3.5948
+    expected_lfc: 0.0483
+    reported_svalue: '1.80e-06'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.00e-04'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: false
+    wald_mle_lfc: -4.4306
+    wald_padj: NA
+    reported_lfc: -3.8081
+    expected_lfc: 1.4548
+    reported_svalue: '2.29e-05'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '3.55e-04'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit 4509b0d6: change to warn outlier on fraction'
+  behavior_changed: true
+  behavior_change_summary: 'Upstream behaviour changed: outputs shifted from prior
+    patched reference (1.87 -> 0.0096; confirm feature removal vs fix).'
+- version: 1.55.10
+  ecosystem: bioconductor
+  status: not_reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: backtest_bisect
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-12-17'
+  expected_value: 1.87
+  actual_value: 0.0096
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8604
+  discrepancy_resolved: false
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: false
+    wald_mle_lfc: 0.0166
+    wald_padj: NA
+    reported_lfc: 0.0096
+    expected_lfc: 1.87
+    reported_svalue: '0.197'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.0243'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: false
+    wald_mle_lfc: 4.003
+    wald_padj: NA
+    reported_lfc: 3.5948
+    expected_lfc: 0.0483
+    reported_svalue: '1.80e-06'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.00e-04'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: false
+    wald_mle_lfc: -4.4306
+    wald_padj: NA
+    reported_lfc: -3.8081
+    expected_lfc: 1.4548
+    reported_svalue: '2.29e-05'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '3.55e-04'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit e995a016: broader skill definition'
+  behavior_changed: true
+  behavior_change_summary: 'Upstream behaviour changed: outputs shifted from prior
+    patched reference (1.87 -> 0.0096; confirm feature removal vs fix).'
+- version: 1.55.11
+  ecosystem: bioconductor
+  status: not_reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: backtest_bisect
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-12-17'
+  expected_value: 1.87
+  actual_value: 0.0096
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8604
+  discrepancy_resolved: false
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: false
+    wald_mle_lfc: 0.0166
+    wald_padj: NA
+    reported_lfc: 0.0096
+    expected_lfc: 1.87
+    reported_svalue: '0.197'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.0243'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: false
+    wald_mle_lfc: 4.003
+    wald_padj: NA
+    reported_lfc: 3.5948
+    expected_lfc: 0.0483
+    reported_svalue: '1.80e-06'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.00e-04'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: false
+    wald_mle_lfc: -4.4306
+    wald_padj: NA
+    reported_lfc: -3.8081
+    expected_lfc: 1.4548
+    reported_svalue: '2.29e-05'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '3.55e-04'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit eca76c9d: better grid search for some low dispersion genes,
+    thx to Jaret Arnold @musharna'
+  behavior_changed: true
+  behavior_change_summary: 'Upstream behaviour changed: outputs shifted from prior
+    patched reference (1.87 -> 0.0096; confirm feature removal vs fix).'
+- version: 1.55.12
+  ecosystem: bioconductor
+  status: not_reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: backtest_bisect
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-12-17'
+  expected_value: 1.87
+  actual_value: 0.0096
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8604
+  discrepancy_resolved: false
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: false
+    wald_mle_lfc: 0.0166
+    wald_padj: NA
+    reported_lfc: 0.0096
+    expected_lfc: 1.87
+    reported_svalue: '0.197'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.0243'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: false
+    wald_mle_lfc: 4.003
+    wald_padj: NA
+    reported_lfc: 3.5948
+    expected_lfc: 0.0483
+    reported_svalue: '1.80e-06'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.00e-04'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: false
+    wald_mle_lfc: -4.4306
+    wald_padj: NA
+    reported_lfc: -3.8081
+    expected_lfc: 1.4548
+    reported_svalue: '2.29e-05'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '3.55e-04'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit 2a532a38: Cook''s: robust Huber EB dispersion, leverage-based
+    eligibility'
+  behavior_changed: true
+  behavior_change_summary: 'Upstream behaviour changed: outputs shifted from prior
+    patched reference (1.87 -> 0.0096; confirm feature removal vs fix).'
+- version: 1.55.13
+  ecosystem: bioconductor
+  status: not_reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: backtest_bisect
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-12-18'
+  expected_value: 1.87
+  actual_value: 0.0096
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8604
+  discrepancy_resolved: false
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: false
+    wald_mle_lfc: 0.0166
+    wald_padj: NA
+    reported_lfc: 0.0096
+    expected_lfc: 1.87
+    reported_svalue: '0.197'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.0243'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: false
+    wald_mle_lfc: 4.003
+    wald_padj: NA
+    reported_lfc: 3.5948
+    expected_lfc: 0.0483
+    reported_svalue: '1.80e-06'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.00e-04'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: false
+    wald_mle_lfc: -4.4306
+    wald_padj: NA
+    reported_lfc: -3.8081
+    expected_lfc: 1.4548
+    reported_svalue: '2.29e-05'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '3.55e-04'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit ec4c618b: version bump'
+  behavior_changed: true
+  behavior_change_summary: 'Upstream behaviour changed: outputs shifted from prior
+    patched reference (1.87 -> 0.0096; confirm feature removal vs fix).'
+- version: 1.55.14
+  ecosystem: bioconductor
+  status: not_reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: backtest_bisect
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-12-18'
+  expected_value: 1.87
+  actual_value: 0.0096
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8604
+  discrepancy_resolved: false
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: false
+    wald_mle_lfc: 0.0166
+    wald_padj: NA
+    reported_lfc: 0.0096
+    expected_lfc: 1.87
+    reported_svalue: '0.197'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.0243'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: false
+    wald_mle_lfc: 4.003
+    wald_padj: NA
+    reported_lfc: 3.5948
+    expected_lfc: 0.0483
+    reported_svalue: '1.80e-06'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.00e-04'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: false
+    wald_mle_lfc: -4.4306
+    wald_padj: NA
+    reported_lfc: -3.8081
+    expected_lfc: 1.4548
+    reported_svalue: '2.29e-05'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '3.55e-04'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit bf64ec08: plotGeneOutlier y axis labels'
+  behavior_changed: true
+  behavior_change_summary: 'Upstream behaviour changed: outputs shifted from prior
+    patched reference (1.87 -> 0.0096; confirm feature removal vs fix).'
+- version: 1.55.15
+  ecosystem: bioconductor
+  status: not_reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: backtest_bisect
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-12-18'
+  expected_value: 1.87
+  actual_value: 0.0096
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8604
+  discrepancy_resolved: false
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: false
+    wald_mle_lfc: 0.0166
+    wald_padj: NA
+    reported_lfc: 0.0096
+    expected_lfc: 1.87
+    reported_svalue: '0.197'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.0243'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: false
+    wald_mle_lfc: 4.003
+    wald_padj: NA
+    reported_lfc: 3.5948
+    expected_lfc: 0.0483
+    reported_svalue: '1.80e-06'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.00e-04'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: false
+    wald_mle_lfc: -4.4306
+    wald_padj: NA
+    reported_lfc: -3.8081
+    expected_lfc: 1.4548
+    reported_svalue: '2.29e-05'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '3.55e-04'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit 997e7bb3: updating skills and vignette'
+  behavior_changed: true
+  behavior_change_summary: 'Upstream behaviour changed: outputs shifted from prior
+    patched reference (1.87 -> 0.0096; confirm feature removal vs fix).'
+- version: 1.55.16
+  ecosystem: bioconductor
+  status: not_reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: backtest_bisect
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-12-19'
+  expected_value: 1.87
+  actual_value: 0.0096
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8604
+  discrepancy_resolved: false
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: false
+    wald_mle_lfc: 0.0166
+    wald_padj: NA
+    reported_lfc: 0.0096
+    expected_lfc: 1.87
+    reported_svalue: '0.197'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.0243'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: false
+    wald_mle_lfc: 4.003
+    wald_padj: NA
+    reported_lfc: 3.5948
+    expected_lfc: 0.0483
+    reported_svalue: '1.80e-06'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.00e-04'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: false
+    wald_mle_lfc: -4.4306
+    wald_padj: NA
+    reported_lfc: -3.8081
+    expected_lfc: 1.4548
+    reported_svalue: '2.29e-05'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '3.55e-04'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit fa8139fe: tightening the skill'
+  behavior_changed: true
+  behavior_change_summary: 'Upstream behaviour changed: outputs shifted from prior
+    patched reference (1.87 -> 0.0096; confirm feature removal vs fix).'
+- version: 1.55.17
+  ecosystem: bioconductor
+  status: not_reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: backtest_bisect
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-12-19'
+  expected_value: 1.87
+  actual_value: 0.0096
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8604
+  discrepancy_resolved: false
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: false
+    wald_mle_lfc: 0.0166
+    wald_padj: NA
+    reported_lfc: 0.0096
+    expected_lfc: 1.87
+    reported_svalue: '0.197'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.0243'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: false
+    wald_mle_lfc: 4.003
+    wald_padj: NA
+    reported_lfc: 3.5948
+    expected_lfc: 0.0483
+    reported_svalue: '1.80e-06'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '1.00e-04'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: false
+    wald_mle_lfc: -4.4306
+    wald_padj: NA
+    reported_lfc: -3.8081
+    expected_lfc: 1.4548
+    reported_svalue: '2.29e-05'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '3.55e-04'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit ddc7ab08: Cook''s: trend at robust mean, fit to other samples
+    for left-out counts'
+  behavior_changed: true
+  behavior_change_summary: 'Upstream behaviour changed: outputs shifted from prior
+    patched reference (1.87 -> 0.0096; confirm feature removal vs fix).'
+- version: 1.55.18
+  ecosystem: bioconductor
+  status: not_reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: backtest_bisect
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-12-20'
+  expected_value: 1.87
+  actual_value: 0.0096
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8604
+  discrepancy_resolved: false
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: false
+    wald_mle_lfc: 0.0166
+    wald_padj: NA
+    reported_lfc: 0.0096
+    expected_lfc: 1.87
+    reported_svalue: '0.197'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.0243'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: false
+    wald_mle_lfc: 4.003
+    wald_padj: NA
+    reported_lfc: 3.5955
+    expected_lfc: 0.0483
+    reported_svalue: '1.76e-06'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '9.63e-05'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: false
+    wald_mle_lfc: -4.4306
+    wald_padj: NA
+    reported_lfc: -3.8081
+    expected_lfc: 1.4548
+    reported_svalue: '2.29e-05'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '3.51e-04'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit 5cf146d8: some fixes for the dispersion trend glm'
+  behavior_changed: true
+  behavior_change_summary: 'Upstream behaviour changed: outputs shifted from prior
+    patched reference (1.87 -> 0.0096; confirm feature removal vs fix).'
+- version: 1.55.19
+  ecosystem: bioconductor
+  status: not_reproduced
+  checked_at: '2026-12-27T12:44:31Z'
+  method: upstream_watch
+  channel: devel
+  bioc_release: '3.25'
+  released_at: '2026-12-21'
+  expected_value: 1.87
+  actual_value: 0.0096
+  metric_name: hidden_deg_shrunk_lfc
+  max_abs_diff: 1.8604
+  discrepancy_resolved: false
+  significance_note: Default lfcShrink() copies Wald padj from results(dds) untouched
+    (creating silent LFC-vs-padj contradictions); passing svalue = TRUE or lfcThreshold
+    > 0 recomputes s-values and thresholded p-values from the raw-count posterior.
+  examples:
+  - id: hidden_to_zero
+    gene: G3
+    label: Hidden DEG (crushed near zero)
+    tag: Same-sign · silent
+    scenario: True +2.0 log2FC gene with a single 3,250 count spike in control A1
+    replaced: false
+    wald_mle_lfc: 0.0166
+    wald_padj: NA
+    reported_lfc: 0.0096
+    expected_lfc: 1.87
+    reported_svalue: '0.197'
+    expected_svalue: '2.72e-19'
+    reported_lfc1_svalue: '0.0243'
+    expected_lfc1_svalue: '1.77e-06'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '3.45e-05'
+  - id: spurious_inflation
+    gene: G45
+    label: Null gene inflated (false positive)
+    tag: Same-sign · silent
+    scenario: True 0.0 log2FC null gene with a single 15,000 count spike in treated
+      B1
+    replaced: false
+    wald_mle_lfc: 4.003
+    wald_padj: NA
+    reported_lfc: 3.5955
+    expected_lfc: 0.0483
+    reported_svalue: '1.76e-06'
+    expected_svalue: '0.122'
+    reported_lfc1_svalue: '9.63e-05'
+    expected_lfc1_svalue: '0.795'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '1'
+  - id: sign_reversal
+    gene: G1
+    label: Opposite-sign reversal
+    tag: Sign reversed (~19%)
+    scenario: True +2.0 log2FC gene with an extreme 80,000 count spike in control
+      A1
+    replaced: false
+    wald_mle_lfc: -4.4306
+    wald_padj: NA
+    reported_lfc: -3.8081
+    expected_lfc: 1.4548
+    reported_svalue: '2.29e-05'
+    expected_svalue: '1.75e-18'
+    reported_lfc1_svalue: '3.51e-04'
+    expected_lfc1_svalue: '1.44e-04'
+    reported_normal_lfc1_pvalue: NA
+    expected_normal_lfc1_pvalue: '0.00433'
+  container_image: erratadb-sandbox-r:bioc-3.20
+  notes: 'Devel commit 4a39c016: Huber regression used for the Cook''s distance now
+    in C++'
+  behavior_changed: true
+  behavior_change_summary: 'Upstream behaviour changed: outputs shifted from prior
+    patched reference (1.87 -> 0.0096; confirm feature removal vs fix).'
+git_origin:
+  repo_url: https://github.com/thelovelab/DESeq2
+  source_locations:
+  - R/lfcShrink.R
+  - R/core.R
+  earliest_commit_sha: 2ee6c8bb656d4cbdca21bd0706819d637896bdb3
+  earliest_commit_date: '2017-07-04T20:40:48Z'
+  earliest_commit_subject: missing files
+  checked_at: '2026-12-27T12:14:17Z'
+  evidence_kind: git_history_hint
+  origin_release_date: '2017-10-31'
+  origin_bioc_release: '3.6'

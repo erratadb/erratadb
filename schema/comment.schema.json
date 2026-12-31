@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://erratadb.org/api/v1/schemas/comment.schema.json",
+  "title": "ErrataDBEntryComments",
+  "description": "Append-only chronological discussion comments (upstream maintainers, advisory reporters, community researchers, and technical disputes) attached to an ErrataDB advisory.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "comments"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "comments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "role",
+          "author",
+          "posted_at",
+          "body",
+          "verification_status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^CMT-[0-9]{3,}$"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["curator", "maintainer", "automated", "reporter", "researcher", "dispute"]
+          },
+          "author": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 120
+              },
+              "handle": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+              },
+              "affiliation": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 140
+              },
+              "orcid": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$"
+              }
+            }
+          },
+          "posted_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 4000
+          },
+          "evidence_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "in_reply_to": {
+            "type": "string",
+            "pattern": "^CMT-[0-9]{3,}$"
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": ["community_posted", "verified_reporter", "verified_curator", "verified_upstream", "automated_ci"]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": { "role": { "const": "dispute" } },
+              "required": ["role"]
+            },
+            "then": {
+              "required": ["evidence_url"]
+            }
+          },
+          {
+            "if": {
+              "properties": { "verification_status": { "const": "verified_upstream" } },
+              "required": ["verification_status"]
+            },
+            "then": {
+              "properties": { "role": { "const": "maintainer" } },
+              "required": ["role", "evidence_url"]
+            }
+          },
+          {
+            "if": {
+              "properties": { "verification_status": { "const": "verified_reporter" } },
+              "required": ["verification_status"]
+            },
+            "then": {
+              "properties": { "role": { "const": "reporter" } },
+              "required": ["role"]
+            }
+          },
+          {
+            "if": {
+              "properties": { "verification_status": { "const": "verified_curator" } },
+              "required": ["verification_status"]
+            },
+            "then": {
+              "properties": { "role": { "const": "curator" } },
+              "required": ["role"]
+            }
+          },
+          {
+            "if": {
+              "properties": { "verification_status": { "const": "automated_ci" } },
+              "required": ["verification_status"]
+            },
+            "then": {
+              "properties": { "role": { "const": "automated" } },
+              "required": ["role"]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

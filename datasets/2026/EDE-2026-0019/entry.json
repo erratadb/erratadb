@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "id": "EDE-2026-0019",
+  "domain": "bioinformatics",
+  "title": "Native TCGA-COAD GDC counts contain two unflagged female-labelled tumours with XY expression",
+  "submitted_at": "2026-12-28T03:38:18Z",
+  "submitted_by": {
+    "name": "Ben Kamholtz",
+    "handle": "@bennybuoy",
+    "orcid": "0009-0002-7144-2239"
+  },
+  "target": {
+    "portal": "GDC",
+    "accession": "TCGA-COAD",
+    "component": "Native GDC STAR-Counts Illumina GA primary colon tumours TCGA-AA-3664-01A and TCGA-AA-3695-01A",
+    "modality": "bulk_rnaseq",
+    "related_accessions": [
+      "TCGA-AA-3664-01A",
+      "TCGA-AA-3695-01A"
+    ],
+    "species": "Homo sapiens"
+  },
+  "defect_class": "sex_label_mismatch",
+  "profile": "sex-label-mismatch-v1",
+  "summary": "Two female-labelled TCGA-COAD primary tumours sequenced on Illumina Genome Analyzer (TCGA-AA-3664-01A and TCGA-AA-3695-01A) express five canonical Y-chromosome genes while lacking XIST in native GDC STAR-Counts. Neither case carries a GDC Release 46.0 redaction or sex-mismatch annotation.",
+  "finding": "In native GDC STAR-Counts, TCGA-AA-3664-01A has XIST at 0.79 CPM with RPS4Y1 12.7, DDX3Y 7.8, KDM5D 6.5, UTY 2.7, and EIF1AY 1.7 CPM; TCGA-AA-3695-01A has XIST at 0.63 CPM with 6 of 7 Y-markers at or above 1 CPM and also loses colon lineage markers (CDX2 0.8, MUC2 1.0, KRT20 0.6 CPM, pan-cancer COAD centroid rank 29 of 33). Both samples are absent from UCSC Xena TOIL due to Illumina GA exclusion and have all six Y-chromosome sex markers set to NA in PanCanAtlas EB++.",
+  "limitation": "Bulk RNA-seq sex markers establish transcriptomic sex discordance, not DNA karyotype or physical chain of custody. The slice contains the two discordant Illumina GA samples plus 24 concordant COAD controls rather than all 501 COAD aliquots.",
+  "recommended_action": "Run an XIST versus Y-chromosome pre-flight check on native GDC STAR-Counts before sex-stratified or sex-adjusted COAD modelling, and exclude TCGA-AA-3664-01A and TCGA-AA-3695-01A (noting TCGA-AA-3695-01A also lacks colon epithelial markers).",
+  "headline_metric": {
+    "label": "Unflagged female-labelled COAD GA tumours with XY expression",
+    "expected": "0 discordant sex-marker calls",
+    "observed": "2 of 2 flagged Illumina GA tumours (0 GDC 46.0 annotations)",
+    "unit": "samples"
+  },
+  "sources": [
+    {
+      "name": "gdc_tcga_biospecimen_annotations.json",
+      "url": "https://api.gdc.cancer.gov/annotations",
+      "retrieved_utc": "2026-12-28",
+      "sha256": "0b4f4e5013cb2da2d02b18eb598c5ae42371657217e6056d00f66bd5bf3d7c5e",
+      "size_bytes": 5023329
+    },
+    {
+      "name": "Survival_SupplementalTable_S1_20171025_xena_sp.tsv",
+      "url": "https://pancanatlas.xenahubs.net/download/Survival_SupplementalTable_S1_20171025_xena_sp",
+      "retrieved_utc": "2026-12-27",
+      "sha256": "a5e704158bb5c51cded8a368accd999dfb259d428e88bbb0c4386078c5df9617",
+      "size_bytes": 2419504
+    }
+  ],
+  "slice_sha256": "1a157c75eb2d2725622001fc3a34804c63ac070493e42c06ad885bbfe51314df",
+  "upstream_status": {
+    "status": "active",
+    "last_checked_utc": "2026-12-28",
+    "reporting_status": "unreported",
+    "notes": "Verified against live GDC Release 46.0 annotations (0 sex or identity flags on TCGA-AA-3664 or TCGA-AA-3695); no upstream submission yet."
+  },
+  "severity": "high"
+}

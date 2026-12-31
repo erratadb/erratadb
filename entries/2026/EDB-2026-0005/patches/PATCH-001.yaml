@@ -1,0 +1,19 @@
+id: PATCH-001
+entry_id: EDB-2026-0005
+title: Post-summary NaN-masking hotfix for PyDESeq2 one-sided alt_hypothesis results
+kind: runtime_hotfix
+target_versions: '<=0.7.0 (and GitHub main after #572)'
+tested_baseline_version: 0.7.0
+patch_file: PATCH-001.py
+apply_command: '# Inspect EDB-2026-0005-PATCH-001.py before importing in your Python
+  session'
+author:
+  name: Ben Kamholtz
+  handle: bennybuoy
+  orcid: 0009-0002-7144-2239
+submitted_at: '2026-12-14T10:45:00Z'
+verification_status: patch_attached
+summary: Standalone Python helper restoring NaN stat, pvalue, and padj for all-zero
+  and non-finite-LFC genes before recomputing Benjamini-Hochberg FDR adjustment.
+notes: Grounded directly in the sandbox-verified EDB-2026-0005 workaround. Source-level
+  np.maximum/np.minimum fix is also bundled in EDB-2026-0003 PATCH-001.patch.

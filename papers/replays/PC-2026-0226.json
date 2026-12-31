@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0226",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1002/pro.70088",
+  "pmcid": "PMC11917113",
+  "source_repo_url": "https://github.com/hayneslm/PAI-1_and_divergent_proteases",
+  "source_data_accession": "Open-data supplement (PMC11917113)",
+  "input_sha256": "5ce30060830a4980fd6bb5513a5f1ac5e9c7b895d1bbb190f9dc8a445670d174",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Haynes LM, Holding ML, DiGiovanni HL, et al. (2025). High‐throughput amino acid‐level characterization of the interactions of plasminogen activator inhibitor‐1 with variably divergent proteases. Protein Science.",
+    "doi": "10.1002/pro.70088",
+    "pmcid": "PMC11917113",
+    "data_accession": "Open-data supplement (PMC11917113)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11917113_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "5ce30060830a4980fd6bb5513a5f1ac5e9c7b895d1bbb190f9dc8a445670d174",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11917113.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "40100143",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC11917113/replay_PMC11917113.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition (ref = 'Input', fitType = 'parametric')",
+    "primary_contrast": "condition_uPA_vs_Input",
+    "n_genes_tested": 5049,
+    "n_replaced": 3,
+    "feature_type": "Protein variants",
+    "n_samples": 29
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 2320,
+    "n_sig_delta_ge_1": 1,
+    "n_sig_same_sign": 0,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 1.6801,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.945,
+      "voom_med_err_fixed": 1.265,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "E281R",
+        "symbol": "E281R",
+        "baseMean": 2.7,
+        "padj": 0.02683,
+        "original_lfc": 0.5077,
+        "patched_lfc": -1.1724,
+        "delta_lfc": -1.6801,
+        "sign_flip": true
+      }
+    ]
+  }
+}

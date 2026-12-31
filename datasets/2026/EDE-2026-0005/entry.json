@@ -1,0 +1,72 @@
+{
+  "credit": {
+    "discovered_by": [
+      "Ben Kamholtz (@bennybuoy)"
+    ],
+    "notes": "Detected during automated primary-matrix duplicate-column screening and verified directly against the public NCBI GEO FTP CSV. Checking all 108 raw SRA runs under PRJNA1457319 via ENA on 2026-12-25 confirmed 0 duplicate FASTQ MD5s (with distinct ~35M TRR vs ~155M-315M WGB read depths), indicating the duplicated columns arose during count-matrix export rather than raw sequencing upload."
+  },
+  "defect_class": "mechanical_file_defect",
+  "discovered_at": "2026-12-22",
+  "domain": "bioinformatics",
+  "finding": "Offline verification under profile duplicate-sample-columns-v1 confirmed 10 exact duplicate column groups spanning 25 of 74 sample columns (15 redundant columns; 20 exact pairwise identical column pairs; L1 difference 0.0 across 10-decimal-place values across all 78,932 rows, re-verified on 8 probe genes S100A6, TMSB10, EEF1A1, RPS12, ACTB, VIM, PSAP, and FTH1).\n\nFive 72h conditions share identical column SHA-256 digests across Rep1_TRR_Batch1, Rep2_WGB_Batch1, and Rep3_WGB_Batch1: ARPE19_RESSEC_72h (373ccc73ee5954cc..., S100A6 1223.402463097), ARPE19_RES_72h_OX (9836c4985915dc64...), ARPE19_RES_72h (15fc79abb3a5a7f3...), ARPE19_SEC_72h_OX (e04de6bf58433e34...), and ARPE19_SEC_72h (3d5ffaa8998fe3c0...).\n\nFive further conditions share identical vectors across Rep1_TRR_Batch1 and Rep2_WGB_Batch1: ARPE19_CTRL_24h (75aad89569f838f4...), ARPE19_CTRL_72h (120fd2ae7a22e03d...), ARPE19_CTRL_8h_OX (d6d14396c2e801b7...), ARPE19_RES_24h_OX (943e95cd3486728b...), and ARPE19_SEC_24h_OX (8be67631c8d6ed76...). Primary linked paper: PMC13471074.",
+  "headline_metric": {
+    "expected": "0 duplicate columns (74 unique)",
+    "label": "Redundant bit-identical replicate columns (78,932 genes)",
+    "observed": "25 affected across 10 groups (15 redundant)",
+    "unit": "columns"
+  },
+  "id": "EDE-2026-0005",
+  "limitation": "The offline verification slice checks exact per-column SHA-256 digests and 8-gene probe vectors within GSE328981_linear_counts_matrix.csv.gz only.\n\nAn ENA check across all 108 raw SRA runs under BioProject PRJNA1457319 on 2026-12-25 confirmed 0 duplicate FASTQ MD5 digests (with distinct ~35M TRR versus ~155M-315M WGB read depths), indicating the duplicated columns arose during count-matrix assembly or export rather than raw sequencing upload.\n\nHowever, this entry does not re-align raw FASTQ reads, cannot identify which original sample each repeated column represents, and does not audit the remaining 49 unique columns or downstream biological claims of PMC13471074.",
+  "linked_papers": [
+    {
+      "citation": "Molecular Therapy Nucleic Acids (2026)",
+      "doi": "10.1016/j.omtn.2026.103034",
+      "note": "Primary study associated with NCBI GEO accession GSE328981.",
+      "pmcid": "PMC13471074",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13471074/",
+      "year": 2026
+    }
+  ],
+  "profile": "duplicate-sample-columns-v1",
+  "recommended_action": "Do not fit differential expression, dispersion, or TRR-versus-WGB batch models directly on the unmodified 74-column file GSE328981_linear_counts_matrix.csv.gz. Because all 108 raw SRA runs in PRJNA1457319 have distinct FASTQ MD5 digests, requantify directly from raw SRA reads to recover true independent replicates for the affected conditions.\n\nIf only the deposited processed matrix is used for exploratory inspection, hash and deduplicate the 15 redundant columns across the 10 listed groups (reducing the matrix to 59 unique columns) and note that the five affected 72h conditions collapse to a single Batch1 replicate.",
+  "references": [
+    {
+      "label": "NCBI GEO Series GSE328981",
+      "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE328981"
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "critical",
+  "slice_sha256": "2417debb462bd2d3748427ce80abf59eaba8431bd6b435e26b3a27518acb7eba",
+  "sources": [
+    {
+      "name": "GSE328981_linear_counts_matrix.csv.gz",
+      "retrieved_utc": "2026-12-22",
+      "sha256": "e555c37a6c2ec9b483e236f10afac8d537b7475f6a2923a81990528002be5831",
+      "size_bytes": 10708823,
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE328nnn/GSE328981/suppl/GSE328981_linear_counts_matrix.csv.gz"
+    }
+  ],
+  "submitted_at": "2026-12-22T06:55:00Z",
+  "submitted_by": {
+    "handle": "@bennybuoy",
+    "name": "Ben Kamholtz"
+  },
+  "summary": "In the deposited human ARPE-19 bulk RNA-seq abundance matrix for NCBI GEO series GSE328981 (GSE328981_linear_counts_matrix.csv.gz; 78,932 genes by 74 sample columns), 25 of 74 columns (33.8%) collapse into 10 exact duplicate groups of bit-identical floating-point expression profiles across all 78,932 rows, leaving 59 unique vectors and 15 redundant extra columns despite distinct replicate and batch labels (Rep1_TRR_Batch1 versus Rep2_WGB_Batch1 and Rep3_WGB_Batch1).\n\nFive 72-hour treatment conditions are affected across all three Batch1 replicates (triplicates), and five additional conditions contain duplicate pairs.\n\nTreating bit-identical columns as independent biological replicates collapses within-group variance, inflates differential expression test statistics and FDR significance, and distorts TRR-versus-WGB batch estimation, while the underlying raw SRA FASTQs (PRJNA1457319) have unique MD5 digests.",
+  "target": {
+    "accession": "GSE328981",
+    "component": "GSE328981_linear_counts_matrix.csv.gz (74 sample columns x 78,932 rows)",
+    "modality": "bulk_rnaseq",
+    "portal": "GEO",
+    "related_accessions": [
+      "PRJNA1457319"
+    ],
+    "species": "Homo sapiens"
+  },
+  "title": "GEO GSE328981 count matrix contains 25 bit-identical replicate columns across 10 condition groups (15 redundant duplicates)",
+  "upstream_status": {
+    "last_checked_utc": "2026-12-22",
+    "notes": "Verified live HTTP 200 byte-length match (10,708,823 bytes) for GSE328981_linear_counts_matrix.csv.gz on NCBI GEO FTP on 2026-12-22 UTC, and verified 0 duplicate FASTQ MD5 digests across all 108 PRJNA1457319 SRA runs via ENA on 2026-12-25 UTC; the deposited matrix remains active and unchanged. NCBI GEO has no public errata tracker, and upstream notification has not yet been logged.",
+    "status": "active"
+  }
+}

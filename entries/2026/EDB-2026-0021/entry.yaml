@@ -1,0 +1,112 @@
+id: EDB-2026-0021
+domain: "bioinformatics"
+title: "DESeq2::refitWithoutOutliers() silently drops useT and minmu, returning anti-conservative Normal p-values under useT = TRUE"
+discovered_at: "2026-12-01"
+submitted_at: "2026-12-25T02:29:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Ben Kamholtz (@bennybuoy): source trace of DESeq()/refitWithoutOutliers(), live R verification, and TCGA/GEO cohort replays"
+  notes: "Reproduces across Bioconductor release DESeq2 <= 1.54.2 whenever Cook's replacement fires under useT = TRUE or non-default minmu. Upstream Bioconductor devel (1.55.6+, commit 06310087) removed automatic Cook's count replacement altogether."
+target:
+  package: "DESeq2"
+  ecosystem: "bioconductor"
+  affected_versions: "Bioconductor releases <=1.54.2 (Docker-verified on 1.40.2, 1.46.0, 1.48.2, 1.50.2, 1.52.0, and 1.54.2) and devel <1.55.6 (PR #141 / commit 06310087 deleted refitWithoutOutliers() altogether in devel 1.55.6+, verified on 1.55.19)"
+  affected_version_ranges:
+    - "<1.55.6"
+  default_affected_in_latest: false
+  component: "DESeq() / refitWithoutOutliers()"
+  source_locations:
+    - "R/core.R :: DESeq (DESeq2 1.46.0:426-432, 1.54.2:452-458)"
+    - "R/core.R :: refitWithoutOutliers (DESeq2 1.46.0:2509-2554, 1.54.2:2570-2615)"
+  repo_url: "https://github.com/thelovelab/DESeq2"
+defect_kind: "code_defect"
+failure_mode: "silent_corruption"
+summary: |
+  In Bioconductor release DESeq2 <= 1.54.2 (and devel < 1.55.6), calling DESeq() (including parallel = TRUE) with useT = TRUE or custom minmu (e.g. minmu = 1e-6 for single-cell/zinbwave) silently drops both arguments for every gene refitted by Cook's outlier replacement (n >= 7 per design cell), reverting to minmu = 0.5 and anti-conservative Normal Wald p-values.
+
+  In R/core.R :: DESeq(), commits 810c14dc / 89aadebb and 8e4adef1 (Feb 2018) forwarded minmu and useT to estimation/testing functions but omitted both from R/core.R :: refitWithoutOutliers(), so results(dds, name = ...) returns Normal p-values while contrast = c(0, 1) recomputes t p-values. Default DESeq(), fitType = "glmGamPoi", minReplicatesForReplace = Inf, stepwise fits, and n < 7 are immune.
+
+  All Bioconductor releases through 3.24 (DESeq2 1.54.2) remain affected for fitType in c("parametric", "local", "mean"). On Bioconductor 3.25 devel (DESeq2 >= 1.55.6, verified on 1.55.19), PR #141 / commit 06310087 deleted refitWithoutOutliers() altogether (behaviour changed rather than forwarding useT and minmu).
+severity:
+  level: "high"
+  trigger_conditions: "Calling DESeq(dds, useT = TRUE) or DESeq(dds, minmu = 1e-6) on DESeq2 < 1.55.6 with fitType in c('parametric', 'local', 'mean') (including parallel = TRUE, without minReplicatesForReplace = Inf) on any cohort with >= 7 identical design-matrix rows in at least one cell."
+  downstream_impact: "Up to >500x (and >100,000x on real cohorts) anti-conservative p-value distortion on refitted genes, internal contradiction between results(name = ...) and results(contrast = ...), spurious extra padj < 0.05 calls, and large LFC distortion when custom minmu is dropped."
+  estimated_prevalence: "common_option"
+  evidence_level: "real_cohort_verified"
+  empirical_impact: >
+    In live paired cohort replays on pre-PR-#141 DESeq2 1.55.3 (identical refitWithoutOutliers() code path to
+    releases 1.40.2-1.54.2) with useT = TRUE, GSE306375 (5 vs 7) had 97 distorted gene p-values (up to 188,616x
+    anti-conservative) and 12 extra padj < 0.05 calls, while TCGA-CHOL (35 vs 9) had 3,278 distorted p-values
+    and 34 extra calls. Under minmu = 1e-6 on TCGA-BRCA (10 vs 10), 153 refitted gene LFCs shifted by up to
+    16.01 log2 units. Wild prevalence queries confirm active real-world usage of DESeq(..., useT = TRUE): 9
+    Europe PMC and 16 NCBI PMC full-text papers plus 4,104 GitHub code hits (including mikelove/zinbwave-deseq2
+    and microbiomeMarker).
+  unaffected_regimes:
+    - "Default DESeq(dds) calls with useT = FALSE and minmu = 0.5."
+    - "DESeq(..., fitType = 'glmGamPoi') (automatically forces minReplicatesForReplace <- Inf since commit 5a32b40b, bypassing refitWithoutOutliers())."
+    - "DESeq(..., minReplicatesForReplace = Inf)."
+    - "Stepwise calls to estimateDispersions(..., minmu = ...) + nbinomWaldTest(..., useT = TRUE, minmu = ...) without DESeq()."
+    - "Small cohorts with fewer than 7 replicates per identical design-matrix cell (Cook's replacement inactive)."
+    - "Bioconductor 3.25 devel DESeq2 >= 1.55.6 (verified on 1.55.19, behaviour changed: PR #141 / commit 06310087 deleted refitWithoutOutliers() altogether)."
+breakage_scenarios:
+  - scenario: "Refitted outlier gene under useT = TRUE silently receives a 583x smaller Normal p-value via results(name = ...)"
+    workflow: "7 vs 7 synthetic DESeq2 cohort with one 50,000-count outlier in Gene 1 fitted with DESeq(dds, useT = TRUE), comparing results(dds, name = 'condition_B_vs_A') against results(dds, contrast = c(0, 1))."
+    expected_outcome: "results(dds, name = 'condition_B_vs_A') and results(dds, contrast = c(0, 1)) return the identical exact t_12 Wald p-value (0.000298198 for Wald stat -5.021871, matching non-refitted Gene 2's 0 difference)."
+    broken_outcome: "results(name = ...) returns the overwritten exact Normal p-value (5.11706e-7, 582.75x anti-conservative) while results(contrast = c(0, 1)) returns 0.000298198 on the exact same dds object."
+    real_world_example: "Live paired replays on pre-PR-#141 DESeq2 1.55.3 with useT = TRUE (identical refitWithoutOutliers() path to releases 1.40.2-1.54.2): GSE306375 (5 vs 7) had 97 distorted gene p-values (up to 188,616x anti-conservative) and 12 extra padj < 0.05 calls; TCGA-CHOL (35 vs 9) had 3,278 distorted p-values and 34 extra padj < 0.05 calls."
+  - scenario: "Single-cell or sparse-count workflow passing custom minmu = 1e-6 silently reverts refitted genes to bulk minmu = 0.5"
+    workflow: "Calling DESeq(dds, useT = TRUE, minmu = 1e-6) with fitType in c('parametric', 'local', 'mean') (zinbwave/single-cell settings without minReplicatesForReplace = Inf) on a cohort with >= 7 replicates in any design cell."
+    expected_outcome: "refitWithoutOutliers() forwards minmu = 1e-6 into estimateDispersionsGeneEst(), nbinomWaldTest(), and nbinomLRT(), preserving sparse-count lower bounds on refitted genes."
+    broken_outcome: "refitWithoutOutliers() silently drops minmu back to bulk 0.5, clamping fitted means upward and shifting log2 fold changes without warning; unlike useT, querying via results(contrast = ...) cannot undo the dropped minmu in the refitted GLM."
+    real_world_example: "In a live paired replay on TCGA-BRCA (10 vs 10, DESeq2 1.55.3, minmu = 1e-6), 153 outlier-refitted genes suffered log2 fold-change shifts of up to 16.01 log2 units when refitWithoutOutliers() silently dropped minmu = 1e-6 to 0.5."
+reproduction:
+  language: "r"
+  runtime_version: "4.4"
+  script_file: "repro.R"
+  env_file: "env.yaml"
+  expected_behavior: "results(dds, name = 'condition_B_vs_A') matches the exact t-distribution (df = 12) Wald p-value returned by results(dds, contrast = c(0, 1)) (0.000298198)."
+  actual_behavior: "refitWithoutOutliers() drops useT = TRUE and overwrites Gene 1's stored WaldPvalue with the standard Normal p-value (5.11706e-7, 582.75x smaller), while non-refitted Gene 2 shows 0 difference."
+workaround:
+  available: true
+  summary: "Exact bug-free computation for useT = TRUE with default minmu = 0.5: query coefficients via numeric results(dds, contrast = ...) to recompute the exact refitted t-distribution p-value from stored tDegreesFreedom. Avoidance workaround for custom minmu (or to bypass refitWithoutOutliers() completely): pass minReplicatesForReplace = Inf to DESeq() (or run stepwise estimateDispersions() + nbinomWaldTest()), which disables Cook's replacement altogether and returns the unrefitted estimator."
+  snippet: |
+    # Option 1 (useT = TRUE, default minmu = 0.5): exact t-distribution p-values on the refitted object
+    res <- results(dds, contrast = c(0, 1))
+
+    # Option 2 (avoidance workaround for custom minmu and/or useT = TRUE): disable Cook's refit altogether
+    dds <- DESeq(dds, useT = TRUE, minmu = 1e-6, minReplicatesForReplace = Inf)
+  suggested_upstream_fix: "Forward useT and minmu from R/core.R :: DESeq() into R/core.R :: refitWithoutOutliers() and pass them into estimateDispersionsGeneEst(), nbinomWaldTest(), and nbinomLRT()."
+  caveats: "Option 1 (numeric contrast vector) computes the exact refitted t-distribution p-value when minmu = 0.5 (verified workaround_value = 0.000298198 == expected_value = 0.000298198 in the MRE), but does not repair dropped custom minmu in refitted GLM coefficients. Option 2 (minReplicatesForReplace = Inf) is an avoidance workaround returning a different estimator (the unrefitted model, matching Bioconductor 3.25 devel >= 1.55.6 where MRE Gene 1 shifts from 2.98198e-4 refitted to 5.78923e-5 unrefitted with cooksCutoff = FALSE, or NA under default cooksCutoff) rather than refitted Cook's-replaced estimates."
+  verified_by_agent: true
+scan_rules:
+  trigger_patterns:
+    - "DESeq\\s*\\([^\\n]*\\b(useT\\s*=\\s*TRUE|minmu\\s*=)"
+  safe_patterns:
+    - "minReplicatesForReplace\\s*=\\s*Inf"
+    - "fitType\\s*=\\s*['\"]glmGamPoi['\"]"
+  caveat: "Only affects genes undergoing Cook's outlier replacement (design cells with >= 7 replicates, fitType != 'glmGamPoi') on DESeq2 <= 1.54.x."
+maintainer_status:
+  status: "tracker_locked"
+  upstream_commits:
+    - "06310087 (Bioc 3.25 devel 1.55.x: removed Cook's count replacement; added detectOutliers())"
+    - "e67ea01 / 53bbbab (PR #141 merged into Bioc 3.25 devel 1.55.6)"
+  patched_in_devel_version: "1.55.6 (behaviour changed: PR #141 / commit 06310087 deleted refitWithoutOutliers() altogether rather than forwarding useT/minmu, verified on 1.55.19 where MRE gene1 shifted from 2.98e-4 refitted to 5.79e-5 unrefitted; release 1.54.2 still affected)"
+  last_checked_at: "2026-12-25T13:00:00Z"
+  notes: "Public GitHub issues and PRs on thelovelab/DESeq2 remain restricted to collaborators. Release DESeq2 1.54.2 remains affected; Bioconductor devel (1.55.6+, verified on 1.55.19) deleted refitWithoutOutliers() altogether as part of PR #141 / commit 06310087 (behaviour changed, shifting MRE gene1 from 2.98e-4 refitted to 5.79e-5 unrefitted)."
+references:
+  - label: "Staged Patch PR bennybuoy/DESeq2#2"
+    url: "https://github.com/bennybuoy/DESeq2/pull/2"
+  - label: "DESeq2 collaborator-only issue & PR policy notice (thelovelab/DESeq2#1)"
+    url: "https://github.com/thelovelab/DESeq2/issues/1"
+  - label: "DESeq2 Upstream Repository"
+    url: "https://github.com/thelovelab/DESeq2"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-29T04:10:46Z"
+  execution_mode: "docker_isolated"
+  report_file: "verification.json"

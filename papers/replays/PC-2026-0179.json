@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0179",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3390/cells15222092",
+  "pmcid": "PMC13801073",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE350283",
+  "source_data_accession": "GSE350283",
+  "input_sha256": "f93cb3880a1974fe8f4d30fa3998485102d9cfd2a19417489176b64e1ebf9652",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Ragusa M, Stella M, Di Pietro C, et al. (2026). Urinary microRNA Profiles Distinguishing Prostate Cancer from Benign Prostatic Hyperplasia: An Exploratory Two-Cohort Small-RNA Sequencing Study. Cells.",
+    "doi": "10.3390/cells15222092",
+    "pmcid": "PMC13801073",
+    "data_accession": "GSE350283",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13801073_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "f93cb3880a1974fe8f4d30fa3998485102d9cfd2a19417489176b64e1ebf9652",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13801073.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "43082751",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13801073/replay_PMC13801073.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group",
+    "primary_contrast": "deposited_expanded_n25 (13 PCa vs 12 BPH)",
+    "n_genes_tested": 187,
+    "n_replaced": 26,
+    "feature_type": "miRNA / small RNA",
+    "n_samples": 25
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 80,
+    "n_sig_delta_ge_1": 9,
+    "n_sig_same_sign": 8,
+    "n_sig_flips": 2,
+    "n_hidden_degs_gained": 7,
+    "n_overstated_degs_lost": 1,
+    "max_abs_delta_sig": 2.2699,
+    "claim_audit_tier": "TIER_3_SUPPRESSED_CENTRAL_BIOLOGY",
+    "comparators": {
+      "voom_med_err_buggy": 0.533,
+      "voom_med_err_fixed": 0.912,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "4/9 (44.4%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.2711 -> 0.8318"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "4/9 (44.4%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.3456 -> 0.8639"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "3/9 (33.3%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.3183 -> 0.8448"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "9/9 (100.0%)",
+          "flip_agree": "2/2 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "hsa-miR-144-3p",
+        "symbol": "hsa-miR-144-3p",
+        "baseMean": 75.4,
+        "padj": 0.001906,
+        "original_lfc": -0.3332,
+        "patched_lfc": -2.6031,
+        "delta_lfc": -2.2699,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "hsa-miR-17-5p",
+        "symbol": "hsa-miR-17-5p",
+        "baseMean": 17.0,
+        "padj": 0.0002521,
+        "original_lfc": -4.0034,
+        "patched_lfc": -1.8792,
+        "delta_lfc": 2.1242,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "hsa-miR-486-5p",
+        "symbol": "hsa-miR-486-5p",
+        "baseMean": 232.3,
+        "padj": 0.0001218,
+        "original_lfc": -0.6036,
+        "patched_lfc": -2.5826,
+        "delta_lfc": -1.979,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "hsa-miR-185-5p",
+        "symbol": "hsa-miR-185-5p",
+        "baseMean": 709.3,
+        "padj": 0.0004217,
+        "original_lfc": -0.3998,
+        "patched_lfc": -1.7489,
+        "delta_lfc": -1.3491,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "hsa-miR-142-5p",
+        "symbol": "hsa-miR-142-5p",
+        "baseMean": 786.6,
+        "padj": 1.544e-06,
+        "original_lfc": -5.265,
+        "patched_lfc": -3.938,
+        "delta_lfc": 1.3271,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "hsa-miR-664a-5p",
+        "symbol": "hsa-miR-664a-5p",
+        "baseMean": 10.6,
+        "padj": 0.01271,
+        "original_lfc": -0.365,
+        "patched_lfc": 0.9221,
+        "delta_lfc": 1.287,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "hsa-miR-20b-5p",
+        "symbol": "hsa-miR-20b-5p",
+        "baseMean": 75.9,
+        "padj": 0.0004217,
+        "original_lfc": -0.5549,
+        "patched_lfc": -1.7409,
+        "delta_lfc": -1.1861,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "hsa-miR-122b-3p",
+        "symbol": "hsa-miR-122b-3p",
+        "baseMean": 38.5,
+        "padj": 0.009959,
+        "original_lfc": -0.3629,
+        "patched_lfc": -1.4989,
+        "delta_lfc": -1.1359,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "hsa-miR-15b-5p",
+        "symbol": "hsa-miR-15b-5p",
+        "baseMean": 227.4,
+        "padj": 2.334e-05,
+        "original_lfc": -0.7722,
+        "patched_lfc": -1.8025,
+        "delta_lfc": -1.0303,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "hsa-miR-122-5p",
+        "symbol": "hsa-miR-122-5p",
+        "baseMean": 44.3,
+        "padj": 0.01212,
+        "original_lfc": -0.4128,
+        "patched_lfc": -1.4128,
+        "delta_lfc": -1.0,
+        "sign_flip": false
+      }
+    ]
+  }
+}

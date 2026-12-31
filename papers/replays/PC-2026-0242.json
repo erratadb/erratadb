@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0242",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.isci.2023.106040",
+  "pmcid": "PMC9947310",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.7520583",
+  "source_data_accession": "GSE199899, Zenodo:7520583",
+  "input_sha256": "f175b37f4ee3c9e3193db1295293f1b1314abaf226ad3a4c71bf0acac2a23564",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Clasen F, Nunes PM, Bidkhori G, et al. (2023). Systematic diet composition swap in a mouse genome-scale metabolic model reveals determinants of obesogenic diet metabolism in liver cancer. iScience.",
+    "doi": "10.1016/j.isci.2023.106040",
+    "pmcid": "PMC9947310",
+    "data_accession": "GSE199899, Zenodo:7520583",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9947310_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "f175b37f4ee3c9e3193db1295293f1b1314abaf226ad3a4c71bf0acac2a23564",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9947310.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "36844450",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9947310/replay_PMC9947310.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group (5 groups; DEN_AdjLiver_WD n=8, DEN_Tumour_WD n=6, DEN_Liver_CD n=4, nonDEN_Liver_WD n=4, nonDEN_Liver_CD n=3)",
+    "primary_contrast": "group_DEN_AdjLiver_WD_vs_nonDEN_Liver_CD",
+    "n_genes_tested": 18195,
+    "n_replaced": 17,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 25
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 7112,
+    "n_sig_delta_ge_1": 1,
+    "n_sig_same_sign": 1,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 1.0132,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.379,
+      "voom_med_err_fixed": 0.366,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.5 -> 1.0"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "1.0 -> 0.5"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "0/1 (0.0%)",
+          "spearman_bug_vs_fix": "1.0 -> 0.5"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSMUSG00000050505",
+        "symbol": "Pcdh20",
+        "baseMean": 3.9,
+        "padj": 0.04379,
+        "original_lfc": -0.0265,
+        "patched_lfc": -1.0396,
+        "delta_lfc": -1.0132,
+        "sign_flip": false
+      }
+    ]
+  }
+}

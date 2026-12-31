@@ -1,0 +1,900 @@
+name: Verify Submission
+
+on:
+  pull_request:
+    types: [opened, synchronize, labeled, unlabeled, reopened]
+    paths:
+      - "entries/**"
+      - "!entries/**/patches/**"
+      - "!entries/**/version_matrix.yaml"
+      - "!entries/**/comments.yaml"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: verify-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      has_dirs: ${{ steps.changed.outputs.has_dirs }}
+      changed_dirs: ${{ steps.changed.outputs.changed_dirs }}
+      sandbox_authorized: ${{ steps.auth.outputs.authorized }}
+    steps:
+      - name: Checkout trusted base branch tooling
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.base_ref }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Detect modified advisory directories canonically (trusted base tooling + PR entries snapshot)
+        id: changed
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REPO_URL: ${{ github.event.pull_request.head.repo.clone_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          AUTHOR_ASSOC: ${{ github.event.pull_request.author_association }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          HEAD_REF: ${{ github.head_ref }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          if ! git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags origin "pull/${PR_NUMBER}/head" || git fetch --no-tags "${HEAD_REPO_URL}" "${HEAD_SHA}" || git fetch --no-tags origin "${HEAD_SHA}"
+          fi
+          git merge-base "origin/${BASE_REF}" "${HEAD_SHA}" >/dev/null
+          rm -rf _pr_entries
+          mkdir -p _pr_entries
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess, sys
+          sys.path.insert(0, ".")
+          from agents.path_safety import discover_entry_dirs
+
+          base_ref = os.environ["BASE_REF"]
+          head_sha = os.environ["HEAD_SHA"]
+          snap_root = pathlib.Path("_pr_entries").resolve()
+
+          # Fail-closed blob-only materializer: reject symlinks (mode 120000), non-blobs, and path traversal.
+          tree_out = subprocess.check_output(["git", "ls-tree", "-r", "-z", head_sha, "--", "entries/"])
+          for rec in tree_out.split(b"\0"):
+              if not rec:
+                  continue
+              meta, rel_b = rec.split(b"\t", 1)
+              mode, obj_type, _oid = meta.decode("ascii").split(" ", 2)
+              rel = rel_b.decode("utf-8", errors="strict")
+              if mode == "120000" or obj_type != "blob":
+                  raise SystemExit(f"Disallowed non-blob or symlink entry in PR entries/: {rel} ({mode} {obj_type})")
+              dest = (snap_root / rel).resolve()
+              if snap_root not in dest.parents:
+                  raise SystemExit(f"Path traversal outside snapshot root in PR entries/: {rel}")
+              blob = subprocess.check_output(["git", "cat-file", "blob", f"{head_sha}:{rel}"])
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              dest.write_bytes(blob)
+
+          out = subprocess.check_output(
+              ["git", "diff", "-z", "--name-only", f"origin/{base_ref}...{head_sha}", "--", "entries"],
+              text=False,
+          )
+          changed_files = [
+              raw.decode("utf-8", errors="strict")
+              for raw in out.split(b"\x00")
+              if raw
+          ]
+          # Ignore community patch files and append-only comments (handled by verify-patch.yml / verify-comment.yml)
+          non_patch_files = [
+              f for f in changed_files
+              if "/patches/" not in f and not f.endswith("/patches") and not f.endswith("/comments.yaml")
+          ]
+          all_entry_dirs = discover_entry_dirs(snap_root / "entries") if (snap_root / "entries").is_dir() else []
+          matched_dirs = []
+          for edir in all_entry_dirs:
+              rel_dir = edir.relative_to(snap_root).as_posix()
+              prefix = rel_dir + "/"
+              if any(f.startswith(prefix) for f in non_patch_files):
+                  matched_dirs.append(rel_dir)
+
+          MAX_ENTRIES_PER_PR = 5
+          author_assoc = os.environ.get("AUTHOR_ASSOC", "").strip()
+          pr_author = os.environ.get("PR_AUTHOR", "").strip()
+          head_repo = os.environ.get("HEAD_REPO", "").strip()
+          base_repo = os.environ.get("BASE_REPO", "").strip()
+          head_ref = os.environ.get("HEAD_REF", "").strip()
+          pr_labels = json.loads(os.environ.get("PR_LABELS", "[]") or "[]")
+          is_web_sub = ("web-submission" in pr_labels) or head_ref.startswith("web-submit/")
+          is_bot_pr = pr_author.endswith("[bot]")
+          is_same_repo_writer = bool(head_repo and base_repo and head_repo == base_repo and not is_web_sub and not is_bot_pr)
+          is_trusted_direct = (author_assoc in ("OWNER", "MEMBER", "COLLABORATOR") or is_same_repo_writer) and not is_web_sub and not is_bot_pr
+          if not is_trusted_direct and len(matched_dirs) > MAX_ENTRIES_PER_PR:
+              raise SystemExit("External PRs may modify at most 5 entries per PR; please split into smaller PRs.")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"has_dirs={'true' if matched_dirs else 'false'}\n")
+              fh.write(f"changed_dirs={json.dumps(matched_dirs)}\n")
+          print(f"Detected {len(matched_dirs)} changed advisory director(y/ies): {matched_dirs}")
+          PY
+      - name: Stage 1 pre-gate - Deterministic schema, static safety, binary-only env.yaml, and target-import anti-mock scan
+        id: stage1
+        if: steps.changed.outputs.has_dirs == 'true'
+        env:
+          CHANGED_DIRS: ${{ steps.changed.outputs.changed_dirs }}
+        run: |
+          pip install pyyaml "jsonschema[format-nongpl]" packaging
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess, sys
+          snap_root = pathlib.Path("_pr_entries").resolve()
+          failed = []
+          for rel_dir in json.loads(os.environ["CHANGED_DIRS"]):
+              target_dir = snap_root / rel_dir
+              proc = subprocess.run(["python", "agents/static_scan.py", str(target_dir)], check=False)
+              if proc.returncode != 0:
+                  failed.append(rel_dir)
+          passed = len(failed) == 0
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"passed={'true' if passed else 'false'}\n")
+          if not passed:
+              print(f"ERROR: Stage 1 static safety & honesty pre-gate failed for: {failed}", file=sys.stderr)
+              raise SystemExit(1)
+          print("Stage 1 pre-gate passed for all modified advisory directories.")
+          PY
+      - name: Check autonomous vs manual sandbox execution authorization
+        id: auth
+        env:
+          AUTHOR_ASSOC: ${{ github.event.pull_request.author_association }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+          CHANGED_DIRS: ${{ steps.changed.outputs.changed_dirs }}
+          EVENT_ACTION: ${{ github.event.action }}
+          EVENT_LABEL: ${{ github.event.label.name }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          STAGE1_PASSED: ${{ steps.stage1.outputs.passed }}
+          REQUIRE_MANUAL_SANDBOX_LABEL: ${{ vars.ERRATADB_REQUIRE_MANUAL_SANDBOX_LABEL || 'true' }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys
+          assoc = os.environ.get("AUTHOR_ASSOC", "")
+          author = os.environ.get("PR_AUTHOR", "")
+          head_repo = os.environ.get("HEAD_REPO", "").strip()
+          base_repo = os.environ.get("BASE_REPO", "").strip()
+          head_ref = os.environ.get("HEAD_REF", "")
+          base_ref = os.environ.get("BASE_REF", "main")
+          changed_dirs = json.loads(os.environ.get("CHANGED_DIRS", "[]") or "[]")
+          action = os.environ.get("EVENT_ACTION", "")
+          ev_label = os.environ.get("EVENT_LABEL", "")
+          labels = json.loads(os.environ.get("PR_LABELS", "[]"))
+          stage1_passed = os.environ.get("STAGE1_PASSED", "false") == "true"
+          require_manual = os.environ.get("REQUIRE_MANUAL_SANDBOX_LABEL", "true").strip().lower() == "true"
+
+          is_web_submission = ("web-submission" in labels) or head_ref.startswith("web-submit/")
+          is_bot = author.endswith("[bot]")
+          is_same_repo_writer = bool(
+              head_repo
+              and base_repo
+              and head_repo == base_repo
+              and not is_web_submission
+              and not is_bot
+          )
+          is_trusted_direct = (
+              (assoc in ("OWNER", "MEMBER", "COLLABORATOR") or is_same_repo_writer)
+              and not is_web_submission
+              and not is_bot
+          )
+          is_maintainer_approved_label = (action == "labeled" and ev_label == "run-sandbox")
+
+          # Prevent infinite PAT synchronize -> Docker -> Stage 4 -> re-sign loops:
+          # if EVERY modified advisory directory already carries a valid Ed25519-signed audited_passed
+          # receipt whose input_digests, manifest_files, and policy_text_sha256 match HEAD, skip redundant
+          # Docker execution (adjudication-gate verifies these exact signed receipts before allowing merge).
+          already_signed_and_current = False
+          if stage1_passed and changed_dirs and not is_maintainer_approved_label:
+              import yaml
+              sys.path.insert(0, ".")
+              from agents.path_safety import resolve_contained_path
+              from scripts.sign_receipt import verify_verification_report
+
+              def sha256_canonical(obj) -> str:
+                  return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+              POLICY_FIELDS = ("title", "summary", "maintainer_status", "references")
+              snap_root = pathlib.Path("_pr_entries").resolve()
+              all_valid = True
+              for rel_dir in changed_dirs:
+                  edir = (snap_root / rel_dir).resolve()
+                  try:
+                      eyaml = resolve_contained_path(edir, "entry.yaml", must_exist=True, field_name="entry.yaml")
+                      entry = yaml.safe_load(eyaml.read_text(encoding="utf-8")) or {}
+                      rep_rel = str((entry.get("verification") or {}).get("report_file") or "verification.json")
+                      vpath = resolve_contained_path(edir, rep_rel, must_exist=True, field_name="verification.report_file")
+                      report = json.loads(vpath.read_text(encoding="utf-8"))
+                  except Exception:
+                      all_valid = False
+                      break
+                  ok_sig, _ = verify_verification_report(report)
+                  av = report.get("auditor_verdict") or {}
+                  av_flags = av.get("policy_flags")
+                  if not (
+                      ok_sig
+                      and entry.get("id") == report.get("entry_id")
+                      and report.get("scientific_audit_status") == "audited_passed"
+                      and report.get("target_package_verified") is True
+                      and av.get("honesty_check_passed") is True
+                      and av.get("severity_validated") is True
+                      and av.get("policy_safe") is not False
+                      and not (isinstance(av_flags, list) and len(av_flags) > 0)
+                  ):
+                      all_valid = False
+                      break
+                  spec_sha = sha256_canonical({
+                      k: v for k, v in entry.items()
+                      if k not in ("verification", "maintainer_status", "references")
+                  })
+                  digests = report.get("input_digests") or {}
+                  mf = digests.get("manifest_files")
+                  if digests.get("entry.yaml#scientific_spec") != spec_sha or not isinstance(mf, dict) or mf.get("entry.scientific.json") != spec_sha:
+                      all_valid = False
+                      break
+                  repro = entry.get("reproduction") or {}
+                  req_files = [k for k in (repro.get("script_file"), repro.get("env_file"), repro.get("patch_file")) if k]
+                  if any(rf not in mf for rf in req_files):
+                      all_valid = False
+                      break
+                  mf_ok = True
+                  for mf_name, mf_sha in mf.items():
+                      if mf_name == "entry.scientific.json":
+                          continue
+                      try:
+                          fp = resolve_contained_path(edir, str(mf_name), must_exist=True, field_name=f"manifest_files[{mf_name}]")
+                          if hashlib.sha256(fp.read_bytes()).hexdigest() != mf_sha:
+                              mf_ok = False
+                              break
+                      except Exception:
+                          mf_ok = False
+                          break
+                  if not mf_ok:
+                      all_valid = False
+                      break
+                  cur_policy_sha = sha256_canonical({k: entry.get(k) for k in POLICY_FIELDS})
+                  rec_policy_sha = digests.get("policy_text_sha256")
+                  if rec_policy_sha is not None:
+                      if rec_policy_sha != cur_policy_sha:
+                          all_valid = False
+                          break
+                      if av.get("auditor_mode") == "llm_gemini" and av.get("policy_safe") is not True:
+                          all_valid = False
+                          break
+                  else:
+                      base_show = subprocess.run(
+                          ["git", "show", f"origin/{base_ref}:{rel_dir}/entry.yaml"],
+                          capture_output=True,
+                          text=True,
+                          check=False,
+                      )
+                      if base_show.returncode != 0 or not base_show.stdout.strip():
+                          all_valid = False
+                          break
+                      base_entry = yaml.safe_load(base_show.stdout)
+                      if not isinstance(base_entry, dict) or sha256_canonical({k: base_entry.get(k) for k in POLICY_FIELDS}) != cur_policy_sha:
+                          all_valid = False
+                          break
+              already_signed_and_current = all_valid
+
+          if not stage1_passed:
+              authorized = False
+          elif already_signed_and_current:
+              authorized = False
+          elif action in ("labeled", "unlabeled") and not is_maintainer_approved_label:
+              # Adding/removing bookkeeping labels such as needs-review must never re-run Docker.
+              authorized = False
+          elif require_manual:
+              # Emergency spam kill-switch enabled: require trusted direct author or explicit run-sandbox label.
+              authorized = is_trusted_direct or is_maintainer_approved_label
+          else:
+              # Autonomous safe execution: clean PRs passing Stage 1 (schema + static safety + binary-only <=6 pkg env.yaml
+              # + target-import anti-mock check) run Stage 2-3 isolated Docker execution automatically.
+              authorized = True
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"authorized={'true' if authorized else 'false'}\n")
+          print(
+              f"Sandbox authorized={authorized} (stage1_passed={stage1_passed}, "
+              f"already_signed_and_current={already_signed_and_current}, "
+              f"require_manual_label={require_manual}, assoc={assoc}, head_ref={head_ref}, "
+              f"web_submission={is_web_submission}, bot={is_bot}, action={action}, label={ev_label})"
+          )
+          PY
+
+  verify:
+    needs: detect
+    runs-on: ubuntu-latest
+    if: needs.detect.outputs.has_dirs == 'true' && needs.detect.outputs.sandbox_authorized == 'true'
+    steps:
+      - name: Checkout trusted base branch runner, agents, Dockerfiles & schemas
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.base_ref }}
+          fetch-depth: 0
+      - name: Overlay ONLY untrusted PR entries/** data files (never runner/ or agents/)
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REPO_URL: ${{ github.event.pull_request.head.repo.clone_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          TRUSTED_TOOLING_SHA=$(git rev-parse HEAD)
+          echo "TRUSTED_TOOLING_SHA=${TRUSTED_TOOLING_SHA}" >> "$GITHUB_ENV"
+          if ! git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags origin "pull/${PR_NUMBER}/head" || git fetch --no-tags "${HEAD_REPO_URL}" "${HEAD_SHA}" || git fetch --no-tags origin "${HEAD_SHA}"
+          fi
+          rm -rf entries
+          python3 - <<'PY'
+          import os, pathlib, subprocess
+          root = pathlib.Path(".").resolve()
+          head_sha = os.environ["HEAD_SHA"]
+          tree_out = subprocess.check_output(["git", "ls-tree", "-r", "-z", head_sha, "--", "entries/"])
+          count = 0
+          for rec in tree_out.split(b"\0"):
+              if not rec:
+                  continue
+              meta, rel_b = rec.split(b"\t", 1)
+              mode, obj_type, _oid = meta.decode("ascii").split(" ", 2)
+              rel = rel_b.decode("utf-8", errors="strict")
+              if mode == "120000" or obj_type != "blob":
+                  raise SystemExit(f"Disallowed non-blob or symlink entry in PR entries/: {rel} ({mode} {obj_type})")
+              dest = (root / rel).resolve()
+              if root not in dest.parents:
+                  raise SystemExit(f"Path traversal outside repository root in PR entries/: {rel}")
+              blob = subprocess.check_output(["git", "cat-file", "blob", f"{head_sha}:{rel}"])
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              dest.write_bytes(blob)
+              count += 1
+          print(f"Materialized {count} blob(s) under entries/ from {head_sha[:12]}.")
+          PY
+          # Fail closed if anything outside entries/ was modified
+          NON_ENTRY=$(git status --porcelain | awk '{print $2}' | grep -v '^entries/' || true)
+          if [ -n "$NON_ENTRY" ]; then
+            echo "ERROR: Unexpected modification outside entries/: $NON_ENTRY" >&2
+            exit 1
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install runner & static validation dependencies (zero secrets in PR context)
+        run: pip install pyyaml "jsonschema[format-nongpl]" packaging
+      - name: Stage 1 - Static safety scan (trusted base tooling)
+        env:
+          CHANGED_DIRS: ${{ needs.detect.outputs.changed_dirs }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          for d in json.loads(os.environ["CHANGED_DIRS"]):
+              subprocess.run(["python", "agents/static_scan.py", "--strict-prose", d], check=True)
+          PY
+      - name: Build needed sandbox image(s) from trusted base Dockerfiles (cached)
+        env:
+          CHANGED_DIRS: ${{ needs.detect.outputs.changed_dirs }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re, subprocess, yaml
+          langs = set()
+          r_bioc_releases = {}
+          for d in json.loads(os.environ["CHANGED_DIRS"]):
+              eyaml = pathlib.Path(d) / "entry.yaml"
+              if not eyaml.is_file():
+                  continue
+              doc = yaml.safe_load(eyaml.read_text(encoding="utf-8")) or {}
+              repro = doc.get("reproduction") or {}
+              lang = str(repro.get("language") or "").strip().lower()
+              if lang:
+                  langs.add(lang)
+              if lang == "r":
+                  env_rel = str(repro.get("env_file") or "env.yaml")
+                  env_path = pathlib.Path(d) / env_rel
+                  env_doc = yaml.safe_load(env_path.read_text(encoding="utf-8")) if env_path.is_file() else {}
+                  rel = str((env_doc or {}).get("bioconductor_release") or "3.20").strip()
+                  if not re.fullmatch(r"\d+\.\d+", rel):
+                      raise SystemExit(f"Unsafe bioconductor_release in {env_path}: {rel!r}")
+                  snap = str((env_doc or {}).get("cran_snapshot") or ("2025-04-01" if rel == "3.20" else "latest")).strip()
+                  if not re.fullmatch(r"(\d{4}-\d{2}-\d{2}|latest)", snap):
+                      raise SystemExit(f"Unsafe cran_snapshot in {env_path}: {snap!r}")
+                  r_bioc_releases.setdefault(rel, snap)
+          build_py = ("python" in langs) or (not langs)
+          build_r = ("r" in langs) or (not langs)
+          if build_py:
+              subprocess.run(["docker", "build", "-f", "runner/Dockerfile.py", "-t", "erratadb-sandbox-py:local", "runner"], check=True)
+          if build_r:
+              if not r_bioc_releases:
+                  r_bioc_releases["3.20"] = "2025-04-01"
+              for rel, snap in sorted(r_bioc_releases.items()):
+                  bioc_arg = rel.replace(".", "_")
+                  tag = f"erratadb-sandbox-r:bioc-{rel}"
+                  cmd = [
+                      "docker", "build", "-f", "runner/Dockerfile.r",
+                      "--build-arg", f"BIOC_RELEASE={bioc_arg}",
+                      "--build-arg", f"P3M_CRAN_SNAPSHOT={snap}",
+                      "-t", tag,
+                  ]
+                  if rel == "3.20":
+                      cmd += ["-t", "erratadb-sandbox-r:local"]
+                  cmd.append("runner")
+                  subprocess.run(cmd, check=True)
+          print(f"Built sandbox images for languages={sorted(langs)} (py={build_py}, r_bioc={sorted(r_bioc_releases.keys())}).")
+          PY
+      - name: Restore & persist compiled sandbox env cache across PR runs
+        uses: actions/cache@v4
+        with:
+          path: |
+            .erratadb-cache
+            ~/.cache/erratadb-pkg-cache
+          key: erratadb-env-${{ runner.os }}-${{ hashFiles('runner/Dockerfile.*') }}-${{ github.run_id }}
+          restore-keys: |
+            erratadb-env-${{ runner.os }}-${{ hashFiles('runner/Dockerfile.*') }}-
+      - name: Stage 2-3 - Isolated --network=none sandbox execution (execution_only, zero secrets)
+        id: sandbox
+        env:
+          CHANGED_DIRS: ${{ needs.detect.outputs.changed_dirs }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REF: ${{ github.base_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          ERRATADB_STAGE_A_NCPUS: "4"
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, shutil, subprocess, sys, yaml
+          sys.path.insert(0, ".")
+          from agents.path_safety import resolve_contained_path
+
+          changed_dirs = json.loads(os.environ["CHANGED_DIRS"])
+          head_sha = os.environ.get("HEAD_SHA", "").strip()
+          head_ref = os.environ.get("HEAD_REF", "").strip()
+          head_repo = os.environ.get("HEAD_REPO", "").strip()
+          base_ref = os.environ.get("BASE_REF", "main").strip()
+          pr_number = os.environ.get("PR_NUMBER", "").strip()
+          trusted_tooling_sha = os.environ.get("TRUSTED_TOOLING_SHA", "").strip()
+          receipt_out = pathlib.Path("_erratadb_receipts")
+          receipt_out.mkdir(parents=True, exist_ok=True)
+          comment_parts = []
+          failed = 0
+
+          for d in changed_dirs:
+              sub_env = dict(os.environ)
+              edir_pre = pathlib.Path(d).resolve()
+              eyaml_pre = resolve_contained_path(edir_pre, "entry.yaml", must_exist=True, field_name="entry.yaml")
+              entry_pre = yaml.safe_load(eyaml_pre.read_text(encoding="utf-8")) or {}
+              repro_pre = entry_pre.get("reproduction") or {}
+              if str(repro_pre.get("language") or "").strip().lower() == "r":
+                  env_pre_path = resolve_contained_path(
+                      edir_pre,
+                      str(repro_pre.get("env_file") or "env.yaml"),
+                      must_exist=True,
+                      field_name="reproduction.env_file",
+                  )
+                  env_pre = yaml.safe_load(env_pre_path.read_text(encoding="utf-8")) or {}
+                  rel = str(env_pre.get("bioconductor_release") or "3.20").strip()
+                  sub_env["ERRATADB_R_IMAGE"] = f"erratadb-sandbox-r:bioc-{rel}"
+              ctx_dst = receipt_out / d / "sandbox_context.json"
+              ctx_dst.parent.mkdir(parents=True, exist_ok=True)
+              exec_proc = subprocess.run(
+                  ["python", "runner/execute_mre.py", "--extract-context", str(ctx_dst), d],
+                  env=sub_env,
+                  check=False,
+              )
+              edir_path = pathlib.Path(d).resolve()
+              eyaml = resolve_contained_path(edir_path, "entry.yaml", must_exist=True, field_name="entry.yaml")
+              entry_doc = yaml.safe_load(eyaml.read_text(encoding="utf-8"))
+              report_rel = str((entry_doc.get("verification") or {}).get("report_file") or "verification.json")
+              vpath = resolve_contained_path(edir_path, report_rel, must_exist=False, field_name="verification.report_file")
+
+              if exec_proc.returncode != 0:
+                  failed = 1
+                  diag = ""
+                  if vpath.is_file():
+                      try:
+                          frep = json.loads(vpath.read_text(encoding="utf-8"))
+                          frx = frep.get("repro_execution") or {}
+                          err_txt = str(frx.get("stderr_excerpt") or "").strip()
+                          out_txt = str(frx.get("stdout_excerpt") or "").strip()
+                          snippet = (err_txt or out_txt)[-1200:]
+                          if snippet:
+                              print(f"--- Sandbox failure diagnostic ({d}) ---\n{snippet}\n---")
+                              diag = f"\n\n```text\n{snippet}\n```"
+                      except Exception:
+                          pass
+                  comment_parts.append(
+                      f"## ErrataDB Sandbox Execution Failed: `{d}`\n\n"
+                      f"Isolated `--network=none` sandbox execution exited with code `{exec_proc.returncode}`. "
+                      f"Trusted Stage 4 audit and Ed25519 signing will not run until sandbox reproduction passes.{diag}"
+                  )
+                  continue
+
+              if not vpath.is_file():
+                  failed = 1
+                  comment_parts.append(f"## ErrataDB Sandbox Error: `{d}`\n\nMissing `{report_rel}` after execution.")
+                  continue
+
+              rep = json.loads(vpath.read_text(encoding="utf-8"))
+              rx = rep.get("repro_execution") or {}
+              if not (rx.get("reproduced") is True and rep.get("target_package_verified") is True):
+                  failed = 1
+                  comment_parts.append(
+                      f"## ErrataDB Sandbox Did Not Reproduce: `{d}`\n\n"
+                      f"`reproduced={rx.get('reproduced')}`, `target_package_verified={rep.get('target_package_verified')}`."
+                  )
+                  continue
+
+              dst = receipt_out / d / "verification.json"
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(vpath, dst)
+
+              # Standard ingestion version backfill (git_origin + before/after bisection) when not already populated on trusted base
+              vm_path = edir_path / "version_matrix.yaml"
+              vm_base_raw = subprocess.run(
+                  ["git", "show", f"origin/{os.environ.get('BASE_REF', 'main')}:{d}/version_matrix.yaml"],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+              )
+              vm_trusted = yaml.safe_load(vm_base_raw.stdout) if vm_base_raw.returncode == 0 and vm_base_raw.stdout.strip() else {}
+              vm_trusted_rows = vm_trusted.get("tested_versions") or [] if isinstance(vm_trusted, dict) else []
+              vm_has_dates = all(
+                  bool(tv.get("released_at"))
+                  for tv in vm_trusted_rows
+                  if isinstance(tv, dict)
+                  and tv.get("ecosystem") == "bioconductor"
+                  and tv.get("channel") != "devel"
+                  and tv.get("status") != "install_unavailable"
+              )
+              vm_has_unavail_legacy = any(
+                  isinstance(tv, dict) and tv.get("status") == "install_unavailable" and str(tv.get("version") or "").startswith("1.38.")
+                  for tv in vm_trusted_rows
+              )
+              is_bioc_entry = str((entry_pre.get("target") or {}).get("ecosystem") or "").strip().lower() == "bioconductor"
+              vm_devel_rows = [
+                  tv for tv in vm_trusted_rows
+                  if isinstance(tv, dict) and tv.get("channel") == "devel"
+              ]
+              vm_has_devel_progression = (
+                  (not is_bioc_entry)
+                  or (not vm_trusted.get("latest_devel_version"))
+                  or len(vm_devel_rows) >= 2
+              )
+              vm_has_origin_ver = (
+                  (not is_bioc_entry)
+                  or bool(isinstance(vm_trusted.get("git_origin"), dict) and vm_trusted["git_origin"].get("origin_version"))
+              )
+              has_backfill = bool(
+                  isinstance(vm_trusted, dict)
+                  and vm_trusted.get("git_origin")
+                  and len(vm_trusted_rows) >= 2
+                  and vm_has_dates
+                  and not vm_has_unavail_legacy
+                  and vm_has_devel_progression
+                  and vm_has_origin_ver
+              )
+              if not has_backfill and pathlib.Path("scripts/check_upstream_versions.py").is_file():
+                  # Remove any stale/untrusted version_matrix.yaml before running fresh trusted CI backfill
+                  if vm_path.is_file():
+                      vm_path.unlink()
+                  bf_proc = subprocess.run(
+                      [
+                          "python",
+                          "scripts/check_upstream_versions.py",
+                          "--backfill-ingestion",
+                          d,
+                          "--max-steps",
+                          "6",
+                          "--max-forward-versions",
+                          "8",
+                          "--max-devel-versions",
+                          "20",
+                      ],
+                      env=sub_env,
+                      capture_output=True,
+                      text=True,
+                      check=False,
+                  )
+                  if bf_proc.returncode == 0 and vm_path.is_file():
+                      shutil.copyfile(vm_path, receipt_out / d / "version_matrix.yaml")
+                  else:
+                      print(f"WARNING: version backfill exited {bf_proc.returncode} for {d}: {bf_proc.stderr[-400:]}")
+              comment_parts.append("\n".join([
+                  f"## ErrataDB Isolated Sandbox Receipt: `{rep.get('entry_id', d)}`",
+                  "",
+                  "| Field | Value |",
+                  "|---|---|",
+                  f"| **Execution Status** | `{rep.get('sandbox_execution_status')}` (`--network=none`, {rx.get('runtime_ms')} ms) |",
+                  f"| **Target Package Verified** | `{rep.get('target_package_verified')}` (`{rep.get('observed_target_version')}`) |",
+                  f"| **Proposed Badge** | `{rep.get('proposed_badge')}` (held at `pending` until trusted Stage 4 audit) |",
+                  f"| **Trusted Tooling SHA** | `{trusted_tooling_sha[:12]}` |",
+                  f"| **Metric (`{rx.get('metric_name')}`)** | expected `{rx.get('expected_value')}`, actual `{rx.get('actual_value')}`, workaround `{rx.get('workaround_value')}` |",
+                  f"| **Report SHA-256** | `{(rep.get('integrity') or {}).get('report_sha256', 'n/a')[:16]}...` |",
+                  "",
+                  "Next step: private Stage 4 scientific honesty auditing and Ed25519 receipt signing runs on this artifact.",
+              ]))
+
+          (receipt_out / "manifest.json").write_text(
+              json.dumps({
+                  "head_sha": head_sha,
+                  "head_ref": head_ref,
+                  "head_repo": head_repo,
+                  "base_ref": base_ref,
+                  "pr_number": pr_number,
+                  "trusted_tooling_sha": trusted_tooling_sha,
+                  "changed_dirs": changed_dirs,
+              }, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          summary_md = "\n\n---\n\n".join(comment_parts) + ("\n" if comment_parts else "")
+          pathlib.Path("_erratadb_audit_comment.md").write_text(summary_md, encoding="utf-8")
+          if os.environ.get("GITHUB_STEP_SUMMARY") and summary_md.strip():
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+                  fh.write(summary_md)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"failed={failed}\n")
+          PY
+      - name: Upload verification receipt artifact for trusted promotion
+        if: always() && hashFiles('_erratadb_receipts/**/verification.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-receipts
+          path: |
+            _erratadb_receipts/
+            _erratadb_audit_comment.md
+          retention-days: 14
+      - name: Post sandbox report comment on PR (non-fatal on forks)
+        if: always() && hashFiles('_erratadb_audit_comment.md') != ''
+        continue-on-error: true
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('_erratadb_audit_comment.md', 'utf8').trim();
+            if (!body) return;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
+      - name: Enforce sandbox execution gate
+        if: steps.sandbox.outputs.failed == '1'
+        run: |
+          echo "One or more entries failed isolated sandbox reproduction." >&2
+          exit 1
+
+  adjudication-gate:
+    needs: [detect, verify]
+    runs-on: ubuntu-latest
+    # Always runs (non-skippable required check) so failed `detect` or skipped `verify` jobs can NEVER masquerade as passing!
+    if: always()
+    steps:
+      - name: Checkout trusted base branch verification tooling
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.base_ref }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Materialize PR entries snapshot (fail-closed blob-only, no symlinks)
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REPO_URL: ${{ github.event.pull_request.head.repo.clone_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if ! git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags origin "pull/${PR_NUMBER}/head" || git fetch --no-tags "${HEAD_REPO_URL}" "${HEAD_SHA}" || git fetch --no-tags origin "${HEAD_SHA}"
+          fi
+          rm -rf _pr_snapshot
+          mkdir -p _pr_snapshot
+          python3 - <<'PY'
+          import os, pathlib, subprocess
+          head_sha = os.environ["HEAD_SHA"]
+          snap_root = pathlib.Path("_pr_snapshot").resolve()
+          tree_out = subprocess.check_output(["git", "ls-tree", "-r", "-z", head_sha, "--", "entries/"])
+          count = 0
+          for rec in tree_out.split(b"\0"):
+              if not rec:
+                  continue
+              meta, rel_b = rec.split(b"\t", 1)
+              mode, obj_type, _oid = meta.decode("ascii").split(" ", 2)
+              rel = rel_b.decode("utf-8", errors="strict")
+              if mode == "120000" or obj_type != "blob":
+                  raise SystemExit(f"Disallowed non-blob or symlink entry in PR entries/: {rel} ({mode} {obj_type})")
+              dest = (snap_root / rel).resolve()
+              if snap_root not in dest.parents:
+                  raise SystemExit(f"Path traversal outside snapshot root in PR entries/: {rel}")
+              blob = subprocess.check_output(["git", "cat-file", "blob", f"{head_sha}:{rel}"])
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              dest.write_bytes(blob)
+              count += 1
+          print(f"Materialized {count} snapshot blob(s) under _pr_snapshot/entries/ from {head_sha[:12]}.")
+          PY
+      - name: Enforce non-skippable sandbox adjudication gate against immutable PR inputs
+        env:
+          DETECT_RESULT: ${{ needs.detect.result }}
+          HAS_DIRS: ${{ needs.detect.outputs.has_dirs }}
+          CHANGED_DIRS: ${{ needs.detect.outputs.changed_dirs }}
+          VERIFY_RESULT: ${{ needs.verify.result }}
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REPO_URL: ${{ github.event.pull_request.head.repo.clone_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          pip install pyyaml "jsonschema[format-nongpl]" packaging
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys, yaml
+          sys.path.insert(0, ".")
+          from agents.path_safety import resolve_contained_path
+          from scripts.sign_receipt import verify_verification_report
+
+          detect_result = os.environ.get("DETECT_RESULT", "")
+          if detect_result != "success":
+              print(f"ERROR: detect job did not succeed (result={detect_result!r}); failing closed.", file=sys.stderr)
+              raise SystemExit(1)
+
+          if os.environ.get("HAS_DIRS") != "true":
+              print("No advisory entries modified; adjudication gate passed.")
+              raise SystemExit(0)
+
+          verify_result = os.environ.get("VERIFY_RESULT", "")
+          if verify_result not in ("success", "skipped"):
+              print(
+                  f"ERROR: Sandbox verify job did not pass (result={verify_result!r}); refusing stale receipt fallback.",
+                  file=sys.stderr,
+              )
+              raise SystemExit(1)
+          # Never exit 0 on raw unsigned Stage 2-3 sandbox success alone: require a valid
+          # Ed25519-signed audited_passed receipt pushed back by private Stage 4/4B promotion.
+
+          base_ref = os.environ.get("BASE_REF", "main").strip() or "main"
+          if subprocess.run(
+              ["git", "rev-parse", "--verify", f"origin/{base_ref}^{{commit}}"],
+              capture_output=True,
+              check=False,
+          ).returncode != 0:
+              print(f"ERROR: Base branch commit origin/{base_ref} unavailable; failing closed.", file=sys.stderr)
+              raise SystemExit(1)
+
+          # Fallback when verify was skipped (e.g. a receipt-only commit adding a promoted signed receipt,
+          # or an external/web PR awaiting approval): allow pass ONLY if every modified advisory already
+          # carries a valid Ed25519-signed audited_passed receipt whose immutable input_digests,
+          # manifest_files, and public prose (policy_text_sha256 / origin/main diff check) match the current PR head.
+          def sha256_canonical(obj) -> str:
+              return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+          POLICY_FIELDS = ("title", "summary", "maintainer_status", "references")
+
+          def compute_policy_text_sha256(entry_doc: dict) -> str:
+              return sha256_canonical({k: entry_doc.get(k) for k in POLICY_FIELDS})
+
+          snap_root = pathlib.Path("_pr_snapshot").resolve()
+          changed_dirs = json.loads(os.environ.get("CHANGED_DIRS", "[]"))
+          missing = []
+          for d in changed_dirs:
+              edir = (snap_root / d).resolve()
+              try:
+                  eyaml = resolve_contained_path(edir, "entry.yaml", must_exist=True, field_name="entry.yaml")
+                  entry = yaml.safe_load(eyaml.read_text(encoding="utf-8"))
+                  rep_rel = str((entry.get("verification") or {}).get("report_file") or "verification.json")
+                  vpath = resolve_contained_path(edir, rep_rel, must_exist=True, field_name="verification.report_file")
+              except Exception as exc:
+                  missing.append(f"{d}: {exc}")
+                  continue
+
+              report = json.loads(vpath.read_text(encoding="utf-8"))
+              ok, msg = verify_verification_report(report)
+              av = report.get("auditor_verdict") or {}
+              if not ok:
+                  missing.append(f"{d}: {msg}")
+                  continue
+              if not (
+                  report.get("scientific_audit_status") == "audited_passed"
+                  and report.get("target_package_verified") is True
+                  and av.get("honesty_check_passed") is True
+                  and av.get("severity_validated") is True
+              ):
+                  missing.append(f"{d}: signed receipt lacks audited_passed + honesty/severity validation")
+                  continue
+              av_flags = av.get("policy_flags")
+              if av.get("policy_safe") is False or (isinstance(av_flags, list) and len(av_flags) > 0):
+                  missing.append(f"{d}: signed receipt is flagged policy_safe=false / non-empty policy_flags")
+                  continue
+
+              # Bind signed receipt directly to immutable current PR head scientific inputs
+              spec_sha = sha256_canonical({
+                  k: v for k, v in entry.items()
+                  if k not in ("verification", "maintainer_status", "references")
+              })
+              digests = report.get("input_digests") or {}
+              if digests.get("entry.yaml#scientific_spec") != spec_sha:
+                  missing.append(f"{d}: signed receipt scientific_spec digest is stale against current PR head")
+                  continue
+              mf = digests.get("manifest_files")
+              if not isinstance(mf, dict) or mf.get("entry.scientific.json") != spec_sha:
+                  missing.append(f"{d}: signed receipt missing or stale manifest_files[entry.scientific.json]")
+                  continue
+              repro = entry.get("reproduction") or {}
+              req_files = [k for k in (repro.get("script_file"), repro.get("env_file"), repro.get("patch_file")) if k]
+              for rf in req_files:
+                  if rf not in mf:
+                      missing.append(f"{d}: signed receipt manifest_files missing required {rf!r}")
+              for mf_name, mf_sha in mf.items():
+                  if mf_name == "entry.scientific.json":
+                      continue
+                  try:
+                      fp = resolve_contained_path(edir, str(mf_name), must_exist=True, field_name=f"manifest_files[{mf_name}]")
+                      if hashlib.sha256(fp.read_bytes()).hexdigest() != mf_sha:
+                          missing.append(f"{d}: signed receipt manifest_files[{mf_name}] does not match current PR head")
+                  except Exception as exc:
+                      missing.append(f"{d}: {exc}")
+
+              # A4: Prevent stale signed receipts from rubber-stamping edited public prose
+              # (title, summary, maintainer_status, references) without fresh Stage 4 policy audit,
+              # while preserving full backward compatibility with the 17 committed seed receipts on main.
+              current_policy_sha = compute_policy_text_sha256(entry)
+              receipt_policy_sha = digests.get("policy_text_sha256")
+              base_show = subprocess.run(
+                  ["git", "show", f"origin/{base_ref}:{d}/entry.yaml"],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+              )
+              base_entry = None
+              if base_show.returncode == 0 and base_show.stdout.strip():
+                  parsed_base = yaml.safe_load(base_show.stdout)
+                  if isinstance(parsed_base, dict):
+                      base_entry = parsed_base
+
+              if receipt_policy_sha is not None:
+                  if receipt_policy_sha != current_policy_sha:
+                      missing.append(
+                          f"{d}: signed receipt input_digests[policy_text_sha256] does not match current PR head "
+                          "(title/summary/maintainer_status/references modified; fresh Stage 4 policy audit required)"
+                      )
+                      continue
+                  if av.get("auditor_mode") == "llm_gemini" and av.get("policy_safe") is not True:
+                      missing.append(f"{d}: LLM-audited receipt with policy_text_sha256 lacks policy_safe=true")
+                      continue
+              else:
+                  if base_entry is None:
+                      missing.append(
+                          f"{d}: signed receipt for new advisory lacks input_digests[policy_text_sha256]; "
+                          "fresh Stage 4 policy audit required"
+                      )
+                      continue
+                  changed_policy_fields = [
+                      fld for fld in POLICY_FIELDS if entry.get(fld) != base_entry.get(fld)
+                  ]
+                  if changed_policy_fields or compute_policy_text_sha256(base_entry) != current_policy_sha:
+                      missing.append(
+                          f"{d}: PR modified public prose field(s) {changed_policy_fields or list(POLICY_FIELDS)} "
+                          f"vs origin/{base_ref}; legacy signed receipt without matching policy_text_sha256 "
+                          "cannot bypass fresh Stage 4 policy audit"
+                      )
+                      continue
+
+          if missing:
+              print("ERROR: Adjudication gate blocked merge on current revision:", file=sys.stderr)
+              print(f"  verify job result: {verify_result}", file=sys.stderr)
+              for m in missing:
+                  print(f"  - {m}", file=sys.stderr)
+              print(
+                  "Action required: ensure Stage 1 static safety and isolated sandbox reproduction pass "
+                  "(if ERRATADB_REQUIRE_MANUAL_SANDBOX_LABEL=true is active, a maintainer must apply "
+                  "the 'run-sandbox' label on this exact commit).",
+                  file=sys.stderr,
+              )
+              raise SystemExit(1)
+
+          print("All modified advisories carry valid Ed25519-signed audited receipts matching current PR head inputs.")
+          PY

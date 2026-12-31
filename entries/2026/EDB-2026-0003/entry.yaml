@@ -1,0 +1,129 @@
+id: EDB-2026-0003
+domain: "bioinformatics"
+title: "PyDESeq2 wald_test() applies alt_hypothesis and lfc_null elementwise before scalar contrast projection"
+discovered_at: "2026-10-26"
+submitted_at: "2026-12-11T08:10:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Original issue reporter on scverse/PyDESeq2#483"
+    - "Ben Kamholtz (@bennybuoy): 4-cohort TCGA blast-radius proof and fix PR #562"
+  notes: "Upstream issue #483 was filed on 2026-10-26; initial fix PR #562 was filed on 2026-12-01 and upstream merged an independent scalar-contrast implementation in PR #572 on GitHub main. PR #572 omitted the NaN-propagation fix from #562 (tracked in EDB-2026-0005 / #574), and PyPI v0.7.0 remains unpatched."
+target:
+  package: "pydeseq2"
+  ecosystem: "pypi"
+  affected_versions: "All PyPI releases with alt_hypothesis through latest v0.7.0 (sandbox-reproduced 0.5.2, 0.5.3, and 0.7.0; 0.5.4 and 0.6.0 were API-incompatible with the 0.7.0 reproducer script rather than patched; present in source since PR #172 commit 868e7fa2; scalar fix #572 e1eefefe on GitHub main only, unreleased)"
+  affected_version_ranges:
+    - ">=0.5.2"
+  default_affected_in_latest: false
+  component: "DeseqStats.summary(alt_hypothesis=..., lfc_null=...) / wald_test()"
+  source_locations:
+    - "src/pydeseq2/glm.py :: wald_test (v0.7.0:190-273; elementwise ops at L240-258; pydeseq2/utils.py in <=0.5.4)"
+    - "src/pydeseq2/ds.py :: DeseqStats.run_wald_test (v0.7.0:277-331; calls wald_test at L309)"
+  repo_url: "https://github.com/scverse/PyDESeq2"
+defect_kind: "code_defect"
+failure_mode: "statistical_miscalibration"
+summary: |
+  In PyDESeq2 through PyPI v0.7.0, thresholded and directional Wald tests in DeseqStats.summary() (alt_hypothesis and/or lfc_null != 0, added in PR #172 / commit 868e7fa2269a) silently collapse to zero discoveries or distort Wald statistics whenever the contrast vector is not a single +1 indicator column.
+
+  In src/pydeseq2/glm.py :: wald_test() (v0.7.0:L240-273), thresholding and clamping run elementwise on lfc before scalar contrast @ lfc. Reversed contrasts ([0, -1]) clamp B-vs-A slopes before negation (0 discoveries), and multi-level/cell-means contrasts ([0, -1, 1] or [-1, 1]) cancel lfc_null when sum(contrast) == 0. Default two-sided tests, LRTs, and [0, 1] contrasts are immune.
+
+  Sandbox verification reproduced the bug on PyPI 0.5.2, 0.5.3, and latest 0.7.0 (0.5.4 and 0.6.0 were API-incompatible with the 0.7.0 script, not patched). Upstream confirmed the defect and merged scalar contrast projection on GitHub main in PR #572 (commit e1eefefe), which remains unreleased on PyPI and left NaN clamping (EDB-2026-0005) open.
+severity:
+  level: "high"
+  trigger_conditions: "Calling DeseqStats(..., contrast=..., alt_hypothesis='greater'|'less'|'greaterAbs'|'lessAbs', lfc_null >= 0) whenever contrast contains a -1 entry, compares two non-baseline levels (e.g. ['condition', 'A', 'B'] or ['condition', 'C', 'B']), or uses a no-intercept cell-means design (~0 + condition), or calling alt_hypothesis=None with lfc_null != 0 on any contrast whose entries do not sum to +1."
+  downstream_impact: "Complete collapse (0 discoveries) on reversed directional contrasts, silent cancellation or sign inversion of lfc_null under alt_hypothesis=None, and severe distortion of thresholded Wald statistics and adjusted p-values without raising any error."
+  estimated_prevalence: "common_option"
+  evidence_level: "real_cohort_verified"
+  empirical_impact: >
+    Across a 4-cohort TCGA benchmark (2,561 samples from 2,316 distinct patients: PAAD 182, LUAD 574, KIRC 605,
+    BRCA 1,200; reversed contrast tested with alt_hypothesis='greater', lfc_null=1.0 on stock v0.6.0 vs patched),
+    stock PyDESeq2 produced 0 significant calls at padj < 0.05 across all four cohorts vs 6,438 scalar
+    thresholded-contrast calls after patching (PAAD: 0 vs 2; LUAD: 0 vs 1,691; KIRC: 0 vs 2,251; BRCA: 0 vs 2,494),
+    recovering 5,765 / 6,474 benchmark-defined expected-strong gene-cohort pairs (unshrunk LFC > 1.5 in the tested
+    direction). In the isolated PyPI v0.7.0 sandbox minimal reproducible example (MRE; 6 vs 6 counts, 60 genes with
+    20 true +3.0 log2FC genes in A vs B under contrast [0, -1], alt_hypothesis='greater', lfc_null=1.0), stock
+    PyDESeq2 detected 0 / 20 true positives at p < 0.01 (gene0 log2FoldChange = +2.378787, SE = 0.170276, buggy
+    stat = 0.0) vs 20 / 20 detected (gene0 stat = 8.097356, max_abs_diff = 8.097356) using the exact scalar formula.
+    GitHub code search returns 143 external code files combining pydeseq2, summary, and alt_hypothesis (and 66
+    audited AI-scientist SKILL.md files reference alt_hypothesis, including K-Dense-AI/scientific-agent-skills),
+    while Europe PMC (236 pydeseq2 + summary hits) and NCBI PMC (344 hits) return 0 full-text matches explicitly
+    naming alt_hypothesis.
+  unaffected_regimes:
+    - "Default two-sided null hypothesis (alt_hypothesis=None, lfc_null=0.0)."
+    - "Likelihood ratio tests (DeseqStats(..., reduced=...), which explicitly raise ValueError if alt_hypothesis or non-zero lfc_null is supplied)."
+    - "Single +1 contrasts directly against the design's reference level (e.g. contrast = [0, 1] under ~condition when the reference level sorts alphabetically first or is explicitly pinned via Treatment(reference=...)), where elementwise thresholding happens to commute with scalar contrast projection (note that all-zero / NaN-LFC genes remain affected by EDB-2026-0005)."
+    - "Unreleased GitHub main at or after PR #572 (commit e1eefefe) for finite LFCs (still unreleased on PyPI as of v0.7.0, and still affected by EDB-2026-0005 for NaN LFCs)."
+breakage_scenarios:
+  - scenario: "One-sided minimum-fold-change test on a reversed alphabetical contrast returns zero discoveries"
+    workflow: "Testing for genes upregulated > 2-fold in group A over B via DeseqStats(dds, contrast=['condition', 'A', 'B'], alt_hypothesis='greater', lfc_null=1.0) under default alphabetical baseline 'A' (contrast vector [0, -1])."
+    expected_outcome: "Strong +3 log2FC genes yield large positive Wald statistics (gene0 stat = 8.097356 in the minimal reproducible example (MRE)) and detect 20 / 20 true DEGs at p < 0.01."
+    broken_outcome: "Elementwise np.fmax((lfc - lfc_null) / wald_se, 0) clamps the negative B-vs-A slope to 0 before multiplying by -1, collapsing gene0 stat to 0.0 and returning 0 / 20 true positives (pvalue >= 0.5 for every gene)."
+    real_world_example: "4-cohort TCGA benchmark (whetstone.com.au/pydeseq2/): 0 stock calls vs 6,438 scalar thresholded-contrast calls at padj < 0.05 (PAAD 0 vs 2, LUAD 0 vs 1,691, KIRC 0 vs 2,251, BRCA 0 vs 2,494)."
+  - scenario: "Multi-level non-baseline contrast or cell-means design (~0 + condition) breaks parameterization invariance"
+    workflow: "Running DeseqStats(..., contrast=['condition', 'C', 'B'], alt_hypothesis='greater', lfc_null=0.5) (contrast vector [0, -1, 1]) or fitting a no-intercept cell-means formula design='~0 + condition' (contrast vector [-1, 1]) with any alt_hypothesis or non-zero lfc_null."
+    expected_outcome: "Wald statistics and p-values depend only on the projected contrast c @ lfc and are invariant between intercept (~condition) and cell-means (~0 + condition) parameterizations."
+    broken_outcome: "Each level's baseline coefficient (or raw group log-mean in ~0 + condition) is shifted by lfc_null and clamped individually before differencing; under alt_hypothesis=None with sum(contrast) == 0, lfc_null cancels out identically to 0."
+    real_world_example: "Directly reproduces the ~condition vs ~0 + condition invariance failure reported in upstream issue scverse/PyDESeq2#483 and regression-tested in attached PATCH-001.patch."
+  - scenario: "Equivalence testing (alt_hypothesis='lessAbs') silently mis-scores reversed or multi-level contrasts"
+    workflow: "Testing for genes unchanged within |log2FC| < 0.5 via DeseqStats(dds, contrast=['condition', 'A', 'B'], alt_hypothesis='lessAbs', lfc_null=0.5)."
+    expected_outcome: "lessAbs tests both bounds on the projected scalar contrast c @ lfc and returns small p-values only when the gene's contrast LFC lies tightly within (-0.5, +0.5)."
+    broken_outcome: "Because less_abs() delegates internally to buggy greater(-abs(lfc_null)) and less(abs(lfc_null)), both elementwise calls corrupt the [0, -1] vector prior to dot-product projection, distorting equivalence statistics and p-values without error."
+    real_world_example: "Directly verifiable in src/pydeseq2/glm.py :: wald_test (v0.7.0:L255-258) and covered by parametrized contrast-invariance tests across all four alt_hypothesis modes in attached PATCH-001.patch."
+reproduction:
+  language: "python"
+  runtime_version: "3.12"
+  script_file: "repro.py"
+  env_file: "env.yaml"
+  expected_behavior: "Thresholded Wald test with alt_hypothesis='greater', lfc_null=1.0 computes z = max(0, (c @ lfc - lfc_null) / SE) on the projected scalar contrast, yielding gene0 stat = 8.097356 and detecting 20 / 20 true DEGs at p < 0.01."
+  actual_behavior: "PyDESeq2 0.7.0 thresholds the coefficient vector before dot-producting with contrast [0, -1], collapsing gene0 stat to 0.0 and detecting 0 / 20 true DEGs."
+workaround:
+  available: true
+  summary: "Compute the exact scalar thresholded Wald statistic and p-value directly from a standard two-sided DeseqStats(alt_hypothesis=None, lfc_null=0.0) run (verified in repro.py), or apply attached PATCH-001.patch; re-leveling the design so the target contrast is a single +1 column also computes the exact scalar test for two-level contrasts. Simply dropping alt_hypothesis and post-hoc filtering two-sided results by |log2FoldChange| > lfc_null is only an avoidance workaround that tests the wrong null hypothesis."
+  snippet: |
+    # Exact scalar thresholded Wald test workaround for PyDESeq2 <= 0.7.0:
+    import numpy as np
+    from scipy.stats import norm
+    from statsmodels.stats.multitest import multipletests
+
+    # Fit standard two-sided DeseqStats (lfc_null=0.0, alt_hypothesis=None)
+    res = ds.results_df.copy()
+    lfc = res["log2FoldChange"].to_numpy(dtype=float)
+    se = res["lfcSE"].to_numpy(dtype=float)
+    lfc_null = 1.0  # log2 scale
+    # For alt_hypothesis="greater" (matches R DESeq2::results):
+    stat = np.where(np.isfinite(lfc) & np.isfinite(se) & (se > 0), np.maximum(0.0, (lfc - lfc_null) / se), np.nan)
+    pval = np.where(np.isfinite(stat), norm.sf(stat), np.nan)
+    valid = np.isfinite(pval)
+    padj = np.full_like(pval, np.nan)
+    if valid.any():
+        padj[valid] = multipletests(pval[valid], method="fdr_bh")[1]
+    res["stat"], res["pvalue"], res["padj"] = stat, pval, padj
+  suggested_upstream_fix: "Project scalar contrast_lfc = contrast @ lfc first, then apply lfc_null and alt_hypothesis with NaN-preserving np.maximum / np.minimum."
+  caveats: "The snippet above is an exact bug-free computation for alt_hypothesis='greater' (matching expected_value = 8.097356 and 20 / 20 true positives in verification.json with 0 numerical gap); adapt the scalar formula for 'less' (np.minimum(0.0, (lfc - lfc_null) / se) with norm.sf(np.abs(stat))), 'greaterAbs' (np.sign(lfc) * np.maximum(0.0, (np.abs(lfc) - lfc_null) / se) with 2 * norm.sf(np.abs(stat))), or 'lessAbs' (combining greater(-abs(lfc_null)) and less(abs(lfc_null)) with NaN propagation). The snippet applies plain BH adjustment (independent_filter=False); when cooks_filter=True, preserve res['pvalue'].notna() masking before recomputing padj so Cook's-filtered genes are not unmasked. Re-leveling the design baseline via C(condition, Treatment(reference=...)) makes a two-level contrast a single +1 column (exact for finite LFCs, though all-zero / NaN-LFC genes still hit EDB-2026-0005), whereas skipping alt_hypothesis and post-hoc filtering two-sided results by |LFC| > lfc_null is an avoidance workaround testing H0: LFC = 0 rather than H0: LFC <= lfc_null. Applying attached PATCH-001.patch fixes all four alt_hypothesis modes and NaN propagation directly inside glm.wald_test()."
+  verified_by_agent: true
+maintainer_status:
+  status: "patched_on_main_unreleased"
+  upstream_issue_url: "https://github.com/scverse/PyDESeq2/issues/483"
+  upstream_pr_url: "https://github.com/scverse/PyDESeq2/pull/572"
+  upstream_commits:
+    - "e1eefefe (#572 scalar contrast projection on main)"
+  patched_in_devel_version: "main@e1eefefe (unreleased on PyPI; NaN bug EDB-2026-0005 remains)"
+  last_checked_at: "2026-12-25T06:30:00Z"
+  notes: "Upstream merged scalar contrast projection in PR #572 (commit e1eefefe) on GitHub main; PyPI latest v0.7.0 remains unpatched as of 2026-12-25, and one-sided NaN propagation remains open in issue #574 (tracked in EDB-2026-0005)."
+references:
+  - label: "Upstream Issue scverse/PyDESeq2#483"
+    url: "https://github.com/scverse/PyDESeq2/issues/483"
+  - label: "Original Fix PR #562 & Upstream Fix #572"
+    url: "https://github.com/scverse/PyDESeq2/pull/572"
+  - label: "PyDESeq2 Audit Report"
+    url: "https://whetstone.com.au/pydeseq2/"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-26T12:42:56Z"
+  report_file: "verification.json"
+  execution_mode: "docker_isolated"

@@ -1,0 +1,56 @@
+name: Maintainer Reply / Right of Reply / Dispute
+description: "Right of Reply, upstream fix links, counter-MRE disputes, and opt-in package subscriptions (sole Issue form; new findings go via Pull Request)."
+labels: ["maintainer-reply"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Evidence ledger, not a discussion forum:** GitHub Issues here are strictly for maintainer Right of Reply, upstream fix links, counter-MRE disputes, and opt-in package subscriptions (new `EDB`/`EDE`/`PC` findings and `patches/` go via Pull Request).
+        **Closure policy:** Once a verified reply, fix version, or counter-MRE is recorded in the entry / `comments.yaml`, this issue is closed and locked (`lock_reason: resolved`).
+  - type: input
+    id: entry_id
+    attributes:
+      label: ErrataDB Entry ID or Package / Accession Name
+      description: "Exact EDB-YYYY-NNNN, EDE-YYYY-NNNN, or PC-YYYY-NNNN identifier (or package name for subscriptions)."
+      placeholder: "EDB-2026-0010 (or package: limma)"
+    validations:
+      required: true
+  - type: dropdown
+    id: update_type
+    attributes:
+      label: Update Type
+      options:
+        - "Patched in release / devel (provide version & commit)"
+        - "Documented limitation / intended design trade-off (cite manual, vignette, or rationale)"
+        - "Technical clarification / Right of Reply note"
+        - "Dispute with counter-MRE or Paper Check challenge"
+        - "Opt-in package notification subscription"
+    validations:
+      required: true
+  - type: input
+    id: maintainer_identity
+    attributes:
+      label: Maintainer Name, Affiliation / Role & Official Handle or ORCID (Optional)
+      description: "Helps maintainers verify upstream maintainer identity against package DESCRIPTION, GitHub, or Bioconductor records."
+      placeholder: "Jane Maintainer (Package Maintainer, Institution; @handle, ORCID: 0000-0000-0000-0000)"
+    validations:
+      required: false
+  - type: input
+    id: fix_versions_and_commits
+    attributes:
+      label: Fixed Versions & Commit / PR URLs (Optional)
+      description: "Exact release and/or devel version numbers (and Bioconductor release branch if applicable) plus canonical https:// commit or PR URLs."
+      placeholder: "Release 4.0.1 (Bioc 3.24, commit f71c462); Devel 4.1.2 (commit 36d1922)"
+    validations:
+      required: false
+  - type: textarea
+    id: details
+    attributes:
+      label: Details, Technical Clarification, Counter-MRE, or Preferred Subscription Channel
+      description: "Summarize the fix, scope of any backport, technical rationale, empirical counter-MRE (inline synthetic data), or preferred subscription mode (rss_only, webhook, github_issue, email_digest). Avoid em-dashes in text intended for structured comments."
+      placeholder: |
+        - Fix summary: Deferred as.matrix(x) until after lmFit(x, ...) so lmFit() extracts x$weights via getEAWP(x).
+        - Verification: Tested against the ErrataDB MRE on release version X.Y.Z (max abs error = 0.0).
+        - Notes for older pinned environments: Users on versions < X.Y.Z should pass weights = el$weights explicitly.
+    validations:
+      required: true

@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0217",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1007/s00439-023-02608-3",
+  "pmcid": "PMC10676314",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE237020",
+  "source_data_accession": "GSE237020, GSE237021, GSE237022, GSE237023",
+  "input_sha256": "3d9e9c3ab761acc7daaddf238733d88f54de4a33ae984285f70d094eb4e847c9",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Singh M, Spendlove SJ, Wei A, et al. (2023). KAT6A mutations in Arboleda-Tham syndrome drive epigenetic regulation of posterior HOXC cluster. Human Genetics.",
+    "doi": "10.1007/s00439-023-02608-3",
+    "pmcid": "PMC10676314",
+    "data_accession": "GSE237020, GSE237021, GSE237022, GSE237023",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10676314_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "3d9e9c3ab761acc7daaddf238733d88f54de4a33ae984285f70d094eb4e847c9",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10676314.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "37861717",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10676314/replay_PMC10676314.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition (KAT6A ARTHS fibroblasts n=7 vs Control n=8 in GSE237022; NCBI raw sensitivity n=5 vs 7)",
+    "primary_contrast": "condition_KAT6A_vs_Control",
+    "n_genes_tested": 21664,
+    "n_replaced": 151,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 12
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 50,
+    "n_sig_delta_ge_1": 2,
+    "n_sig_same_sign": 2,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 2.0719,
+    "claim_audit_tier": "TIER_2_NAMED_FINDING_DISTORTED",
+    "comparators": {
+      "voom_med_err_buggy": 2.002,
+      "voom_med_err_fixed": 0.44,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "-0.0436 -> 0.7228"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.0559 -> 0.7777"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "-0.09 -> 0.6699"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "2/2 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "5155",
+        "symbol": "PDGFB",
+        "baseMean": 18.9,
+        "padj": 0.0003549,
+        "original_lfc": -5.1888,
+        "patched_lfc": -3.117,
+        "delta_lfc": 2.0719,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "3215",
+        "symbol": "HOXB5",
+        "baseMean": 131.2,
+        "padj": 0.01502,
+        "original_lfc": 0.0,
+        "patched_lfc": 1.8964,
+        "delta_lfc": 1.8964,
+        "sign_flip": false
+      }
+    ]
+  }
+}

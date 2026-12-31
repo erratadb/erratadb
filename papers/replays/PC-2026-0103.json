@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0103",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41467-023-43336-6",
+  "pmcid": "PMC10721793",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE194244",
+  "source_data_accession": "GSE194244",
+  "input_sha256": "e18a0fc7822827cef31724a1ba2fb4020a4ae72ff5cdf93656c850701ddf6350",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Otaki N, Motomura Y, Terooatea T, et al. (2023). Activation of ILC2s through constitutive IFNγ signaling reduction leads to spontaneous pulmonary fibrosis. Nature Communications.",
+    "doi": "10.1038/s41467-023-43336-6",
+    "pmcid": "PMC10721793",
+    "data_accession": "GSE194244",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10721793_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "e18a0fc7822827cef31724a1ba2fb4020a4ae72ff5cdf93656c850701ddf6350",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10721793.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "38097562",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10721793/replay_PMC10721793.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "unspecified_lfcshrink_in_DESeq2_v1.30.1",
+    "design_formula": "~ condition (12 Healthy Control [HC] vs 19 IPF blood ILC2s; both cells >= 7)",
+    "primary_contrast": "primary_raw2sd_apeglm",
+    "n_genes_tested": 26378,
+    "n_replaced": 3040,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 31
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 17646,
+    "n_sig_delta_ge_1": 1040,
+    "n_sig_same_sign": 451,
+    "n_sig_flips": 610,
+    "n_hidden_degs_gained": 533,
+    "n_overstated_degs_lost": 134,
+    "max_abs_delta_sig": 7.0855,
+    "claim_audit_tier": "TIER_3_SUPPRESSED_CENTRAL_BIOLOGY",
+    "comparators": {
+      "voom_med_err_buggy": 2.177,
+      "voom_med_err_fixed": 0.408,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "997/1040 (95.9%)",
+          "flip_agree": "610/610 (100.0%)",
+          "spearman_bug_vs_fix": "0.5665 -> 0.8795"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "988/1040 (95.0%)",
+          "flip_agree": "609/610 (99.8%)",
+          "spearman_bug_vs_fix": "0.6078 -> 0.9151"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "964/1040 (92.7%)",
+          "flip_agree": "604/610 (99.0%)",
+          "spearman_bug_vs_fix": "0.5911 -> 0.8997"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1037/1040 (99.7%)",
+          "flip_agree": "608/610 (99.7%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "IGKV2-30",
+        "symbol": "IGKV2-30",
+        "baseMean": 1.3,
+        "padj": 0.001796,
+        "original_lfc": -0.1769,
+        "patched_lfc": 6.9086,
+        "delta_lfc": 7.0855,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "TRBJ2-3",
+        "symbol": "TRBJ2-3",
+        "baseMean": 2.6,
+        "padj": 1.434e-06,
+        "original_lfc": 1.6078,
+        "patched_lfc": -4.6468,
+        "delta_lfc": -6.2547,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "MIR5000",
+        "symbol": "MIR5000",
+        "baseMean": 0.9,
+        "padj": 0.001512,
+        "original_lfc": 0.4209,
+        "patched_lfc": 6.5484,
+        "delta_lfc": 6.1275,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "TRAV26-1",
+        "symbol": "TRAV26-1",
+        "baseMean": 0.8,
+        "padj": 0.007069,
+        "original_lfc": 0.1746,
+        "patched_lfc": 5.9831,
+        "delta_lfc": 5.8085,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "TRGV9",
+        "symbol": "TRGV9",
+        "baseMean": 17.7,
+        "padj": 7.553e-09,
+        "original_lfc": 2.9647,
+        "patched_lfc": -2.8423,
+        "delta_lfc": -5.807,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "MIR1204",
+        "symbol": "MIR1204",
+        "baseMean": 0.9,
+        "padj": 0.004606,
+        "original_lfc": 0.6893,
+        "patched_lfc": 6.3873,
+        "delta_lfc": 5.698,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "EIF1AX-AS1",
+        "symbol": "EIF1AX-AS1",
+        "baseMean": 0.8,
+        "padj": 0.03614,
+        "original_lfc": 6.8645,
+        "patched_lfc": 1.2752,
+        "delta_lfc": -5.5893,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "MIR30C1",
+        "symbol": "MIR30C1",
+        "baseMean": 0.7,
+        "padj": 0.01298,
+        "original_lfc": 0.1567,
+        "patched_lfc": 5.6438,
+        "delta_lfc": 5.4871,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "MIR612",
+        "symbol": "MIR612",
+        "baseMean": 0.7,
+        "padj": 0.00917,
+        "original_lfc": 0.3217,
+        "patched_lfc": 5.6617,
+        "delta_lfc": 5.34,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "TMEM31",
+        "symbol": "TMEM31",
+        "baseMean": 1.7,
+        "padj": 4.204e-05,
+        "original_lfc": 0.3868,
+        "patched_lfc": 5.6935,
+        "delta_lfc": 5.3067,
+        "sign_flip": false
+      }
+    ]
+  }
+}

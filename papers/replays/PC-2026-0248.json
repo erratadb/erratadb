@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0248",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1093/hropen/hoae028",
+  "pmcid": "PMC11128059",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE234765",
+  "source_data_accession": "GSE234765",
+  "input_sha256": "bff9fb5dd921823d087e7878d4ebcb413558b0aedc4f6239977dd8a6a67ff090",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Hao J, Li T, Heinzelmann M, et al. (2024). Effects of chemical in vitro activation versus fragmentation on human ovarian tissue and follicle growth in culture. Human Reproduction Open.",
+    "doi": "10.1093/hropen/hoae028",
+    "pmcid": "PMC11128059",
+    "data_accession": "GSE234765",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11128059_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "bff9fb5dd921823d087e7878d4ebcb413558b0aedc4f6239977dd8a6a67ff090",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11128059.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "38803550",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC11128059/replay_PMC11128059.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "UNAFFECTED_WORKFLOW_CONTROL",
+    "design_formula": "Model 1 (primary fresh vs cultured Rmd): ~ cultures (26 QC-passing samples after removing outlier HOV1.H1: Fresh_No n=10, Cultured_No [Frag] n=6, Cultured_Yes [Frag+cIVA] n=10; filter rowSums(counts > 1) >= 7 -> 15,223 genes); Model 3 (secondary activator Rmd): ~ Culture + Activator (16 cultured samples, cells 3/3/4/6, max_cell_n=6 < 7).",
+    "primary_contrast": "cultures_Cultured_Yes_vs_Fresh_No",
+    "n_genes_tested": 15222,
+    "n_replaced": 32,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 26
+  },
+  "replay_finding": {
+    "published_status": "safe",
+    "mechanism": "Published DEG tables exported unshrunk DESeq2::results() estimates with post-DESeq nbinomWaldTest Cook masking rather than default lfcShrink() output."
+  }
+}

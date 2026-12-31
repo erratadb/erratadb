@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0150",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41467-022-29588-8",
+  "pmcid": "PMC9019032",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE117454",
+  "source_data_accession": "GSE117454",
+  "input_sha256": "e87f708e3b69634d3a585793a83d9b6feeee1ccea1a686074c1bbd49f7e500cd",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "van Gurp L, Fodoulian L, Oropeza D, et al. (2022). Generation of human islet cell type-specific identity genesets. Nature Communications.",
+    "doi": "10.1038/s41467-022-29588-8",
+    "pmcid": "PMC9019032",
+    "data_accession": "GSE117454",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9019032_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "e87f708e3b69634d3a585793a83d9b6feeee1ccea1a686074c1bbd49f7e500cd",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9019032.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "35440614",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9019032/replay_PMC9019032.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition (pairwise negative binomial GLM per Methods: sorted_alpha n=5 vs alphaGFP n=7, sorted_alpha n=5 vs alphaPM n=7, alphaPM n=7 vs sorted_beta n=5; sensitivity with 1-week singlet libraries: alphaPM+singlets n=9 vs sorted_alpha n=5)",
+    "primary_contrast": "alphaPM (n=7) vs sorted_beta (n=5)",
+    "n_genes_tested": 18253,
+    "n_replaced": 125,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 12
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 8718,
+    "n_sig_delta_ge_1": 36,
+    "n_sig_same_sign": 32,
+    "n_sig_flips": 4,
+    "n_hidden_degs_gained": 12,
+    "n_overstated_degs_lost": 1,
+    "max_abs_delta_sig": 5.4739,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.94,
+      "voom_med_err_fixed": 0.513,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "33/36 (91.7%)",
+          "flip_agree": "4/4 (100.0%)",
+          "spearman_bug_vs_fix": "0.9237 -> 0.9761"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "30/36 (83.3%)",
+          "flip_agree": "4/4 (100.0%)",
+          "spearman_bug_vs_fix": "0.9399 -> 0.9854"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "32/36 (88.9%)",
+          "flip_agree": "4/4 (100.0%)",
+          "spearman_bug_vs_fix": "0.9077 -> 0.9521"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "36/36 (100.0%)",
+          "flip_agree": "4/4 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "KCNG1",
+        "symbol": "KCNG1",
+        "baseMean": 4.6,
+        "padj": 0.02017,
+        "original_lfc": 7.4408,
+        "patched_lfc": 1.9669,
+        "delta_lfc": -5.4739,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "HNRNPA3P1",
+        "symbol": "HNRNPA3P1",
+        "baseMean": 1.9,
+        "padj": 0.006728,
+        "original_lfc": 8.1979,
+        "patched_lfc": 4.0775,
+        "delta_lfc": -4.1205,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "CALB1",
+        "symbol": "CALB1",
+        "baseMean": 31.6,
+        "padj": 0.003263,
+        "original_lfc": 5.6472,
+        "patched_lfc": 1.8769,
+        "delta_lfc": -3.7703,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "NPFFR2",
+        "symbol": "NPFFR2",
+        "baseMean": 5.1,
+        "padj": 7.81e-05,
+        "original_lfc": 8.0778,
+        "patched_lfc": 4.3605,
+        "delta_lfc": -3.7174,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "TRH",
+        "symbol": "TRH",
+        "baseMean": 8.2,
+        "padj": 0.0001469,
+        "original_lfc": 10.5121,
+        "patched_lfc": 6.7968,
+        "delta_lfc": -3.7153,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "CXCL14",
+        "symbol": "CXCL14",
+        "baseMean": 18.3,
+        "padj": 7.197e-06,
+        "original_lfc": 8.6443,
+        "patched_lfc": 5.0022,
+        "delta_lfc": -3.642,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "GPC5-AS1",
+        "symbol": "GPC5-AS1",
+        "baseMean": 14.4,
+        "padj": 3.225e-06,
+        "original_lfc": 6.6858,
+        "patched_lfc": 3.5608,
+        "delta_lfc": -3.125,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "AGR2",
+        "symbol": "AGR2",
+        "baseMean": 10.0,
+        "padj": 0.001918,
+        "original_lfc": 0.1416,
+        "patched_lfc": -2.9809,
+        "delta_lfc": -3.1225,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "KLHL4",
+        "symbol": "KLHL4",
+        "baseMean": 3.6,
+        "padj": 0.001973,
+        "original_lfc": 6.5383,
+        "patched_lfc": 3.5503,
+        "delta_lfc": -2.9881,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "SLN",
+        "symbol": "SLN",
+        "baseMean": 13.9,
+        "padj": 2.732e-06,
+        "original_lfc": 10.6735,
+        "patched_lfc": 7.8827,
+        "delta_lfc": -2.7908,
+        "sign_flip": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0200",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41586-024-07135-3",
+  "pmcid": "PMC11969226",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE245668",
+  "source_data_accession": "GSE245668",
+  "input_sha256": "772226908f350998d00b99594bc58c0340430202d1e78584189e1bbad90cd1dd",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Goto N, Westcott PMK, Goto S, et al. (2024). SOX17 enables immune evasion of early colorectal adenomas and cancers. Nature.",
+    "doi": "10.1038/s41586-024-07135-3",
+    "pmcid": "PMC11969226",
+    "data_accession": "GSE245668",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11969226_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "772226908f350998d00b99594bc58c0340430202d1e78584189e1bbad90cd1dd",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11969226.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "38418875",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC11969226/replay_PMC11969226.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group (Extended Data Fig 2b-d: Autochthonous AKPVT colon tumors [n=7] vs Normal colonic crypts [n=4], DESeq2 v1.30.1 + lfcShrink(type='apeglm'))",
+    "primary_contrast": "group_AKPVT_Tumor_vs_Normal_Crypt",
+    "n_genes_tested": 20046,
+    "n_replaced": 33,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 11
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 10758,
+    "n_sig_delta_ge_1": 4,
+    "n_sig_same_sign": 4,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 5.8901,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.283,
+      "voom_med_err_fixed": 2.827,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/4 (25.0%)",
+          "spearman_bug_vs_fix": "0.944 -> 0.8645"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/4 (25.0%)",
+          "spearman_bug_vs_fix": "0.9323 -> 0.8557"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "2/4 (50.0%)",
+          "spearman_bug_vs_fix": "0.9192 -> 0.8599"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "4/4 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSMUSG00000116383",
+        "symbol": "ENSMUSG00000116383",
+        "baseMean": 2.3,
+        "padj": 0.009311,
+        "original_lfc": -0.9284,
+        "patched_lfc": -6.8184,
+        "delta_lfc": -5.8901,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000096805",
+        "symbol": "Ighv9-1",
+        "baseMean": 2.4,
+        "padj": 0.04197,
+        "original_lfc": 7.0251,
+        "patched_lfc": 1.6667,
+        "delta_lfc": -5.3583,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000062410",
+        "symbol": "Hsd3b3",
+        "baseMean": 1176.6,
+        "padj": 0.004545,
+        "original_lfc": -6.3209,
+        "patched_lfc": -3.4762,
+        "delta_lfc": 2.8448,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000027513",
+        "symbol": "Pck1",
+        "baseMean": 1777.5,
+        "padj": 0.0004187,
+        "original_lfc": -5.0595,
+        "patched_lfc": -3.674,
+        "delta_lfc": 1.3855,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000028307",
+        "symbol": "Aldob",
+        "baseMean": 1002.0,
+        "padj": 0.0001954,
+        "original_lfc": -3.9179,
+        "patched_lfc": -3.2876,
+        "delta_lfc": 0.6304,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000032122",
+        "symbol": "Slc37a2",
+        "baseMean": 1587.9,
+        "padj": 0.0006132,
+        "original_lfc": -3.598,
+        "patched_lfc": -3.1248,
+        "delta_lfc": 0.4732,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000003545",
+        "symbol": "Fosb",
+        "baseMean": 3155.3,
+        "padj": 5.936e-05,
+        "original_lfc": -3.5056,
+        "patched_lfc": -3.2978,
+        "delta_lfc": 0.2078,
+        "sign_flip": false
+      }
+    ]
+  }
+}

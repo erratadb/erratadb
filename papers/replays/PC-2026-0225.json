@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0225",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1186/s13293-023-00523-w",
+  "pmcid": "PMC10243058",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE212891",
+  "source_data_accession": "GSE212891",
+  "input_sha256": "c25962bc6efd6a6a0f5a53cb63d1604f99b1bc50c9a147ddefcbe90292ab0d22",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Niccolai E, Baldi S, Nannini G, et al. (2023). Breast cancer: the first comparative evaluation of oncobiome composition between males and females. Biology of Sex Differences.",
+    "doi": "10.1186/s13293-023-00523-w",
+    "pmcid": "PMC10243058",
+    "data_accession": "GSE212891",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10243058_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "c25962bc6efd6a6a0f5a53cb63d1604f99b1bc50c9a147ddefcbe90292ab0d22",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10243058.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "37277847",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10243058/replay_PMC10243058.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group (10 male vs 10 female FFPE breast, MH_vs_FH adjacent / MT_vs_FT tumour; 6 taxonomic ranks)",
+    "primary_contrast": "group_MH_vs_FH",
+    "n_genes_tested": 19,
+    "n_replaced": 9,
+    "feature_type": "Microbiome / 16S taxa",
+    "n_samples": 20
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 9,
+    "n_sig_delta_ge_1": 1,
+    "n_sig_same_sign": 1,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 0,
+    "n_overstated_degs_lost": 1,
+    "max_abs_delta_sig": 1.3475,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.187,
+      "voom_med_err_fixed": 0.16,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.5429 -> 0.9429"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.4857 -> 1.0"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.0304 -> 0.6983"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "Proteobacteria",
+        "symbol": "Proteobacteria",
+        "baseMean": 12948.7,
+        "padj": 0.009686,
+        "original_lfc": -1.3475,
+        "patched_lfc": -0.0,
+        "delta_lfc": 1.3475,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "Deinococcus-Thermus",
+        "symbol": "Deinococcus-Thermus",
+        "baseMean": 26.3,
+        "padj": 0.04817,
+        "original_lfc": -0.0,
+        "patched_lfc": 0.0,
+        "delta_lfc": 0.0,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "Gemmatimonadetes",
+        "symbol": "Gemmatimonadetes",
+        "baseMean": 13.7,
+        "padj": 0.04817,
+        "original_lfc": 0.0,
+        "patched_lfc": 0.0,
+        "delta_lfc": 0.0,
+        "sign_flip": false
+      }
+    ]
+  }
+}

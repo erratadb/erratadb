@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0181",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41467-026-76839-z",
+  "pmcid": "PMC13680466",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC13680466)",
+  "input_sha256": "b4087b6301a450a290af351de9b599e8efef8b3e25fc9d59cf5a52f9536bee7a",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Rossi IZ, Cassan C, Bagnoli JW, et al. (2026). The brain of the female Anopheles gambiae mosquito at spatial and single-cell resolution. Nature Communications.",
+    "doi": "10.1038/s41467-026-76839-z",
+    "pmcid": "PMC13680466",
+    "data_accession": "Open-data supplement (PMC13680466)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC13680466_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "b4087b6301a450a290af351de9b599e8efef8b3e25fc9d59cf5a52f9536bee7a",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC13680466.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "42897131",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC13680466/replay_PMC13680466.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group (Life stages: Mated vs Virgin, Blood-fed vs Mated; Infection pooled) and ~ infection_stage (Aging: 22 d.o. sporozoite vs 14 d.o. oocyst)",
+    "primary_contrast": "Aging + BloodFed vs Mated",
+    "n_genes_tested": 9720,
+    "n_replaced": 66,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 78
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 4397,
+    "n_sig_delta_ge_1": 8,
+    "n_sig_same_sign": 5,
+    "n_sig_flips": 3,
+    "n_hidden_degs_gained": 5,
+    "n_overstated_degs_lost": 4,
+    "max_abs_delta_sig": 5.395,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.865,
+      "voom_med_err_fixed": 0.88,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "8/8 (100.0%)",
+          "flip_agree": "3/3 (100.0%)",
+          "spearman_bug_vs_fix": "0.3464 -> 0.8003"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "8/8 (100.0%)",
+          "flip_agree": "3/3 (100.0%)",
+          "spearman_bug_vs_fix": "0.4174 -> 0.7927"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "8/8 (100.0%)",
+          "flip_agree": "2/3 (66.7%)",
+          "spearman_bug_vs_fix": "0.1863 -> 0.6333"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "8/8 (100.0%)",
+          "flip_agree": "3/3 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "AGAP001508",
+        "symbol": "AGAP001508",
+        "baseMean": 3.9,
+        "padj": 2.409e-06,
+        "original_lfc": -2.7074,
+        "patched_lfc": 2.6876,
+        "delta_lfc": 5.395,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "AGAP008645",
+        "symbol": "AGAP008645",
+        "baseMean": 20.0,
+        "padj": 0.0002495,
+        "original_lfc": -1.7094,
+        "patched_lfc": 0.8341,
+        "delta_lfc": 2.5435,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "AGAP010848",
+        "symbol": "AGAP010848",
+        "baseMean": 1.3,
+        "padj": 0.01442,
+        "original_lfc": 2.7312,
+        "patched_lfc": 0.2865,
+        "delta_lfc": -2.4446,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "AGAP009217",
+        "symbol": "AGAP009217",
+        "baseMean": 9.9,
+        "padj": 0.0001795,
+        "original_lfc": 0.208,
+        "patched_lfc": 2.6226,
+        "delta_lfc": 2.4146,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "AGAP005712",
+        "symbol": "AGAP005712",
+        "baseMean": 18.7,
+        "padj": 1.822e-05,
+        "original_lfc": -0.799,
+        "patched_lfc": 1.3343,
+        "delta_lfc": 2.1333,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "AGAP011294",
+        "symbol": "AGAP011294",
+        "baseMean": 365.8,
+        "padj": 0.005208,
+        "original_lfc": 0.0205,
+        "patched_lfc": 1.4975,
+        "delta_lfc": 1.4769,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "AGAP008052",
+        "symbol": "AGAP008052",
+        "baseMean": 8.3,
+        "padj": 0.0007478,
+        "original_lfc": 2.9475,
+        "patched_lfc": 1.7344,
+        "delta_lfc": -1.213,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "AGAP004113",
+        "symbol": "AGAP004113",
+        "baseMean": 3.9,
+        "padj": 0.000181,
+        "original_lfc": -0.5957,
+        "patched_lfc": -1.7447,
+        "delta_lfc": -1.149,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "AGAP007347",
+        "symbol": "AGAP007347",
+        "baseMean": 133.0,
+        "padj": 0.005855,
+        "original_lfc": 0.1161,
+        "patched_lfc": 1.0515,
+        "delta_lfc": 0.9354,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "AGAP009758",
+        "symbol": "AGAP009758",
+        "baseMean": 5.5,
+        "padj": 0.007444,
+        "original_lfc": -0.0199,
+        "patched_lfc": -0.8874,
+        "delta_lfc": -0.8676,
+        "sign_flip": false
+      }
+    ]
+  }
+}

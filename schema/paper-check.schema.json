@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://erratadb.org/api/v1/schemas/paper-check.schema.json",
+  "title": "ErrataDBPaperCheck",
+  "description": "Draft 2020-12 JSON Schema validating both the papers/checks.yaml ledger registry and individual Paper Check submission payloads. Governance rules: unverified self-attested assertions (author_attested) are disallowed; EVERY paper check requires a valid evidence_tier (replay_verified, code_inspected, table_audited, literature_audited, corrigendum_published, or user_submitted for private/closed-code local browser scans) and a public https:// evidence_url.",
+  "oneOf": [
+    { "$ref": "#/$defs/PaperChecksRegistry" },
+    { "$ref": "#/$defs/PaperCheckSubmission" }
+  ],
+  "$defs": {
+    "check_id": {
+      "type": "string",
+      "pattern": "^PC-([0-9]{4}-[0-9]{4}|DRAFT-[0-9A-Za-z]+)$",
+      "description": "Stable ErrataDB Paper Check identifier (PC-YYYY-NNNN or PC-DRAFT-<id> for draft PRs)."
+    },
+    "entry_id": {
+      "type": "string",
+      "pattern": "^(EDB|EDE)-[0-9]{4}-[0-9]{4}$",
+      "description": "Target ErrataDB software advisory (EDB) or public dataset/portal erratum (EDE) identifier."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["safe", "patched", "affected"],
+      "description": "Paper verification outcome against the target advisory."
+    },
+    "evidence_tier": {
+      "type": "string",
+      "enum": [
+        "replay_verified",
+        "code_inspected",
+        "table_audited",
+        "literature_audited",
+        "corrigendum_published",
+        "user_submitted"
+      ],
+      "description": "Provenance tier supporting this paper check record (replay_verified for paired count replays; code_inspected for commit-pinned author scripts; table_audited for published supplementary-table / full-text XML audits; literature_audited for external-cohort / literature audits; corrigendum_published for official journal corrections; user_submitted for private/closed-code local browser scans; author_attested is disallowed)."
+    },
+    "verification_state": {
+      "type": "string",
+      "enum": [
+        "replay_verified",
+        "code_verified",
+        "table_audited",
+        "literature_audited",
+        "user_submitted",
+        "pending_verification",
+        "disputed"
+      ],
+      "description": "Explicit adjudication verification tier distinguishing independent paired replays, commit-pinned code verification, published supplementary-table/XML audits, literature/external-cohort audits, user-submitted private-code scans, pending engine verification, or active empirical disputes."
+    },
+    "paper": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "authors", "url"],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 300,
+          "description": "Exact published title of the paper or preprint."
+        },
+        "authors": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300,
+          "description": "Author list or concise first-author citation (e.g. 'Youngblood MW, Erson-Omay Z, Li C, et al.')."
+        },
+        "venue": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "Journal, conference, or preprint server name."
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1990,
+          "maximum": 2100,
+          "description": "Publication year."
+        },
+        "doi": {
+          "type": "string",
+          "pattern": "^10\\.[0-9]{4,9}/[^\\s]+$",
+          "description": "Bare DOI identifier (without https://doi.org/ prefix)."
+        },
+        "pmcid": {
+          "type": "string",
+          "pattern": "^PMC[0-9]+$",
+          "description": "PubMed Central identifier (e.g. PMC10560290)."
+        },
+        "pmid": {
+          "type": "string",
+          "pattern": "^[0-9]+$",
+          "description": "Numeric PubMed identifier."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[^\\s]+$",
+          "description": "Canonical public URL for the paper (PMC, publisher, DOI resolver, or preprint)."
+        }
+      }
+    },
+    "checked_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "is_paper_author"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Name of the researcher or auditor submitting the check."
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Optional GitHub, X, or Bluesky handle."
+        },
+        "orcid": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$",
+          "description": "Optional 16-digit hyphenated ORCID identifier."
+        },
+        "is_paper_author": {
+          "type": "boolean",
+          "description": "True if submitted by an author of the checked paper."
+        }
+      }
+    },
+    "PaperCheckRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "entry_id",
+        "status",
+        "paper",
+        "evidence_tier",
+        "verification_state",
+        "reason",
+        "evidence_url",
+        "checked_by",
+        "checked_at"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/check_id" },
+        "entry_id": { "$ref": "#/$defs/entry_id" },
+        "status": { "$ref": "#/$defs/status" },
+        "paper": { "$ref": "#/$defs/paper" },
+        "evidence_tier": { "$ref": "#/$defs/evidence_tier" },
+        "verification_state": { "$ref": "#/$defs/verification_state" },
+        "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 280,
+          "description": "Concise 1-sentence factual reason for the Safe, Patched, or Affected determination."
+        },
+        "evidence_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^\\s]+$",
+          "description": "Strictly required public https:// evidence URI pointing to a commit-pinned analysis script/repo for engine verification, an immutable paired replay archive, or a published corrigendum."
+        },
+        "checked_by": { "$ref": "#/$defs/checked_by" },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO-8601 UTC timestamp when this paper check was recorded."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional short technical note."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "verification_state": { "const": "replay_verified" } },
+            "required": ["verification_state"]
+          },
+          "then": {
+            "required": ["evidence_url"],
+            "properties": {
+              "evidence_tier": { "const": "replay_verified" },
+              "evidence_url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://[^\\s]+$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "verification_state": { "const": "code_verified" } },
+            "required": ["verification_state"]
+          },
+          "then": {
+            "required": ["evidence_url"],
+            "properties": {
+              "evidence_tier": { "enum": ["code_inspected", "corrigendum_published"] },
+              "evidence_url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://[^\\s]+$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "verification_state": { "const": "table_audited" } },
+            "required": ["verification_state"]
+          },
+          "then": {
+            "required": ["evidence_url"],
+            "properties": {
+              "evidence_tier": { "const": "table_audited" },
+              "evidence_url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://[^\\s]+$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "verification_state": { "const": "literature_audited" } },
+            "required": ["verification_state"]
+          },
+          "then": {
+            "required": ["evidence_url"],
+            "properties": {
+              "evidence_tier": { "const": "literature_audited" },
+              "evidence_url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://[^\\s]+$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "evidence_tier": { "const": "table_audited" } },
+            "required": ["evidence_tier"]
+          },
+          "then": {
+            "properties": {
+              "verification_state": { "enum": ["table_audited", "pending_verification", "disputed"] }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "evidence_tier": { "const": "literature_audited" } },
+            "required": ["evidence_tier"]
+          },
+          "then": {
+            "properties": {
+              "verification_state": { "enum": ["literature_audited", "pending_verification", "disputed"] }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "evidence_tier": { "const": "user_submitted" } },
+            "required": ["evidence_tier"]
+          },
+          "then": {
+            "properties": {
+              "verification_state": { "enum": ["user_submitted", "pending_verification", "disputed"] }
+            }
+          }
+        }
+      ]
+    },
+    "PaperCheckSubmission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry_id",
+        "status",
+        "paper",
+        "evidence_tier",
+        "reason",
+        "evidence_url",
+        "checked_by"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/check_id" },
+        "entry_id": { "$ref": "#/$defs/entry_id" },
+        "status": { "$ref": "#/$defs/status" },
+        "paper": { "$ref": "#/$defs/paper" },
+        "evidence_tier": { "$ref": "#/$defs/evidence_tier" },
+        "verification_state": { "$ref": "#/$defs/verification_state" },
+        "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 280
+        },
+        "evidence_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^\\s]+$",
+          "description": "Strictly required public https:// URI pointing to a commit-pinned public script/repo URL, an immutable paired replay artifact, or a published corrigendum."
+        },
+        "checked_by": { "$ref": "#/$defs/checked_by" },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "turnstile_token": {
+          "type": "string",
+          "description": "Optional Cloudflare Turnstile response token for live web submissions."
+        }
+      }
+    },
+    "PaperChecksRegistry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "checks"],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "checks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/PaperCheckRecord" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0127",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1093/bib/bbaf027",
+  "pmcid": "PMC11801271",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC11801271)",
+  "input_sha256": "ab32d78014c0f21fcea39ddb7e9890619d6f34335c15a4b4b8818827acbde138",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Su Z, Fang M, Smolnikov A, et al. (2025). Post-transcriptional regulation supports the homeostatic expression of mature RNA. Briefings in Bioinformatics.",
+    "doi": "10.1093/bib/bbaf027",
+    "pmcid": "PMC11801271",
+    "data_accession": "Open-data supplement (PMC11801271)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11801271_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "ab32d78014c0f21fcea39ddb7e9890619d6f34335c15a4b4b8818827acbde138",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11801271.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "39913622",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC11801271/replay_PMC11801271.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ tissues",
+    "primary_contrast": "Lung_vs_Adipose_Subcut",
+    "n_genes_tested": 42408,
+    "n_replaced": 1036,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 200
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 28522,
+    "n_sig_delta_ge_1": 214,
+    "n_sig_same_sign": 141,
+    "n_sig_flips": 86,
+    "n_hidden_degs_gained": 111,
+    "n_overstated_degs_lost": 68,
+    "max_abs_delta_sig": 10.8788,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.909,
+      "voom_med_err_fixed": 0.618,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "170/214 (79.4%)",
+          "flip_agree": "85/86 (98.8%)",
+          "spearman_bug_vs_fix": "0.7133 -> 0.9256"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "171/214 (79.9%)",
+          "flip_agree": "86/86 (100.0%)",
+          "spearman_bug_vs_fix": "0.7312 -> 0.9318"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "181/214 (84.6%)",
+          "flip_agree": "78/86 (90.7%)",
+          "spearman_bug_vs_fix": "0.6253 -> 0.8281"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "211/214 (98.6%)",
+          "flip_agree": "86/86 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000230657.6",
+        "symbol": "PRB4",
+        "baseMean": 0.6,
+        "padj": 0.01344,
+        "original_lfc": 13.0921,
+        "patched_lfc": 2.2133,
+        "delta_lfc": -10.8788,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000197870.12",
+        "symbol": "PRB3",
+        "baseMean": 2.3,
+        "padj": 1.732e-08,
+        "original_lfc": 11.3548,
+        "patched_lfc": 2.0993,
+        "delta_lfc": -9.2555,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000139648.6",
+        "symbol": "KRT71",
+        "baseMean": 1.5,
+        "padj": 0.0008563,
+        "original_lfc": -7.9373,
+        "patched_lfc": -1.0912,
+        "delta_lfc": 6.8461,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000204897.6",
+        "symbol": "KRT25",
+        "baseMean": 1.1,
+        "padj": 4.262e-05,
+        "original_lfc": -8.3008,
+        "patched_lfc": -1.5209,
+        "delta_lfc": 6.78,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000282639.1",
+        "symbol": "IGHV3-64D",
+        "baseMean": 34.5,
+        "padj": 1.704e-35,
+        "original_lfc": -2.7061,
+        "patched_lfc": 3.8737,
+        "delta_lfc": 6.5798,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000244355.7",
+        "symbol": "LY6G6D",
+        "baseMean": 2.5,
+        "padj": 7.744e-40,
+        "original_lfc": -2.383,
+        "patched_lfc": 3.6238,
+        "delta_lfc": 6.0068,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000169067.3",
+        "symbol": "ACTBL2",
+        "baseMean": 1.0,
+        "padj": 7.029e-13,
+        "original_lfc": -1.8497,
+        "patched_lfc": 4.0358,
+        "delta_lfc": 5.8856,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000205426.10",
+        "symbol": "KRT81",
+        "baseMean": 8.2,
+        "padj": 1.824e-05,
+        "original_lfc": -4.8928,
+        "patched_lfc": 0.8791,
+        "delta_lfc": 5.7719,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSG00000186393.5",
+        "symbol": "KRT26",
+        "baseMean": 0.4,
+        "padj": 8.336e-05,
+        "original_lfc": -8.2175,
+        "patched_lfc": -2.4761,
+        "delta_lfc": 5.7413,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000170454.5",
+        "symbol": "KRT75",
+        "baseMean": 1.2,
+        "padj": 6.91e-05,
+        "original_lfc": -6.8332,
+        "patched_lfc": -1.6284,
+        "delta_lfc": 5.2049,
+        "sign_flip": false
+      }
+    ]
+  }
+}

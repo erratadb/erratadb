@@ -1,0 +1,206 @@
+{
+  "badge": "verified",
+  "container_image": "erratadb-sandbox-py:local",
+  "container_image_digest": "sha256:3bbe1ddbbd8d904b24e766fc2a758556a9d2f06f03b5b5051a258c8e1651e1a3",
+  "copy_lint_passed": true,
+  "entry_id": "EDE-2026-0011",
+  "evidence_table": {
+    "caption": "GTEx EBV-transformed lymphocytes and cultured/transformed fibroblasts pooled into broad BLOOD and SKIN buckets across recount3, recount2 (SRP012682), TCGAbiolinks, Borzoi, and NTv3.",
+    "headers": [
+      "Source & Bucket",
+      "Total / Primary",
+      "Cell-Line Share / Signal",
+      "Underlying GTEx Cell Line"
+    ],
+    "rows": [
+      [
+        "recount3 GTEx (BLOOD)",
+        "1,048 total (852 primary)",
+        "196 / 1,048 (18.7%); in freeze: 182/947 (19.2%)",
+        "Cells - EBV-transformed lymphocytes"
+      ],
+      [
+        "recount3 GTEx (SKIN)",
+        "1,940 total (1,420 primary)",
+        "520 / 1,940 (26.8%); in freeze: 504/1815 (27.8%)",
+        "Cells - Cultured fibroblasts"
+      ],
+      [
+        "recount2 SRP012682 (blood)",
+        "595 total (456 primary)",
+        "139 / 595 (23.4%); in freeze: 118/511 (23.1%)",
+        "Cells - EBV-transformed lymphocytes"
+      ],
+      [
+        "recount2 SRP012682 (skin)",
+        "974 total (668 primary)",
+        "306 / 974 (31.4%); in freeze: 284/891 (31.9%)",
+        "Cells - Transformed fibroblasts"
+      ],
+      [
+        "Borzoi (RNA:blood)",
+        "3 tracks in bucket",
+        "1 / 3 (33.3%): GTEX-1I4MK-0002-SM-EZ6M9.1",
+        "Cells - EBV-transformed lymphocytes"
+      ],
+      [
+        "Borzoi (RNA:skin)",
+        "3 tracks in bucket",
+        "1 / 3 (33.3%): GTEX-139TS-0008-SM-62LDG.1",
+        "Cells - Cultured fibroblasts"
+      ],
+      [
+        "NTv3 (tissue, blood)",
+        "3 tracks in bucket",
+        "1 / 3 (33.3%): GTEX-1I4MK-0002-SM-EZ6M9.1",
+        "Cells - EBV-transformed lymphocytes"
+      ],
+      [
+        "NTv3 (tissue, skin)",
+        "3 tracks in bucket",
+        "1 / 3 (33.3%): GTEX-139TS-0008-SM-62LDG.1",
+        "Cells - Cultured fibroblasts"
+      ]
+    ]
+  },
+  "executed_at": "2026-12-31T06:38:59Z",
+  "execution_mode": "isolated_docker_no_net",
+  "input_digests": {
+    "entry_json_sha256": "c7b0e4c0a4fdb8afc18d9baa13fedb8736ad288eb6a38902b6b3056b6abb809b",
+    "slice_json_sha256": "3af4cb6712eb4301c06df54f6a31c0cc52340edd75c706b925dc19a032e22bbf",
+    "sources_manifest_sha256": "5c10d05bed9c523ebcc60b95cd87f1f074185bc4a0b75fde2e1ceae32ae86894",
+    "verifier_sha256": "414a03f2bb76e68fe2679bf358678b5cdb38d771a7771bb80a6df2981a945386"
+  },
+  "metrics": {
+    "audited_bucket_count": 4,
+    "buckets": [
+      {
+        "cell_line_ids_sha256": "374cf73be6930aeb2941cb6bf7baf90be74e501ed41fe32a912e810a6c60a935",
+        "cell_line_label": "Cells - EBV-transformed lymphocytes",
+        "cell_line_pct": 18.7,
+        "cell_line_records": 196,
+        "freeze_breakdown": {
+          "cell_line_excluded": 14,
+          "cell_line_in_freeze": 182,
+          "primary_excluded": 87,
+          "primary_in_freeze": 765
+        },
+        "portal_label": "BLOOD",
+        "primary_ids_recounted": false,
+        "primary_tissue_records": 852,
+        "source_name": "recount3 GTEx",
+        "total_records": 1048,
+        "verified_example_count": 5
+      },
+      {
+        "cell_line_ids_sha256": "519cb8e737008c1ead51ab7acbd669fcbcb0640b6ece06b9f2f62d36ce4f2e57",
+        "cell_line_label": "Cells - Cultured fibroblasts",
+        "cell_line_pct": 26.8,
+        "cell_line_records": 520,
+        "freeze_breakdown": {
+          "cell_line_excluded": 16,
+          "cell_line_in_freeze": 504,
+          "primary_excluded": 109,
+          "primary_in_freeze": 1311
+        },
+        "portal_label": "SKIN",
+        "primary_ids_recounted": false,
+        "primary_tissue_records": 1420,
+        "source_name": "recount3 GTEx",
+        "total_records": 1940,
+        "verified_example_count": 5
+      },
+      {
+        "cell_line_ids_sha256": "117c0783cf2f705874f845abcbc12b0fcaab7e205c877a464a66f58abce20c67",
+        "cell_line_label": "Cells - EBV-transformed lymphocytes",
+        "cell_line_pct": 23.36,
+        "cell_line_records": 139,
+        "freeze_breakdown": {
+          "cell_line_excluded": 21,
+          "cell_line_in_freeze": 118,
+          "primary_excluded": 63,
+          "primary_in_freeze": 393
+        },
+        "portal_label": "blood",
+        "primary_ids_recounted": false,
+        "primary_tissue_records": 456,
+        "source_name": "recount2 SRP012682",
+        "total_records": 595,
+        "verified_example_count": 5
+      },
+      {
+        "cell_line_ids_sha256": "72a133659add6fcaf052793cab24f0b4e8c5a941178aa5b3ce2253475a71e928",
+        "cell_line_label": "Cells - Transformed fibroblasts",
+        "cell_line_pct": 31.42,
+        "cell_line_records": 306,
+        "freeze_breakdown": {
+          "cell_line_excluded": 22,
+          "cell_line_in_freeze": 284,
+          "primary_excluded": 61,
+          "primary_in_freeze": 607
+        },
+        "portal_label": "skin",
+        "primary_ids_recounted": false,
+        "primary_tissue_records": 668,
+        "source_name": "recount2 SRP012682",
+        "total_records": 974,
+        "verified_example_count": 5
+      }
+    ],
+    "model_tracks": [
+      {
+        "assigned_label": "RNA:blood",
+        "cell_line_track_pct": 33.33,
+        "cell_line_tracks_in_bucket": 1,
+        "model": "Borzoi",
+        "total_tracks_in_bucket": 3,
+        "track_id": "GTEX-1I4MK-0002-SM-EZ6M9.1",
+        "true_smtsd": "Cells - EBV-transformed lymphocytes"
+      },
+      {
+        "assigned_label": "RNA:skin",
+        "cell_line_track_pct": 33.33,
+        "cell_line_tracks_in_bucket": 1,
+        "model": "Borzoi",
+        "total_tracks_in_bucket": 3,
+        "track_id": "GTEX-139TS-0008-SM-62LDG.1",
+        "true_smtsd": "Cells - Cultured fibroblasts"
+      },
+      {
+        "assigned_label": "tissue, blood",
+        "cell_line_track_pct": 33.33,
+        "cell_line_tracks_in_bucket": 1,
+        "model": "NTv3",
+        "total_tracks_in_bucket": 3,
+        "track_id": "GTEX-1I4MK-0002-SM-EZ6M9.1",
+        "true_smtsd": "Cells - EBV-transformed lymphocytes"
+      },
+      {
+        "assigned_label": "tissue, skin",
+        "cell_line_track_pct": 33.33,
+        "cell_line_tracks_in_bucket": 1,
+        "model": "NTv3",
+        "total_tracks_in_bucket": 3,
+        "track_id": "GTEX-139TS-0008-SM-62LDG.1",
+        "true_smtsd": "Cells - Cultured fibroblasts"
+      }
+    ],
+    "total_audited_records": 4557,
+    "total_cell_line_records": 1161,
+    "wrapper_line_count": 7
+  },
+  "network_disabled": true,
+  "profile": "portal-cellline-mixing-v1",
+  "reproduced": true,
+  "runner_identity": "github-actions:52917079816",
+  "schema_version": "1.0",
+  "integrity": {
+    "report_sha256": "e00568d3e21605cc8ef27f8dd7a282ea1d8070a9693ebacaee43eaa835123167",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "B4bMoHzQ+KB/gt2x+XeWwo2AK0Av37V19XgR3M00tpgW9zEBTItAmESBqiZaZhjKRcqSjmQxmXQdO8lXBFahDw==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "d41812ae66d625a572a86207a98414d787ae8aaf353d8acf42ffd5b21d53d50e",
+    "runner_identity": "github-actions:52917079816",
+    "git_commit_sha": "fd671b5960ddaf146321a4cf8b3541ad9b8152ba"
+  }
+}

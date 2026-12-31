@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0212",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1016/j.molmet.2023.101850",
+  "pmcid": "PMC10772820",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE220519",
+  "source_data_accession": "GSE220519",
+  "input_sha256": "31c7ec75c17d343826b04916bdd65e7eeb8ef70f1fa01f8df766be11afc9e389",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Monfeuga T, Norlin J, Bugge A, et al. (2023). Evaluation of long acting GLP1R/GCGR agonist in a DIO and biopsy-confirmed mouse model of NASH suggest a beneficial role of GLP-1/glucagon agonism in NASH patients. Molecular Metabolism.",
+    "doi": "10.1016/j.molmet.2023.101850",
+    "pmcid": "PMC10772820",
+    "data_accession": "GSE220519",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10772820_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "31c7ec75c17d343826b04916bdd65e7eeb8ef70f1fa01f8df766be11afc9e389",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10772820.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "38065435",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10772820/replay_PMC10772820.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "normal",
+    "design_formula": "~ group (6 mouse liver diet/drug groups, n=7-8/group; 47/47 replaceable)",
+    "primary_contrast": "CHOW_Vehicle_vs_NASH_Vehicle",
+    "n_genes_tested": 18796,
+    "n_replaced": 42,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 47
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 8409,
+    "n_sig_delta_ge_1": 2,
+    "n_sig_same_sign": 0,
+    "n_sig_flips": 2,
+    "n_hidden_degs_gained": 3,
+    "n_overstated_degs_lost": 1,
+    "max_abs_delta_sig": 2.7789,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 3.588,
+      "voom_med_err_fixed": 1.097,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "2/2 (100.0%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.6081 -> 0.742"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "2/2 (100.0%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.6687 -> 0.7991"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "2/2 (100.0%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.0987 -> 0.4661"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "2/2 (100.0%)",
+          "flip_agree": "2/2 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSMUSG00000058126.7",
+        "symbol": "ENSMUSG00000058126.7",
+        "baseMean": 7.2,
+        "padj": 0.0264,
+        "original_lfc": 1.8178,
+        "patched_lfc": -0.9611,
+        "delta_lfc": -2.7789,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSMUSG00000026822.14",
+        "symbol": "Lcn2",
+        "baseMean": 1020.9,
+        "padj": 0.001859,
+        "original_lfc": 1.1584,
+        "patched_lfc": -1.3386,
+        "delta_lfc": -2.497,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSMUSG00000076534.6",
+        "symbol": "ENSMUSG00000076534.6",
+        "baseMean": 1.9,
+        "padj": 0.02588,
+        "original_lfc": -0.7583,
+        "patched_lfc": -1.2744,
+        "delta_lfc": -0.5161,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000076580.3",
+        "symbol": "Igkv8-27",
+        "baseMean": 3.2,
+        "padj": 0.01638,
+        "original_lfc": -0.7986,
+        "patched_lfc": -1.2849,
+        "delta_lfc": -0.4863,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000096410.2",
+        "symbol": "Ighv1-19",
+        "baseMean": 3.3,
+        "padj": 0.0005228,
+        "original_lfc": -1.6297,
+        "patched_lfc": -2.0279,
+        "delta_lfc": -0.3982,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000094088.2",
+        "symbol": "Ighv1-64",
+        "baseMean": 3.8,
+        "padj": 9.027e-05,
+        "original_lfc": -1.7685,
+        "patched_lfc": -2.0189,
+        "delta_lfc": -0.2504,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000098814.2",
+        "symbol": "ENSMUSG00000098814.2",
+        "baseMean": 7.4,
+        "padj": 0.0327,
+        "original_lfc": -0.7923,
+        "patched_lfc": -1.0219,
+        "delta_lfc": -0.2296,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000004552.16",
+        "symbol": "Ctse",
+        "baseMean": 10.6,
+        "padj": 2.108e-12,
+        "original_lfc": -2.6385,
+        "patched_lfc": -2.7624,
+        "delta_lfc": -0.1239,
+        "sign_flip": false
+      }
+    ]
+  }
+}

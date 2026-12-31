@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0156",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1097/j.pain.0000000000002934",
+  "pmcid": "PMC10502896",
+  "source_repo_url": "https://github.com/aliibarry/shiny",
+  "source_data_accession": "GSE216444",
+  "input_sha256": "d4b9bc30e6598be7b8ba9b8a02560c733d002386636f17bec68853a915edf9e9",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Barry AM, Zhao N, Yang X, et al. (2023). Deep RNA-seq of male and female murine sensory neuron subtypes after nerve injury. Pain.",
+    "doi": "10.1097/j.pain.0000000000002934",
+    "pmcid": "PMC10502896",
+    "data_accession": "GSE216444",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC10502896_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "d4b9bc30e6598be7b8ba9b8a02560c733d002386636f17bec68853a915edf9e9",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC10502896.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "37318015",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC10502896/replay_PMC10502896.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Batch-adjusted General Injury design ~ batch + Time_Cond (factor(batch), ref='3D_Cont' / '4W_Cont', DESeq() + lfcShrink(type='apeglm')) across all 154 QC-passed murine DRG sensory neuron samples (3D_Cont: 32 b1 + 8 b2 = 40; 3D_Ipsi: 29 b1 + 7 b2 = 36; 4W_Cont: 39 b1; 4W_Ipsi: 39 b1 -> all 154/154 samples replaceable). Sensitivity also run without batch (~...",
+    "primary_contrast": "General_3D_Ipsi_vs_Cont_batch (~ batch + Time_Cond)",
+    "n_genes_tested": 28447,
+    "n_replaced": 5054,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 154
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 1134,
+    "n_sig_delta_ge_1": 26,
+    "n_sig_same_sign": 26,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 18,
+    "n_overstated_degs_lost": 10,
+    "max_abs_delta_sig": 6.1142,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 0.855,
+      "voom_med_err_fixed": 0.848,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "15/26 (57.7%)",
+          "flip_agree": "0/1 (0.0%)",
+          "spearman_bug_vs_fix": "0.3407 -> 0.4825"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "13/26 (50.0%)",
+          "flip_agree": "0/1 (0.0%)",
+          "spearman_bug_vs_fix": "0.6374 -> 0.6103"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "16/26 (61.5%)",
+          "flip_agree": "0/1 (0.0%)",
+          "spearman_bug_vs_fix": "0.2504 -> 0.3449"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "23/26 (88.5%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSMUSG00000052305",
+        "symbol": "ENSMUSG00000052305",
+        "baseMean": 9.7,
+        "padj": 0.01265,
+        "original_lfc": 6.1142,
+        "patched_lfc": 0.0,
+        "delta_lfc": -6.1142,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000048982",
+        "symbol": "Gphb5",
+        "baseMean": 3.0,
+        "padj": 0.0008014,
+        "original_lfc": 4.4412,
+        "patched_lfc": 0.0,
+        "delta_lfc": -4.4412,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000009376",
+        "symbol": "Met",
+        "baseMean": 7.4,
+        "padj": 0.004525,
+        "original_lfc": 0.0,
+        "patched_lfc": 3.3363,
+        "delta_lfc": 3.3363,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000103677",
+        "symbol": "Pcdhga4",
+        "baseMean": 4.1,
+        "padj": 0.00824,
+        "original_lfc": 0.0,
+        "patched_lfc": 2.9806,
+        "delta_lfc": 2.9806,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000044694",
+        "symbol": "ENSMUSG00000044694",
+        "baseMean": 1.9,
+        "padj": 0.03629,
+        "original_lfc": -0.0,
+        "patched_lfc": -2.6427,
+        "delta_lfc": -2.6427,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000031103",
+        "symbol": "Elf4",
+        "baseMean": 5.2,
+        "padj": 0.0393,
+        "original_lfc": 2.0863,
+        "patched_lfc": 0.0,
+        "delta_lfc": -2.0863,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000090565",
+        "symbol": "ENSMUSG00000090565",
+        "baseMean": 2.4,
+        "padj": 0.02301,
+        "original_lfc": -0.0,
+        "patched_lfc": -2.0523,
+        "delta_lfc": -2.0523,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000103808",
+        "symbol": "ENSMUSG00000103808",
+        "baseMean": 5.7,
+        "padj": 0.00467,
+        "original_lfc": 0.0,
+        "patched_lfc": 1.9658,
+        "delta_lfc": 1.9658,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000031877",
+        "symbol": "ENSMUSG00000031877",
+        "baseMean": 8.3,
+        "padj": 0.003898,
+        "original_lfc": 0.0,
+        "patched_lfc": 1.939,
+        "delta_lfc": 1.939,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000004939",
+        "symbol": "Nmrk2",
+        "baseMean": 2.7,
+        "padj": 0.005069,
+        "original_lfc": 0.0,
+        "patched_lfc": 1.9168,
+        "delta_lfc": 1.9168,
+        "sign_flip": false
+      }
+    ]
+  }
+}

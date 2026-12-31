@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0165",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.15386/mpr-2917",
+  "pmcid": "PMC12334212",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE245218",
+  "source_data_accession": "GSE245218",
+  "input_sha256": "d2dd7f5a9b032d3e47780795431635006222abf95b4c171a2b453ade01caab13",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Zdrehus RS, Mitrea C, Mocan L (2025). Nanovaccine targeting in colorectal cancer: a multi-dataset analysis of CEA expression, cytokine profiles, and co-expressed genes. Medicine and Pharmacy Reports.",
+    "doi": "10.15386/mpr-2917",
+    "pmcid": "PMC12334212",
+    "data_accession": "GSE245218",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12334212_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "d2dd7f5a9b032d3e47780795431635006222abf95b4c171a2b453ade01caab13",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12334212.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "40786198",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC12334212/replay_PMC12334212.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition (pooled Embryo E11+E18 n=8 vs Adult mouse n=2 on GSE245218; NEC n=1 and TEC n=2 excluded from E vs A analysis)",
+    "primary_contrast": "condition_E_vs_A",
+    "n_genes_tested": 19903,
+    "n_replaced": 42,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 10
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 10328,
+    "n_sig_delta_ge_1": 17,
+    "n_sig_same_sign": 12,
+    "n_sig_flips": 5,
+    "n_hidden_degs_gained": 6,
+    "n_overstated_degs_lost": 1,
+    "max_abs_delta_sig": 3.8394,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.127,
+      "voom_med_err_fixed": 0.52,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "17/17 (100.0%)",
+          "flip_agree": "5/5 (100.0%)",
+          "spearman_bug_vs_fix": "0.8968 -> 0.9741"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "17/17 (100.0%)",
+          "flip_agree": "5/5 (100.0%)",
+          "spearman_bug_vs_fix": "0.9266 -> 0.9768"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "17/17 (100.0%)",
+          "flip_agree": "5/5 (100.0%)",
+          "spearman_bug_vs_fix": "0.9284 -> 0.9781"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "17/17 (100.0%)",
+          "flip_agree": "5/5 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSMUSG00000023443",
+        "symbol": "Esx1",
+        "baseMean": 7.4,
+        "padj": 0.005982,
+        "original_lfc": -0.1894,
+        "patched_lfc": -4.0288,
+        "delta_lfc": -3.8394,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000045330",
+        "symbol": "ENSMUSG00000045330",
+        "baseMean": 14.5,
+        "padj": 0.01282,
+        "original_lfc": 0.5171,
+        "patched_lfc": -2.7567,
+        "delta_lfc": -3.2738,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSMUSG00000039329",
+        "symbol": "Tex19.1",
+        "baseMean": 8.0,
+        "padj": 3.66e-06,
+        "original_lfc": 0.1457,
+        "patched_lfc": -2.8867,
+        "delta_lfc": -3.0325,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSMUSG00000031410",
+        "symbol": "Nxf7",
+        "baseMean": 23.9,
+        "padj": 0.0007202,
+        "original_lfc": 1.0532,
+        "patched_lfc": -1.8045,
+        "delta_lfc": -2.8577,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSMUSG00000062170",
+        "symbol": "Fmr1nb",
+        "baseMean": 11.9,
+        "padj": 2.542e-05,
+        "original_lfc": 0.651,
+        "patched_lfc": -2.1986,
+        "delta_lfc": -2.8496,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSMUSG00000031651",
+        "symbol": "Triml1",
+        "baseMean": 26.2,
+        "padj": 0.0002541,
+        "original_lfc": -2.9687,
+        "patched_lfc": -5.6257,
+        "delta_lfc": -2.657,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000046942",
+        "symbol": "Mageb16",
+        "baseMean": 8.9,
+        "padj": 3.706e-05,
+        "original_lfc": -1.2639,
+        "patched_lfc": -3.6355,
+        "delta_lfc": -2.3716,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000058626",
+        "symbol": "Capn11",
+        "baseMean": 44.4,
+        "padj": 5.252e-06,
+        "original_lfc": -2.2512,
+        "patched_lfc": -4.5764,
+        "delta_lfc": -2.3252,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000050440",
+        "symbol": "Hamp",
+        "baseMean": 1371.3,
+        "padj": 2.022e-07,
+        "original_lfc": -7.0906,
+        "patched_lfc": -8.9944,
+        "delta_lfc": -1.9038,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000010760",
+        "symbol": "Phlda2",
+        "baseMean": 37.5,
+        "padj": 0.03469,
+        "original_lfc": 1.1448,
+        "patched_lfc": -0.6717,
+        "delta_lfc": -1.8165,
+        "sign_flip": true
+      }
+    ]
+  }
+}

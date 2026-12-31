@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0229",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41598-025-33260-8",
+  "pmcid": "PMC12852738",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC12852738)",
+  "input_sha256": "e87791dcae1adf046f3e708bbc4e4f223f0a8fd6c0f0e8e324b776b1c865b228",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Donato L, Zerti D, Babiloni-Chust I, et al. (2026). Comprehensive transcriptomic analysis reveals canonical and novel pathways modulated by nanoceria in mammalian retinal degeneration. Scientific Reports.",
+    "doi": "10.1038/s41598-025-33260-8",
+    "pmcid": "PMC12852738",
+    "data_accession": "Open-data supplement (PMC12852738)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12852738_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "e87791dcae1adf046f3e708bbc4e4f223f0a8fd6c0f0e8e324b776b1c865b228",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12852738.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "41484209"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group (N=31 retinal nanoceria, LD n=7)",
+    "primary_contrast": "LD vs Control",
+    "n_genes_tested": 18042,
+    "n_replaced": 44,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 31
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 4496,
+    "n_sig_delta_ge_1": 1,
+    "n_sig_same_sign": 0,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 1.3059,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 0.114,
+      "voom_med_err_fixed": 1.192,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "0/1 (0.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.9156 -> 0.9299"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "0/1 (0.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.9169 -> 0.9325"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "0/1 (0.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.8338 -> 0.9078"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "Krt28",
+        "symbol": "Krt28",
+        "baseMean": 15.4,
+        "padj": 0.01754,
+        "original_lfc": 0.1184,
+        "patched_lfc": -1.1875,
+        "delta_lfc": -1.3059,
+        "sign_flip": true
+      }
+    ]
+  }
+}

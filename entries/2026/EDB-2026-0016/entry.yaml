@@ -1,0 +1,133 @@
+id: EDB-2026-0016
+domain: "bioinformatics"
+title: "CRAN lmQCM v0.2.4 crashes under normalization = TRUE (negative signed degrees) and on full cliques / empty merges"
+discovered_at: "2026-12-05"
+submitted_at: "2026-12-11T09:15:00Z"
+submitted_by:
+  handle: "bennybuoy"
+  orcid: "0009-0002-7144-2239"
+  anonymous: false
+  agent_assisted: true
+credit:
+  discovered_by:
+    - "Ben Kamholtz (@bennybuoy): diagnosed v0.2.4 regression, drop = FALSE clique crash, 1:0 merge crash, and submitted issue #4 + PR #5"
+target:
+  package: "lmQCM"
+  ecosystem: "cran"
+  affected_versions: ">=0.2.0 (all 3 crash paths reproduced in 0.2.0, 0.2.1, and 0.2.4; 0.1.1-0.1.2 and 0.2.2-0.2.3 hit 2 of 3 paths [drop = FALSE clique and 1:0 empty-merge crashes] and record not_reproduced on the 3-path metric; unfixed, open-ended)"
+  affected_version_ranges:
+    - ">=0.2.0"
+  default_affected_in_latest: true
+  component: "lmQCM() / localMaximumQCM() / merging_lmQCM()"
+  source_locations:
+    - "R/lmQCM.R :: lmQCM (lmQCM 0.2.4:30, 35-46, 53, 60-62)"
+    - "R/localMaximumQCM.R :: localMaximumQCM (lmQCM 0.2.4:37, 65)"
+    - "R/merging_lmQCM.R :: merging_lmQCM (lmQCM 0.2.4:16, 53, 62)"
+  repo_url: "https://github.com/huangzhii/lmQCM"
+  downstream_exposure:
+    - name: "huangzhii/TSUNAMI"
+      ecosystem: "github"
+      note: "Shares the drop = FALSE and 1:0 empty-cluster bugs in server.R / utils.R."
+    - name: "huangzhii/biolearns"
+      ecosystem: "pypi"
+      note: "Shares the v0.2.4 positiveCorrelation/normalization regression."
+defect_kind: "code_defect"
+failure_mode: "crash_or_hang"
+summary: |
+  Three unambiguous R coding bugs cause hard runtime crashes in CRAN lmQCM (unfixed through latest v0.2.4): calling non-default normalization = TRUE with default positiveCorrelation = FALSE crashes with NaN degrees, while default-reachable runs crash on 1-node remaining graphs / full cliques and on empty cluster sets surviving minClusterSize.
+
+  In R/lmQCM.R :: lmQCM (0.2.4:30, 35-46; commit 586da1915f2a), gating abs(cMatrix) inside if (positiveCorrelation) leaves negative rowSums(cMatrix) in 1/sqrt(D). Default paths in R/localMaximumQCM.R :: localMaximumQCM (0.2.4:65) omit drop = FALSE in colSums(), and R/merging_lmQCM.R (16, 53, 62) + R/lmQCM.R (53, 60) loop 1:0 on empty merges. Default normalization = FALSE avoids only bug (1).
+
+  All 3 crash paths reproduced in v0.2.0, v0.2.1, and v0.2.4 (v0.1.1-0.1.2 and v0.2.2-0.2.3 hit 2 of 3 paths [bugs 2-3] and record not_reproduced on the 3-path metric). Reported upstream in huangzhii/lmQCM#4 with fix PR #5; both remain open with CRAN latest at v0.2.4.
+severity:
+  level: "low"
+  trigger_conditions: "Path #1 (non-default): lmQCM(data, normalization = TRUE) with default positiveCorrelation = FALSE. Paths #2 and #3 (default-reachable via lmQCM() or direct subroutine calls): full-clique or dense graphs reaching length(remainInd) == 1 in localMaximumQCM(), or zero clusters meeting minClusterSize (default 10) in lmQCM() / merging_lmQCM()."
+  downstream_impact: "Hard runtime crashes halting co-expression module pipelines (in addition, inserting positiveCorrelation as parameter 8 in commit 586da1915f2a shifted normalization from position 8 to 9 in v0.2.4 for callers passing logical flags positionally)."
+  estimated_prevalence: "common_option"
+  evidence_level: "real_cohort_verified"
+  empirical_impact: >
+    Reproduces directly on lmQCM's own @examples dataset (Biobase::sample.ExpressionSet filtered via
+    fastFilter(data, 0.2, 0.2)): 89/320 genes have negative signed row sums, crashing normalization = TRUE with
+    'subscript out of bounds' instead of returning 11 valid modules, while running the same dataset at default
+    gamma = 0.55 and minClusterSize = 10 with positiveCorrelation = TRUE, normalization = TRUE yields 0
+    surviving clusters and triggers the 1:0 empty-merge crash (verified in PATCH-001 test_regression_crashes.R).
+    The self-contained sandbox repro.R (using a synthetic 40x20 correlated matrix, a 5-node clique, and an
+    empty post-filter cluster list) reproduced all 3 crashes on CRAN lmQCM 0.2.0, 0.2.1, and 0.2.4 (and 2/3 crashes on
+    0.1.1-0.1.2 and 0.2.2-0.2.3). Wild prevalence scans found 41 Europe PMC / 44 NCBI PMC papers citing or using lmQCM and 224
+    GitHub code matches for lmQCM + normalization, with sister packages huangzhii/TSUNAMI (PMC9403021) and
+    huangzhii/biolearns sharing the drop = FALSE / 1:0 and positiveCorrelation/normalization defects.
+  unaffected_regimes:
+    - "Default lmQCM(..., normalization = FALSE) on non-clique graphs with >= 1 surviving cluster >= minClusterSize (immune to the normalization NaN crash)."
+    - "Calling lmQCM(..., positiveCorrelation = TRUE, normalization = TRUE) by named arguments on non-clique graphs with >= 1 surviving cluster in v0.2.4."
+    - "Installs carrying upstream PR #5 (PATCH-001), which guards negative degrees with abs(cMatrix), adds drop = FALSE and length(remainInd) > 0, and replaces 1:length() with seq_along()."
+breakage_scenarios:
+  - scenario: "lmQCM(expr, normalization = TRUE) crashes with NaN -> subscript out of bounds"
+    workflow: "Running lmQCM(expr, gamma = 0.4, minClusterSize = 3, normalization = TRUE) with default positiveCorrelation = FALSE on any real expression matrix containing negative gene-gene correlations."
+    expected_outcome: "Enforces non-negative degrees (abs(cMatrix)) before symmetric degree normalization D^(-1/2) W D^(-1/2) and returns valid co-expression modules."
+    broken_outcome: "rowSums(cMatrix) is negative for genes with negative signed correlations, yielding NaNs in 1/sqrt(D) and crashing with 'subscript out of bounds'."
+    real_world_example: "Biobase::sample.ExpressionSet filtered with lmQCM's own @examples call fastFilter(data, 0.2, 0.2): 89/320 genes have negative signed row sums, crashing normalization = TRUE instead of returning 11 modules; GitHub code search found 224 matches for lmQCM + normalization, and huangzhii/biolearns shares the same gating regression."
+  - scenario: "5-node clique or dense module crashes localMaximumQCM() via dropped 1D matrix dimension"
+    workflow: "Running localMaximumQCM(W) (or lmQCM() on a small/dense gene panel) where cluster expansion absorbs n - 1 nodes, leaving length(remainInd) == 1."
+    expected_outcome: "Evaluates colSums() on the single-column submatrix cleanly and returns the full module (1 cluster of size 5 on W5)."
+    broken_outcome: "colSums(cMatrix[newCluster, remainInd]) drops the 2D matrix to a 1D vector and aborts with \"'x' must be an array of at least two dimensions\"."
+    real_world_example: "Reproduced on the 5-node clique fixture across CRAN lmQCM 0.1.1-0.2.4 (also affects 2-node graphs where remainInd is immediately empty); downstream huangzhii/TSUNAMI (PMC9403021) inherits the identical unguarded colSums() call in server.R / utils.R."
+  - scenario: "Zero surviving clusters crash merging_lmQCM() and lmQCM() via 1:0 loop"
+    workflow: "Running lmQCM() or merging_lmQCM() under stringent gamma or minClusterSize (default 10) where no candidate module meets minClusterSize."
+    expected_outcome: "Returns an empty cluster list (and a valid 0-row QCMObject from lmQCM()) without error."
+    broken_outcome: "for (i in 1:length(clusters)) evaluates 1:0 and aborts with 'subscript out of bounds'."
+    real_world_example: "Running lmQCM(expr, gamma = 0.55, minClusterSize = 10, positiveCorrelation = TRUE, normalization = TRUE) on filtered Biobase::sample.ExpressionSet produces 0 modules >= 10 and crashes in CRAN v0.2.4 (verified in PATCH-001 test_regression_crashes.R); downstream huangzhii/TSUNAMI shares the same 1:length() pattern."
+reproduction:
+  language: "r"
+  runtime_version: "4.4"
+  script_file: "repro.R"
+  env_file: "env.yaml"
+  expected_behavior: "All three calls succeed: normalized lmQCM returns modules, 5-node clique returns 1 module of size 5, and empty post-filter merge returns an empty list."
+  actual_behavior: "All three calls abort with runtime errors in CRAN lmQCM v0.2.4."
+workaround:
+  available: true
+  summary: "Pass named positiveCorrelation = TRUE alongside normalization = TRUE for path #1, and use the drop-in safe guards below for full-clique graphs (#2) and empty post-filter merges (#3) (or install PR #5)."
+  snippet: |
+    # 1. Workaround for lmQCM v0.2.4 normalization regression (always name positiveCorrelation = TRUE):
+    res <- lmQCM::lmQCM(
+      expr_mat,
+      gamma = 0.4,
+      minClusterSize = 3,
+      positiveCorrelation = TRUE,
+      normalization = TRUE
+    )
+
+    # 2. Safe empty-merge guard before calling merging_lmQCM() (prevents 1:0 crash):
+    safe_merging_lmQCM <- function(clusters, beta = 0.4, minClusterSize = 10) {
+      kept <- Filter(function(cl) length(cl) >= minClusterSize, clusters)
+      if (length(kept) <= 1L) return(kept)
+      lmQCM::merging_lmQCM(kept, beta = beta, minClusterSize = minClusterSize)
+    }
+
+    # 3. Safe clique guard for localMaximumQCM() (full-clique graphs where all off-diagonals are >= cutoff):
+    safe_localMaximumQCM <- function(cMatrix, gamma = 0.55, t = 1, lambda = 1) {
+      off <- cMatrix[row(cMatrix) != col(cMatrix)]
+      if (nrow(cMatrix) > 1L && all(off >= gamma * max(off))) {
+        return(list(seq_len(nrow(cMatrix))))
+      }
+      lmQCM::localMaximumQCM(cMatrix, gamma = gamma, t = t, lambda = lambda)
+    }
+  suggested_upstream_fix: "Enforce abs(cMatrix) before normalization, add drop = FALSE and length(remainInd) > 0 guards in localMaximumQCM(), and replace 1:length(...) with seq_along(...) (submitted in huangzhii/lmQCM PR #5)."
+  caveats: "Workaround #1 (positiveCorrelation = TRUE) only exists in v0.2.4+ and restores unsigned abs(cMatrix) normalization rather than signed-correlation normalization. Workaround #2 guards direct merging_lmQCM() calls, while top-level lmQCM() still crashes on 0 surviving clusters unless PR #5 (PATCH-001) is installed. Workaround #3 (safe_localMaximumQCM) is a narrow avoidance shortcut for uniform full cliques and does not prevent the length(remainInd) == 1 crash on general non-clique graphs; install PR #5 for a general fix across all three crash paths (note PR #5 also fixes NULL/duplicate rownames in lmQCM() eigengene indexing)."
+  verified_by_agent: true
+maintainer_status:
+  status: "reported_no_response"
+  upstream_issue_url: "https://github.com/huangzhii/lmQCM/issues/4"
+  upstream_pr_url: "https://github.com/huangzhii/lmQCM/pull/5"
+  reported_at: "2026-12-05"
+  last_checked_at: "2026-12-25T06:23:00Z"
+  notes: "Reported in huangzhii/lmQCM#4 with paired PR #5 on 2026-12-05; still open with CRAN latest remaining v0.2.4 as of 2026-12-25."
+references:
+  - label: "Upstream Issue huangzhii/lmQCM#4"
+    url: "https://github.com/huangzhii/lmQCM/issues/4"
+  - label: "Paired Fix PR huangzhii/lmQCM#5"
+    url: "https://github.com/huangzhii/lmQCM/pull/5"
+verification:
+  badge: "workaround_verified"
+  verified_at: "2026-12-27T12:18:12Z"
+  report_file: "verification.json"
+  execution_mode: "docker_isolated"

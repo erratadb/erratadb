@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0215",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1096/fj.202400341R",
+  "pmcid": "PMC11607634",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE225110",
+  "source_data_accession": "GSE225110",
+  "input_sha256": "58985385962e2dba90e31dc6cc4a5929d5408a8694177ec72de5f6402507e9cc",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Jin B, Han Y, Xu F, et al. (2024). Translatome analysis in acute ischemic stroke: Astrocytes and microglia exhibit differences in poststroke alternative splicing of expressed transcripts. The FASEB Journal.",
+    "doi": "10.1096/fj.202400341R",
+    "pmcid": "PMC11607634",
+    "data_accession": "GSE225110",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11607634_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "58985385962e2dba90e31dc6cc4a5929d5408a8694177ec72de5f6402507e9cc",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11607634.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "39096134",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC11607634/replay_PMC11607634.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ cond (Stroke vs Sham within each cell type and timepoint, pooling M+F per Methods)",
+    "primary_contrast": "Astrocyte",
+    "n_genes_tested": 17577,
+    "n_replaced": 157,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 32
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 1923,
+    "n_sig_delta_ge_1": 2,
+    "n_sig_same_sign": 2,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 0,
+    "n_overstated_degs_lost": 7,
+    "max_abs_delta_sig": 2.3962,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.441,
+      "voom_med_err_fixed": 0.782,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "2/2 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.6074 -> 0.6124"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "2/2 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.7053 -> 0.6618"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "2/2 (100.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.4223 -> 0.6944"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "2/2 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSMUSG00000048108_Tmem72",
+        "symbol": "ENSMUSG00000048108_Tmem72",
+        "baseMean": 20.1,
+        "padj": 0.03874,
+        "original_lfc": 2.3962,
+        "patched_lfc": 0.0,
+        "delta_lfc": -2.3962,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000026579_F5",
+        "symbol": "ENSMUSG00000026579_F5",
+        "baseMean": 28.7,
+        "padj": 0.03822,
+        "original_lfc": 2.0495,
+        "patched_lfc": 0.0,
+        "delta_lfc": -2.0495,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000017737_Mmp9",
+        "symbol": "ENSMUSG00000017737_Mmp9",
+        "baseMean": 32.5,
+        "padj": 0.0374,
+        "original_lfc": 1.505,
+        "patched_lfc": 0.5163,
+        "delta_lfc": -0.9887,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000042265_Trem1",
+        "symbol": "ENSMUSG00000042265_Trem1",
+        "baseMean": 15.7,
+        "padj": 0.004723,
+        "original_lfc": 1.9579,
+        "patched_lfc": 0.9991,
+        "delta_lfc": -0.9588,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000022126_Acod1",
+        "symbol": "ENSMUSG00000022126_Acod1",
+        "baseMean": 14.2,
+        "padj": 0.001681,
+        "original_lfc": 2.5217,
+        "patched_lfc": 1.5844,
+        "delta_lfc": -0.9373,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000030142_Clec4e",
+        "symbol": "ENSMUSG00000030142_Clec4e",
+        "baseMean": 9.1,
+        "padj": 0.005808,
+        "original_lfc": 1.9856,
+        "patched_lfc": 1.0615,
+        "delta_lfc": -0.9241,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000026180_Cxcr2",
+        "symbol": "ENSMUSG00000026180_Cxcr2",
+        "baseMean": 28.0,
+        "padj": 0.002205,
+        "original_lfc": 1.9602,
+        "patched_lfc": 1.0991,
+        "delta_lfc": -0.8611,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000001349_Cnn1",
+        "symbol": "ENSMUSG00000001349_Cnn1",
+        "baseMean": 11.9,
+        "padj": 0.01497,
+        "original_lfc": 0.0,
+        "patched_lfc": 0.8518,
+        "delta_lfc": 0.8518,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000025161_Slc16a3",
+        "symbol": "ENSMUSG00000025161_Slc16a3",
+        "baseMean": 47.8,
+        "padj": 0.0002786,
+        "original_lfc": 1.683,
+        "patched_lfc": 0.8782,
+        "delta_lfc": -0.8048,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000037731_Themis2",
+        "symbol": "ENSMUSG00000037731_Themis2",
+        "baseMean": 10.8,
+        "padj": 0.02691,
+        "original_lfc": 1.377,
+        "patched_lfc": 0.6086,
+        "delta_lfc": -0.7683,
+        "sign_flip": false
+      }
+    ]
+  }
+}

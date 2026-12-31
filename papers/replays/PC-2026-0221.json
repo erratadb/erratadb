@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0221",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1084/jem.20241667",
+  "pmcid": "PMC11987708",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE172450",
+  "source_data_accession": "GSE172450",
+  "input_sha256": "cd9f2b1f82f1f833123ad9f934f2d2c1d63f7cea9104cdc02dd6908f3304c135",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Muñoz Sandoval D, Bach FA, Ivens A, et al. (2025). Plasmodium falciparum infection induces T cell tolerance that is associated with decreased disease severity upon re-infection. The Journal of Experimental Medicine.",
+    "doi": "10.1084/jem.20241667",
+    "pmcid": "PMC11987708",
+    "data_accession": "GSE172450",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11987708_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "cd9f2b1f82f1f833123ad9f934f2d2c1d63f7cea9104cdc02dd6908f3304c135",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11987708.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "40214640",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC11987708/replay_PMC11987708.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "normal",
+    "design_formula": "~ group",
+    "primary_contrast": "second_diag_vs_base_n9_unpaired",
+    "n_genes_tested": 150243,
+    "n_replaced": 266,
+    "feature_type": "RNA-seq (transcripts / isoforms)",
+    "n_samples": 18
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 27502,
+    "n_sig_delta_ge_1": 1,
+    "n_sig_same_sign": 0,
+    "n_sig_flips": 2,
+    "n_hidden_degs_gained": 5,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 1.1285,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.125,
+      "voom_med_err_fixed": 0.997,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.8256 -> 0.782"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.791 -> 0.7656"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.6935 -> 0.7661"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1/1 (100.0%)",
+          "flip_agree": "2/2 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENST00000639986",
+        "symbol": "ENST00000639986",
+        "baseMean": 2.8,
+        "padj": 0.006744,
+        "original_lfc": 0.3055,
+        "patched_lfc": -0.8229,
+        "delta_lfc": -1.1285,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENST00000536987",
+        "symbol": "ENST00000536987",
+        "baseMean": 9.6,
+        "padj": 0.01509,
+        "original_lfc": 0.0593,
+        "patched_lfc": 0.8049,
+        "delta_lfc": 0.7456,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENST00000668038",
+        "symbol": "ENST00000668038",
+        "baseMean": 3.6,
+        "padj": 0.008451,
+        "original_lfc": -0.1938,
+        "patched_lfc": -0.8933,
+        "delta_lfc": -0.6995,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENST00000306721",
+        "symbol": "ENST00000306721",
+        "baseMean": 79.4,
+        "padj": 0.02819,
+        "original_lfc": -0.0839,
+        "patched_lfc": 0.5995,
+        "delta_lfc": 0.6834,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENST00000369819",
+        "symbol": "ENST00000369819",
+        "baseMean": 26.7,
+        "padj": 0.001327,
+        "original_lfc": -0.3362,
+        "patched_lfc": -1.011,
+        "delta_lfc": -0.6748,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENST00000367070",
+        "symbol": "ENST00000367070",
+        "baseMean": 56.0,
+        "padj": 1.266e-06,
+        "original_lfc": 2.0186,
+        "patched_lfc": 1.3651,
+        "delta_lfc": -0.6535,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENST00000595355",
+        "symbol": "ENST00000595355",
+        "baseMean": 8.7,
+        "padj": 0.009173,
+        "original_lfc": 0.2019,
+        "patched_lfc": 0.8221,
+        "delta_lfc": 0.6201,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENST00000402338",
+        "symbol": "ENST00000402338",
+        "baseMean": 29.7,
+        "padj": 0.02028,
+        "original_lfc": 0.0971,
+        "patched_lfc": 0.708,
+        "delta_lfc": 0.6109,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENST00000560985",
+        "symbol": "ENST00000560985",
+        "baseMean": 35.7,
+        "padj": 0.04965,
+        "original_lfc": 0.0447,
+        "patched_lfc": 0.6554,
+        "delta_lfc": 0.6107,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENST00000247191",
+        "symbol": "ENST00000247191",
+        "baseMean": 61.0,
+        "padj": 0.04504,
+        "original_lfc": 0.0635,
+        "patched_lfc": 0.6562,
+        "delta_lfc": 0.5927,
+        "sign_flip": false
+      }
+    ]
+  }
+}

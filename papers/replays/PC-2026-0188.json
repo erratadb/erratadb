@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0188",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1158/0008-5472.can-24-2330",
+  "pmcid": "PMC7617379",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE263080",
+  "source_data_accession": "GSE263080, GSE263081",
+  "input_sha256": "21544b751bad1c3b6c4f43d6cc01fd95b05dffbb09840fafb59093630fd27b2f",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Lloyd EG, Jihad M, Manansala JS, et al. (2025). SMAD4 and KRAS Status Shapes Cancer Cell–Stromal Cross-Talk and Therapeutic Response in Pancreatic Cancer. Cancer Research.",
+    "doi": "10.1158/0008-5472.can-24-2330",
+    "pmcid": "PMC7617379",
+    "data_accession": "GSE263080, GSE263081",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC7617379_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "21544b751bad1c3b6c4f43d6cc01fd95b05dffbb09840fafb59093630fd27b2f",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC7617379.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "39841099",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC7617379/replay_PMC7617379.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ condition (KO vs WT) per compartment and culture condition, matching GEO sample characteristics ('cell line: WT|KO', 'cell type: Organoid|Fibroblast', 'treatment: Monoculture|Coculture') and Fig 8C caption (KvPC PSCs KO n=8 vs WT n=4); Salmon v1.4.0 (Ensembl GRCm39 release 109) + tximport (DESeqDataSetFromTximport with abundance-weighted avgTxLength off...",
+    "primary_contrast": "GSE263080_KPC_Organoid_Monoculture",
+    "n_genes_tested": 18258,
+    "n_replaced": 109,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 14
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 3210,
+    "n_sig_delta_ge_1": 6,
+    "n_sig_same_sign": 6,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 0,
+    "n_overstated_degs_lost": 3,
+    "max_abs_delta_sig": 6.5781,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.507,
+      "voom_med_err_fixed": 1.64,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "4/6 (66.7%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.5437 -> 0.6799"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "3/6 (50.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.6132 -> 0.7131"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "5/6 (83.3%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.5826 -> 0.6539"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "6/6 (100.0%)",
+          "flip_agree": "1/1 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSMUSG00000022262",
+        "symbol": "Dnah5",
+        "baseMean": 2.4,
+        "padj": 0.01671,
+        "original_lfc": 6.5781,
+        "patched_lfc": 0.0,
+        "delta_lfc": -6.5781,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000014813",
+        "symbol": "Stc1",
+        "baseMean": 20.8,
+        "padj": 0.02284,
+        "original_lfc": 3.7784,
+        "patched_lfc": 0.0,
+        "delta_lfc": -3.7784,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000056215",
+        "symbol": "Lrguk",
+        "baseMean": 21.2,
+        "padj": 0.02985,
+        "original_lfc": 3.5942,
+        "patched_lfc": 0.0,
+        "delta_lfc": -3.5942,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000024215",
+        "symbol": "Spdef",
+        "baseMean": 31.3,
+        "padj": 3.859e-06,
+        "original_lfc": 4.466,
+        "patched_lfc": 2.3033,
+        "delta_lfc": -2.1627,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000020826",
+        "symbol": "Nos2",
+        "baseMean": 14.4,
+        "padj": 0.001414,
+        "original_lfc": 6.2358,
+        "patched_lfc": 4.4007,
+        "delta_lfc": -1.8351,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000026822",
+        "symbol": "Lcn2",
+        "baseMean": 298.6,
+        "padj": 1.324e-07,
+        "original_lfc": 5.6964,
+        "patched_lfc": 4.0955,
+        "delta_lfc": -1.6009,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000075304",
+        "symbol": "Sp5",
+        "baseMean": 40.7,
+        "padj": 1.931e-06,
+        "original_lfc": 3.8456,
+        "patched_lfc": 3.0665,
+        "delta_lfc": -0.7791,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSMUSG00000035811",
+        "symbol": "Ugt2b35",
+        "baseMean": 12.3,
+        "padj": 0.01436,
+        "original_lfc": 0.0,
+        "patched_lfc": -0.0,
+        "delta_lfc": -0.0,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSMUSG00000059654",
+        "symbol": "Reg1",
+        "baseMean": 17.1,
+        "padj": 8.518e-08,
+        "original_lfc": 0.0,
+        "patched_lfc": 0.0,
+        "delta_lfc": 0.0,
+        "sign_flip": false
+      }
+    ]
+  }
+}

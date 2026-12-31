@@ -1,0 +1,114 @@
+{
+  "badge": "verified",
+  "container_image": "erratadb-sandbox-py:local",
+  "container_image_digest": "sha256:3bbe1ddbbd8d904b24e766fc2a758556a9d2f06f03b5b5051a258c8e1651e1a3",
+  "copy_lint_passed": true,
+  "entry_id": "EDE-2026-0025",
+  "evidence_table": {
+    "caption": "4-way sample_15 Venn check (644 shared in GDC/EB++/recount3 missing from TOIL) and Illumina GA cohort truncation (COAD, READ, UCEC >= 25% loss).",
+    "headers": [
+      "Cohort / Venn Set",
+      "Retained / Total",
+      "Loss / Share",
+      "Platform Attribution"
+    ],
+    "rows": [
+      [
+        "4-way Venn (GDC & EB++ & RC3 & TOIL)",
+        "10,305",
+        "11,357 union",
+        "Core shared samples"
+      ],
+      [
+        "GDC & EB++ & RC3 only (absent in TOIL)",
+        "644",
+        "5.67%",
+        "Missing from TOIL"
+      ],
+      [
+        "TCGA-COAD",
+        "331 / 501",
+        "-33.93%",
+        "168/192 GA dropped (98.8% of drop)"
+      ],
+      [
+        "TCGA-READ",
+        "103 / 177",
+        "-41.81%",
+        "72/72 GA dropped (97.3% of drop)"
+      ],
+      [
+        "TCGA-UCEC",
+        "204 / 581",
+        "-64.89%",
+        "375/380 GA dropped (99.5% of drop)"
+      ],
+      [
+        "TCGA-LAML (contrast)",
+        "122/126 GA kept",
+        "96.8% kept",
+        "52 GA IIx retained"
+      ]
+    ]
+  },
+  "executed_at": "2026-12-31T06:39:13Z",
+  "execution_mode": "isolated_docker_no_net",
+  "input_digests": {
+    "entry_json_sha256": "6f9e7216034c6de81b01e3cd023893bbb56d32d3b0098cc350797cbcf292c3ed",
+    "slice_json_sha256": "07d83e1a5d7c447fd6421664ce2333ce9c16236c4625c49843618a388a834d3e",
+    "sources_manifest_sha256": "e983696ff9fef8b4b8028243ced64ed2ae9cad92e6cda82e336fdfc32c4459e6",
+    "verifier_sha256": "414a03f2bb76e68fe2679bf358678b5cdb38d771a7771bb80a6df2981a945386"
+  },
+  "metrics": {
+    "cohorts": {
+      "COAD": {
+        "cohort_loss_pct": 33.93,
+        "ga_dropped": 168,
+        "ga_share_of_net_drop_pct": 98.82,
+        "ga_total": 192,
+        "gdc_n": 501,
+        "toil_n": 331
+      },
+      "READ": {
+        "cohort_loss_pct": 41.81,
+        "ga_dropped": 72,
+        "ga_share_of_net_drop_pct": 97.3,
+        "ga_total": 72,
+        "gdc_n": 177,
+        "toil_n": 103
+      },
+      "UCEC": {
+        "cohort_loss_pct": 64.89,
+        "ga_dropped": 375,
+        "ga_share_of_net_drop_pct": 99.47,
+        "ga_total": 380,
+        "gdc_n": 581,
+        "toil_n": 204
+      }
+    },
+    "laml_ga_retention_pct": 96.83,
+    "mirror": "UCSC Xena TOIL (TcgaTargetGtex_rsem_gene_tpm.gz, frozen 2016-09)",
+    "truncated_cohorts_ge_25pct": [
+      "COAD",
+      "READ",
+      "UCEC"
+    ],
+    "venn_shared_all4": 10305,
+    "venn_shared_gdc_ebpp_rc3_missing_toil": 644,
+    "venn_union_sample15": 11357
+  },
+  "network_disabled": true,
+  "profile": "mirror-cohort-truncation-v1",
+  "reproduced": true,
+  "runner_identity": "github-actions:52917079816",
+  "schema_version": "1.0",
+  "integrity": {
+    "report_sha256": "1855d3a9f9ca904930d44d02b0166484eb83cee46302256abc8d5533f4f77bdf",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "sF7iWwVF4JyOOK8xtw2KX6KWJpPjRSNa0ZmGPfAJ5vuhf+MEWu5Op7GauylgLQoqvH4/ayiXe6GUv2SAGQg+Bw==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "fed40ad03765cd1805139478fc996265908c0eb604d345f4336b476ce4f6aec2",
+    "runner_identity": "github-actions:52917079816",
+    "git_commit_sha": "fd671b5960ddaf146321a4cf8b3541ad9b8152ba"
+  }
+}

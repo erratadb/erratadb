@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0233",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3389/fgene.2022.1067350",
+  "pmcid": "PMC9725098",
+  "source_repo_url": "https://github.com/bilbaom/immune-lncrnas-sheep",
+  "source_data_accession": "Zenodo:6802781",
+  "input_sha256": "29d88f3aed45ec2715bc7f61096a518da127ac7ef188c9d20a23fd9e3b37e6bc",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Bilbao-Arribas M, Jugo BM (2022). Transcriptomic meta-analysis reveals unannotated long non-coding RNAs related to the immune response in sheep. Frontiers in Genetics.",
+    "doi": "10.3389/fgene.2022.1067350",
+    "pmcid": "PMC9725098",
+    "data_accession": "Zenodo:6802781",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9725098_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "29d88f3aed45ec2715bc7f61096a518da127ac7ef188c9d20a23fd9e3b37e6bc",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9725098.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "36482891",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9725098/replay_PMC9725098.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ Tiss_BP + Status (Blood_and_Cells n=294; Lymph_Nodes n=96, apeglm coef Status_Treatment_vs_Control)",
+    "primary_contrast": "Lymph_Nodes (~ Tiss_BP + Status)",
+    "n_genes_tested": 25136,
+    "n_replaced": 36,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 96
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 559,
+    "n_sig_delta_ge_1": 1,
+    "n_sig_same_sign": 0,
+    "n_sig_flips": 1,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 1.6612,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 0.15,
+      "voom_med_err_fixed": 1.811,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "0/1 (0.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.6941 -> 0.7384"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "0/1 (0.0%)",
+          "flip_agree": "1/1 (100.0%)",
+          "spearman_bug_vs_fix": "0.7424 -> 0.7182"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "0/1 (0.0%)",
+          "flip_agree": "0/1 (0.0%)",
+          "spearman_bug_vs_fix": "-0.0655 -> -0.1261"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "0/1 (0.0%)",
+          "flip_agree": "0/1 (0.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSOARG00020016723",
+        "symbol": "ENSOARG00020016723",
+        "baseMean": 55331.6,
+        "padj": 0.00296,
+        "original_lfc": -0.0036,
+        "patched_lfc": 1.6577,
+        "delta_lfc": 1.6612,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "ENSOARG00020001950",
+        "symbol": "ENSOARG00020001950",
+        "baseMean": 11.5,
+        "padj": 0.02175,
+        "original_lfc": 0.0162,
+        "patched_lfc": 0.0161,
+        "delta_lfc": -0.0,
+        "sign_flip": false
+      }
+    ]
+  }
+}

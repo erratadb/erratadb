@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0162",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1371/journal.pone.0340425",
+  "pmcid": "PMC12829788",
+  "source_repo_url": "https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-14394",
+  "source_data_accession": "E-MTAB-14394",
+  "input_sha256": "e8a2e7b9a95ea32b3f66ac565384d69f9a7fd1c81a6888c04b575e75507daae6",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Litz B, Pfaff F, Forth LF, et al. (2026). Persistent foot-and-mouth disease virus infection of the bovine nasopharynx is associated with suppression of innate and cellular immunity. PLOS ONE.",
+    "doi": "10.1371/journal.pone.0340425",
+    "pmcid": "PMC12829788",
+    "data_accession": "E-MTAB-14394",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC12829788_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "e8a2e7b9a95ea32b3f66ac565384d69f9a7fd1c81a6888c04b575e75507daae6",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC12829788.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "41576010",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC12829788/replay_PMC12829788.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "Full 52-sample DESeqDataSet with ~ tissue (DSP vs DNP, 25 vs 27) and ~ group (DSP_highpos vs DSP_neg 8 vs 7; DSP_neg vs DNP_neg 7 vs 11), confirmed by identical 16-digit baseMean across s004.xlsx sheets",
+    "primary_contrast": "FMDV tissue & group",
+    "n_genes_tested": 15815,
+    "n_replaced": 224,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 52
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 5098,
+    "n_sig_delta_ge_1": 19,
+    "n_sig_same_sign": 14,
+    "n_sig_flips": 8,
+    "n_hidden_degs_gained": 10,
+    "n_overstated_degs_lost": 8,
+    "max_abs_delta_sig": 4.0614,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.169,
+      "voom_med_err_fixed": 0.801,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "11/19 (57.9%)",
+          "flip_agree": "5/8 (62.5%)",
+          "spearman_bug_vs_fix": "0.4851 -> 0.4549"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "11/19 (57.9%)",
+          "flip_agree": "6/8 (75.0%)",
+          "spearman_bug_vs_fix": "0.5383 -> 0.5127"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "9/19 (47.4%)",
+          "flip_agree": "5/8 (62.5%)",
+          "spearman_bug_vs_fix": "0.4615 -> 0.5147"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "18/19 (94.7%)",
+          "flip_agree": "7/8 (87.5%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "LOC100848648",
+        "symbol": "LOC100848648",
+        "baseMean": 37.7,
+        "padj": 1.096e-06,
+        "original_lfc": -0.2708,
+        "patched_lfc": -4.3322,
+        "delta_lfc": -4.0614,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "DEFB1",
+        "symbol": "DEFB1",
+        "baseMean": 1.7,
+        "padj": 0.02531,
+        "original_lfc": 4.1669,
+        "patched_lfc": 0.3403,
+        "delta_lfc": -3.8267,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "XIRP1",
+        "symbol": "XIRP1",
+        "baseMean": 31.0,
+        "padj": 0.02345,
+        "original_lfc": -3.7319,
+        "patched_lfc": -0.4206,
+        "delta_lfc": 3.3113,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "KRT76",
+        "symbol": "KRT76",
+        "baseMean": 7.0,
+        "padj": 0.001235,
+        "original_lfc": 0.8501,
+        "patched_lfc": -1.6465,
+        "delta_lfc": -2.4966,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "LOC112444960",
+        "symbol": "LOC112444960",
+        "baseMean": 2.2,
+        "padj": 0.007982,
+        "original_lfc": 0.1333,
+        "patched_lfc": 2.3385,
+        "delta_lfc": 2.2052,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LOC112449402",
+        "symbol": "LOC112449402",
+        "baseMean": 4.6,
+        "padj": 0.00292,
+        "original_lfc": 0.1905,
+        "patched_lfc": -1.7426,
+        "delta_lfc": -1.9331,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "LOC112441718",
+        "symbol": "LOC112441718",
+        "baseMean": 3.3,
+        "padj": 0.0111,
+        "original_lfc": 0.2763,
+        "patched_lfc": -1.5796,
+        "delta_lfc": -1.8559,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "PAX1",
+        "symbol": "PAX1",
+        "baseMean": 62.0,
+        "padj": 0.001421,
+        "original_lfc": 0.0901,
+        "patched_lfc": 1.8405,
+        "delta_lfc": 1.7503,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "LOC112442436",
+        "symbol": "LOC112442436",
+        "baseMean": 1.8,
+        "padj": 0.01179,
+        "original_lfc": 0.0068,
+        "patched_lfc": -1.6368,
+        "delta_lfc": -1.6436,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "LOC112442840",
+        "symbol": "LOC112442840",
+        "baseMean": 3.0,
+        "padj": 0.01408,
+        "original_lfc": 0.0583,
+        "patched_lfc": -1.5735,
+        "delta_lfc": -1.6318,
+        "sign_flip": true
+      }
+    ]
+  }
+}

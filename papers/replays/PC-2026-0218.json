@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0218",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41598-020-70967-2",
+  "pmcid": "PMC7441152",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE146028",
+  "source_data_accession": "GSE146028",
+  "input_sha256": "9cff1726054d8052eb452c9f22141ecf9b04c6870bf35c182545c0321d74b509",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Gurvich OL, Puttonen KA, Bailey A, et al. (2020). Transcriptomics uncovers substantial variability associated with alterations in manufacturing processes of macrophage cell therapy products. Scientific Reports.",
+    "doi": "10.1038/s41598-020-70967-2",
+    "pmcid": "PMC7441152",
+    "data_accession": "GSE146028",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC7441152_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "9cff1726054d8052eb452c9f22141ecf9b04c6870bf35c182545c0321d74b509",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC7441152.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "32820219",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC7441152/replay_PMC7441152.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ cell_type across all 37 GSE146028 samples (CD14 n=9, Mreg_UKR n=9, M2a n=5, Mreg n=4, PCMO n=4, M0 n=3, M1 n=3), primary contrast Mreg_UKR vs CD14 (both n=9) with apeglm(lfcThreshold=1, svalue=TRUE); secondary contrasts Mreg_UKR vs Mreg and M2a vs CD14",
+    "primary_contrast": "cell_type_M2a_vs_CD14",
+    "n_genes_tested": 24615,
+    "n_replaced": 22,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 37
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 15208,
+    "n_sig_delta_ge_1": 2,
+    "n_sig_same_sign": 2,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 0,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 1.9063,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 0.948,
+      "voom_med_err_fixed": 1.258,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/2 (50.0%)",
+          "spearman_bug_vs_fix": "0.7143 -> 0.8929"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1/2 (50.0%)",
+          "spearman_bug_vs_fix": "0.75 -> 0.9643"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1/2 (50.0%)",
+          "spearman_bug_vs_fix": "0.5559 -> 0.8895"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "2/2 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ENSG00000215533",
+        "symbol": "LINC00189",
+        "baseMean": 13.5,
+        "padj": 0.0006008,
+        "original_lfc": -4.1287,
+        "patched_lfc": -2.2224,
+        "delta_lfc": 1.9063,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000170153",
+        "symbol": "RNF150",
+        "baseMean": 6.9,
+        "padj": 0.00349,
+        "original_lfc": -4.8419,
+        "patched_lfc": -3.5563,
+        "delta_lfc": 1.2857,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ENSG00000178860",
+        "symbol": "MSC",
+        "baseMean": 2716.1,
+        "padj": 6.946e-11,
+        "original_lfc": 4.7199,
+        "patched_lfc": 4.0693,
+        "delta_lfc": -0.6506,
+        "sign_flip": false
+      }
+    ]
+  }
+}

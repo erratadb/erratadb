@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0102",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1038/s41467-022-35076-w",
+  "pmcid": "PMC9719521",
+  "source_repo_url": "https://github.com/adoebley/Griffin_analyses",
+  "source_data_accession": "TCGA-BRCA",
+  "input_sha256": "bd14a0582194397ca68939401b0bb65a223ccf2cb45434a5d259f01873147eb6",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Doebley AL, Ko M, Liao H, et al. (2022). A framework for clinical cancer subtyping from nucleosome profiling of cell-free DNA. Nature Communications.",
+    "doi": "10.1038/s41467-022-35076-w",
+    "pmcid": "PMC9719521",
+    "data_accession": "TCGA-BRCA",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9719521_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "bd14a0582194397ca68939401b0bb65a223ccf2cb45434a5d259f01873147eb6",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9719521.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "36463275",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9719521/replay_PMC9719521.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ status (TCGA-BRCA ATAC-seq peaks, 44 ER_pos vs 15 ER_neg; verbatim author runDEseq2.R)",
+    "primary_contrast": "status_ER_pos_vs_ER_neg (44 ER_pos vs 15 ER_neg TCGA-BRCA ATAC-seq peaks)",
+    "n_genes_tested": 211938,
+    "n_replaced": 16554,
+    "feature_type": "Tumour-tissue ATAC-seq peaks",
+    "n_samples": 59
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 120560,
+    "n_sig_delta_ge_1": 1513,
+    "n_sig_same_sign": 1145,
+    "n_sig_flips": 811,
+    "n_hidden_degs_gained": 850,
+    "n_overstated_degs_lost": 2072,
+    "max_abs_delta_sig": 3.3336,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.357,
+      "voom_med_err_fixed": 0.211,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1451/1513 (95.9%)",
+          "flip_agree": "806/811 (99.4%)",
+          "spearman_bug_vs_fix": "0.7323 -> 0.9111"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "1465/1513 (96.8%)",
+          "flip_agree": "806/811 (99.4%)",
+          "spearman_bug_vs_fix": "0.8197 -> 0.9044"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "1462/1513 (96.6%)",
+          "flip_agree": "788/811 (97.2%)",
+          "spearman_bug_vs_fix": "0.617 -> 0.8626"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "1500/1513 (99.1%)",
+          "flip_agree": "806/811 (99.4%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "BRCA_124194",
+        "symbol": "BRCA_124194",
+        "baseMean": 71.7,
+        "padj": 4.671e-12,
+        "original_lfc": 1.0256,
+        "patched_lfc": -2.308,
+        "delta_lfc": -3.3336,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "BRCA_124195",
+        "symbol": "BRCA_124195",
+        "baseMean": 32.1,
+        "padj": 4.996e-09,
+        "original_lfc": 1.1104,
+        "patched_lfc": -1.8846,
+        "delta_lfc": -2.995,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "BRCA_151720",
+        "symbol": "BRCA_151720",
+        "baseMean": 30.1,
+        "padj": 6.246e-06,
+        "original_lfc": -1.2659,
+        "patched_lfc": 1.6241,
+        "delta_lfc": 2.89,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "BRCA_151925",
+        "symbol": "BRCA_151925",
+        "baseMean": 54.0,
+        "padj": 2.389e-08,
+        "original_lfc": -0.8323,
+        "patched_lfc": 2.0347,
+        "delta_lfc": 2.867,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "BRCA_105752",
+        "symbol": "BRCA_105752",
+        "baseMean": 37.3,
+        "padj": 0.02102,
+        "original_lfc": -3.6327,
+        "patched_lfc": -0.7782,
+        "delta_lfc": 2.8545,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "BRCA_81222",
+        "symbol": "BRCA_81222",
+        "baseMean": 11.1,
+        "padj": 0.03563,
+        "original_lfc": -2.1131,
+        "patched_lfc": 0.6359,
+        "delta_lfc": 2.749,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "BRCA_17604",
+        "symbol": "BRCA_17604",
+        "baseMean": 37.1,
+        "padj": 0.001063,
+        "original_lfc": -1.7591,
+        "patched_lfc": 0.9883,
+        "delta_lfc": 2.7474,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "BRCA_152440",
+        "symbol": "BRCA_152440",
+        "baseMean": 13.0,
+        "padj": 0.01383,
+        "original_lfc": -1.9676,
+        "patched_lfc": 0.7745,
+        "delta_lfc": 2.7421,
+        "sign_flip": true
+      },
+      {
+        "feature_id": "BRCA_105715",
+        "symbol": "BRCA_105715",
+        "baseMean": 21.7,
+        "padj": 0.01503,
+        "original_lfc": -3.7697,
+        "patched_lfc": -1.0339,
+        "delta_lfc": 2.7359,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "BRCA_207906",
+        "symbol": "BRCA_207906",
+        "baseMean": 14.4,
+        "padj": 0.002069,
+        "original_lfc": -4.3554,
+        "patched_lfc": -1.6431,
+        "delta_lfc": 2.7123,
+        "sign_flip": false
+      }
+    ]
+  }
+}

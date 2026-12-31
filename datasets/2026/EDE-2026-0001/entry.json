@@ -1,0 +1,671 @@
+{
+  "credit": {
+    "discovered_by": [
+      "Ben Kamholtz (@bennybuoy)"
+    ],
+    "notes": "The Xena and UCSCXenaShiny sample IDs were compared directly. The GEPIA checks use captured results."
+  },
+  "defect_class": "portal_comparator_mapping",
+  "discovered_at": "2026-12-21",
+  "domain": "bioinformatics",
+  "finding": "Offline verification under profile gepia2-laml-comparator-v2 confirms GEPIA2 dataset.html lists LAML with 173 tumour, zero TCGA normal, and 70 GTEx Bone Marrow controls. In UCSC Xena TOIL, all 102 standalone GTEX_phenotype.gz Bone Marrow IDs and all 70 combined TcgaTargetGTEX_phenotype.txt.gz IDs match K-562-SM-????? (Cells - Leukemia cell line (CML), K-562, female, Cell Line; 1 distinct cell line).\n\nUCSCXenaShiny tcga_gtex.rda maps those exact 70/70 K-562 IDs to LAML_normal_GTEx labelled normal. GEPIA2 normal bar medians match Xena K-562 medians to 2 decimal places: HBE1 2,689.64 TPM (tumour 0.15), HBG2 16,669.23 TPM (tumour 35.69), and RPS4Y1 0.30 TPM (tumour 136.19).\n\nCaptured GEPIA3 Expression DIY plots each contain 173 tumour and 70 normal points whose 70 sorted normal values match Xena log2(TPM + 1) within max error 9.1e-05 (HBE1, log2FC -10.88), 0.0037 (HBG2, -8.44), and 0.00017 (RPS4Y1, +3.72), all below 0.005.\n\nThis entry links 61 downstream papers (plus Tang 2017/2019), and ErrataDB logs 56 affected literature-audited paper checks (23 core bioinformatic claims and 33 portal-figure discrepancies).",
+  "headline_metric": {
+    "expected": "0 of 70 for a healthy marrow comparison",
+    "label": "K-562 records in the UCSCXenaShiny LAML normal group",
+    "observed": "70 of 70",
+    "unit": "sample IDs"
+  },
+  "id": "EDE-2026-0001",
+  "limitation": "Direct sample-ID linkage is established for UCSC Xena TOIL and UCSCXenaShiny (tcga_gtex.rda). Captured GEPIA2 barplot summaries and GEPIA3 SVG plots do not expose individual sample IDs; exact agreement in sample counts (173 versus 70), 2-decimal TPM medians, and all 70 sorted normal order statistics demonstrates numerical consistency with the Xena K-562 vector rather than direct server-side ID disclosure.\n\nChecks reflect the pinned 2026-12-21 UTC portal captures and 2026-12-22 UTC UCSCXenaShiny table without executing a live Shiny session. This entry reports observable portal and table mappings only and makes no claim about how upstream files were assembled.\n\nTCGA-LAML analyses that do not use GTEx Bone Marrow controls (such as survival or mutation-subtype tests) and solid-tumour portal comparisons outside Bone Marrow are unaffected.",
+  "linked_papers": [
+    {
+      "citation": "Tang et al. (2019), Nucleic Acids Research (GEPIA2)",
+      "doi": "10.1093/nar/gkz430",
+      "note": "GEPIA2 describes the use of UCSC Xena data for TCGA and GTEx isoform expression.",
+      "pmcid": "PMC6602440",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6602440/",
+      "year": 2019
+    },
+    {
+      "citation": "Tang et al. (2017), Nucleic Acids Research (GEPIA)",
+      "doi": "10.1093/nar/gkx247",
+      "note": "GEPIA describes using TCGA and GTEx gene expression data reprocessed by UCSC Xena.",
+      "pmcid": "PMC5570223",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5570223/",
+      "year": 2017
+    },
+    {
+      "citation": "Scientific Reports (2022): PD-L1 regulates cell proliferation and apoptosis in acute myeloid leukemia by activating PI3K-AKT signaling pathway",
+      "doi": "10.1038/s41598-022-15020-0",
+      "note": "Published study citing the GEPIA/Xena LAML vs GTEx bone marrow comparator group.",
+      "pmcid": "PMC9259561",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9259561/",
+      "year": 2022
+    },
+    {
+      "citation": "Nature Communications (2023): Spatial transcriptomics analysis of esophageal squamous precancerous lesions and their progression to esophageal cancer",
+      "doi": "10.1038/s41467-023-40343-5",
+      "note": "Published study referencing the 70-sample GTEx normal comparator group for TCGA-LAML.",
+      "pmcid": "PMC10409784",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10409784/",
+      "year": 2023
+    },
+    {
+      "citation": "Nature Communications (2019): hCINAP regulates the DNA-damage response and mediates the resistance of acute myelocytic leukemia cells to therapy",
+      "doi": "10.1038/s41467-019-11795-5",
+      "note": "Published study citing sample IDs belonging to the 70-sample GTEx K-562 marrow group.",
+      "pmcid": "PMC6707248",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6707248/",
+      "year": 2019
+    },
+    {
+      "citation": "Cancer Science (2024): Plasma cell‐free DNA methylome‐based liquid biopsy for accurate gastric cancer detection",
+      "doi": "10.1111/cas.16284",
+      "note": "Published study referencing the 70-sample GTEx normal comparator group for TCGA-LAML.",
+      "pmcid": "PMC11447983",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11447983/",
+      "year": 2024
+    },
+    {
+      "citation": "Cell Reports (2022): MCL-1 is a master regulator of cancer dependency on fatty acid oxidation",
+      "doi": "10.1016/j.celrep.2022.111445",
+      "note": "Published study referencing the GEPIA/Xena TCGA-LAML vs GTEx normal comparator group (n=70).",
+      "pmcid": "PMC9933948",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9933948/",
+      "year": 2022
+    },
+    {
+      "citation": "Nature Communications (2024): Succinate dehydrogenase deficiency-driven succinate accumulation induces drug resistance in acute myeloid leukemia via ubiquitin-cullin regulation",
+      "doi": "10.1038/s41467-024-53398-9",
+      "note": "Published study referencing the 70-sample GTEx normal comparator group for TCGA-LAML.",
+      "pmcid": "PMC11560925",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11560925/",
+      "year": 2024
+    },
+    {
+      "citation": "Leukemia (2023): Posttranslational splicing modifications as a key mechanism in cytarabine resistance in acute myeloid leukemia",
+      "doi": "10.1038/s41375-023-01963-4",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC10400425",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10400425/",
+      "year": 2023
+    },
+    {
+      "citation": "Leukemia (2023): The ribosomal protein S6 kinase alpha-1 (RPS6KA1) induces resistance to venetoclax/azacitidine in acute myeloid leukemia",
+      "doi": "10.1038/s41375-023-01951-8",
+      "note": "Published study displaying GEPIA/Xena TCGA-LAML vs normal comparison plots (n=70 normal group).",
+      "pmcid": "PMC10400424",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10400424/",
+      "year": 2023
+    },
+    {
+      "citation": "Frontiers in Cell and Developmental Biology (2021): P4HA1, a Prognostic Biomarker that Correlates With Immune Infiltrates in Lung Adenocarcinoma and Pan-Cancer",
+      "doi": "10.3389/fcell.2021.754580",
+      "note": "Published study referencing the 70-sample GTEx normal comparator group for TCGA-LAML.",
+      "pmcid": "PMC8710955",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8710955/",
+      "year": 2021
+    },
+    {
+      "citation": "Annals of Translational Medicine (2021): Dipetidyl peptidase-4 and transferrin receptor serve as prognostic biomarkers for acute myeloid leukemia",
+      "doi": "10.21037/atm-21-3368",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC8506534",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8506534/",
+      "year": 2021
+    },
+    {
+      "citation": "Current Genomics (2024): Integrated Analysis of Clinical Outcome of Mesenchymal Stem Cell-related Genes in Pan-cancer",
+      "doi": "10.2174/0113892029291247240422060811",
+      "note": "Published study referencing the 70-sample GTEx normal comparator group for TCGA-LAML.",
+      "pmcid": "PMC11327807",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11327807/",
+      "year": 2024
+    },
+    {
+      "citation": "Advanced Science (2023): Codelivery of BCL2 and MCL1 Inhibitors Enabled by Phenylboronic Acid‐Functionalized Polypeptide Nanovehicles for Synergetic and Potent Therapy of Acute Myeloid Leukemia",
+      "doi": "10.1002/advs.202204866",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC10015845",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10015845/",
+      "year": 2023
+    },
+    {
+      "citation": "Blood Cancer Journal (2023): Targeting S100A9 protein affects mTOR-ER stress signaling and increases venetoclax sensitivity in Acute Myeloid Leukemia",
+      "doi": "10.1038/s41408-023-00962-z",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC10728073",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10728073/",
+      "year": 2023
+    },
+    {
+      "citation": "Therapeutic Advances in Chronic Disease (2021): KDM4C contributes to cytarabine resistance in acute myeloid leukemia via regulating the miR-328-3p/CCND2 axis through MALAT1",
+      "doi": "10.1177/2040622321997259",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC8358730",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8358730/",
+      "year": 2021
+    },
+    {
+      "citation": "Discover Oncology (2024): Exploring the relationship between immune heterogeneity characteristic genes of rheumatoid arthritis and acute myeloid leukemia",
+      "doi": "10.1007/s12672-023-00852-7",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC10761643",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10761643/",
+      "year": 2024
+    },
+    {
+      "citation": "BMC Cancer (2020): LINC00649 underexpression is an adverse prognostic marker in acute myeloid leukemia",
+      "doi": "10.1186/s12885-020-07331-0",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC7469387",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7469387/",
+      "year": 2020
+    },
+    {
+      "citation": "Frontiers in Oncology (2022): A novel 10-gene ferroptosis-related prognostic signature in acute myeloid leukemia",
+      "doi": "10.3389/fonc.2022.1023040",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC9630338",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9630338/",
+      "year": 2022
+    },
+    {
+      "citation": "Clinical & Translational Oncology (2023): Identification of tumor antigens and immune subtypes of acute myeloid leukemia for mRNA vaccine development",
+      "doi": "10.1007/s12094-023-03108-6",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC9924891",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9924891/",
+      "year": 2023
+    },
+    {
+      "citation": "Nature Communications (2021): Human T cells engineered with a leukemia lipid-specific TCR enables donor-unrestricted recognition of CD1c-expressing leukemia",
+      "doi": "10.1038/s41467-021-25223-0",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC8358059",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8358059/",
+      "year": 2021
+    },
+    {
+      "citation": "Human Genomics (2021): HCP5, as the sponge of miR-1291, facilitates AML cell proliferation and restrains apoptosis via increasing PIK3R5 expression",
+      "doi": "10.1186/s40246-021-00340-5",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC8244151",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8244151/",
+      "year": 2021
+    },
+    {
+      "citation": "Current Oncology (2023): A Novel Fatty Acid Metabolism-Associated Risk Model for Prognosis Prediction in Acute Myeloid Leukaemia",
+      "doi": "10.3390/curroncol30020193",
+      "note": "Published study displaying GEPIA/Xena TCGA-LAML vs normal comparison plots (n=70 normal group).",
+      "pmcid": "PMC9955245",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9955245/",
+      "year": 2023
+    },
+    {
+      "citation": "BMC Medical Genomics (2022): Systematic analysis of prognostic significance, functional enrichment and immune implication of STK10 in acute myeloid leukemia",
+      "doi": "10.1186/s12920-022-01251-7",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC9063138",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9063138/",
+      "year": 2022
+    },
+    {
+      "citation": "Frontiers in Immunology (2023): Transcriptome sequencing and single-cell sequencing analysis identify GARS1 as a potential prognostic and immunotherapeutic biomarker for multiple cancers, including bladder cancer",
+      "doi": "10.3389/fimmu.2023.1169588",
+      "note": "Published study citing sample IDs belonging to the 70-sample GTEx K-562 marrow group.",
+      "pmcid": "PMC10315539",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10315539/",
+      "year": 2023
+    },
+    {
+      "citation": "Biomedicines (2023): Role of Diacylglycerol Kinases in Acute Myeloid Leukemia",
+      "doi": "10.3390/biomedicines11071877",
+      "note": "Published study citing the GEPIA/Xena LAML vs GTEx bone marrow comparator group.",
+      "pmcid": "PMC10377028",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10377028/",
+      "year": 2023
+    },
+    {
+      "citation": "Heliyon (2023): Comprehensive analysis of m6A reader YTHDF2 prognosis, immune infiltration, and related regulatory networks in hepatocellular carcinoma",
+      "doi": "10.1016/j.heliyon.2023.e23204",
+      "note": "Published study referencing the 70-sample GTEx normal comparator group for TCGA-LAML.",
+      "pmcid": "PMC10756983",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10756983/",
+      "year": 2023
+    },
+    {
+      "citation": "International Journal of Biological Sciences (2026): FOXO3 upregulates and activates GSDME to trigger myeloma cell pyroptosis",
+      "doi": "10.7150/ijbs.124782",
+      "note": "Published study referencing the GEPIA/Xena TCGA-LAML vs GTEx normal comparator group (n=70).",
+      "pmcid": "PMC12905583",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12905583/",
+      "year": 2026
+    },
+    {
+      "citation": "Translational Cancer Research (2024): ITGAM sustains MAPK signaling and serves as an adverse prognostic factor and therapeutic target in acute myeloid leukemia",
+      "doi": "10.21037/tcr-24-810",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC11231783",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11231783/",
+      "year": 2024
+    },
+    {
+      "citation": "Journal of Cancer (2021): High Expression of RhoBTB3 Predicts Favorable Chemothrapy Outcomes in non-M3 Acute Myeloid Leukemia",
+      "doi": "10.7150/jca.50472",
+      "note": "Published study displaying GEPIA/Xena TCGA-LAML vs normal comparison plots (n=70 normal group).",
+      "pmcid": "PMC8176412",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8176412/",
+      "year": 2021
+    },
+    {
+      "citation": "International Journal of General Medicine (2021): Development of a Prognostic Nomogram for Acute Myeloid Leukemia on IGHD Gene Family",
+      "doi": "10.2147/IJGM.S317528",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC8364394",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8364394/",
+      "year": 2021
+    },
+    {
+      "citation": "iScience (2021): TIFAB accelerates MLL-AF9−Induced acute myeloid leukemia through upregulation of HOXA9",
+      "doi": "10.1016/j.isci.2021.103425",
+      "note": "Published study citing the GEPIA/Xena LAML vs GTEx bone marrow comparator group.",
+      "pmcid": "PMC8633042",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8633042/",
+      "year": 2021
+    },
+    {
+      "citation": "Frontiers in Cellular and Infection Microbiology (2024): Endogenous retroviruses Suppressyn and Syncytin-2 as innovative prognostic biomarkers in Acute Myeloid Leukemia",
+      "doi": "10.3389/fcimb.2023.1339673",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC10808309",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10808309/",
+      "year": 2024
+    },
+    {
+      "citation": "Cell Biology and Toxicology (2024): Targeting protein tyrosine phosphatase non-receptor type 6 (PTPN6) as a therapeutic strategy in acute myeloid leukemia",
+      "doi": "10.1007/s10565-024-09965-3",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC11662038",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11662038/",
+      "year": 2024
+    },
+    {
+      "citation": "Journal of Translational Medicine (2025): Establishment of a prognostic model based on ER stress-related cell death genes and proposing a novel combination therapy in acute myeloid leukemia",
+      "doi": "10.1186/s12967-025-06615-y",
+      "note": "Published study citing the GEPIA/Xena LAML vs GTEx bone marrow comparator group.",
+      "pmcid": "PMC12093623",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12093623/",
+      "year": 2025
+    },
+    {
+      "citation": "Heliyon (2022): SGOL1-AS1 enhances cell survival in acute myeloid leukemia by maintaining pro-inflammatory signaling",
+      "doi": "10.1016/j.heliyon.2022.e11362",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC9663857",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9663857/",
+      "year": 2022
+    },
+    {
+      "citation": "Discover Oncology (2025): Expression patterns, prognostic significance, and immune correlations of the TNFAIP8 family in acute myeloid leukemia: a comprehensive bioinformatics analysis",
+      "doi": "10.1007/s12672-025-02511-5",
+      "note": "Published study referencing the 70-sample GTEx normal comparator group for TCGA-LAML.",
+      "pmcid": "PMC12058638",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12058638/",
+      "year": 2025
+    },
+    {
+      "citation": "Acta Biochimica et Biophysica Sinica (2024): AHR signaling pathway mediates mitochondrial oxidative phosphorylation which leads to cytarabine resistance",
+      "doi": "10.3724/abbs.2024022",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC11090854",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11090854/",
+      "year": 2024
+    },
+    {
+      "citation": "BMC Cancer (2022): Role of CDH23 as a prognostic biomarker and its relationship with immune infiltration in acute myeloid leukemia",
+      "doi": "10.1186/s12885-022-09532-1",
+      "note": "Published study displaying GEPIA/Xena TCGA-LAML vs normal comparison plots (n=70 normal group).",
+      "pmcid": "PMC9123811",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9123811/",
+      "year": 2022
+    },
+    {
+      "citation": "Frontiers in Immunology (2025): Identification of common hub genes and construction of immune regulatory networks in aplastic anemia, myelodysplastic syndromes, and acute myeloid leukemia",
+      "doi": "10.3389/fimmu.2025.1547289",
+      "note": "Published study referencing the GEPIA/Xena TCGA-LAML vs GTEx normal comparator group (n=70).",
+      "pmcid": "PMC12095185",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12095185/",
+      "year": 2025
+    },
+    {
+      "citation": "Aging (2023): Identification and validation of necroptosis-related gene signatures to predict clinical outcomes and therapeutic responses in acute myeloid leukemia",
+      "doi": "10.18632/aging.205231",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC10781507",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10781507/",
+      "year": 2023
+    },
+    {
+      "citation": "iScience (2024): RHOF activation of AKT/β-catenin signaling pathway drives acute myeloid leukemia progression and chemotherapy resistance",
+      "doi": "10.1016/j.isci.2024.110221",
+      "note": "Published study citing the GEPIA/Xena LAML vs GTEx bone marrow comparator group.",
+      "pmcid": "PMC11253531",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11253531/",
+      "year": 2024
+    },
+    {
+      "citation": "Frontiers in Oncology (2022): Characteristics of Pyroptosis-Related Subtypes and Novel Scoring Tool for the Prognosis and Chemotherapy Response in Acute Myeloid Leukemia",
+      "doi": "10.3389/fonc.2022.898236",
+      "note": "Published study citing sample IDs belonging to the 70-sample GTEx K-562 marrow group.",
+      "pmcid": "PMC9229173",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9229173/",
+      "year": 2022
+    },
+    {
+      "citation": "Frontiers in Oncology (2022): Development and Validation of an Individualized Metabolism-Related Prognostic Model for Adult Acute Myeloid Leukemia Patients",
+      "doi": "10.3389/fonc.2022.829007",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC9247176",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9247176/",
+      "year": 2022
+    },
+    {
+      "citation": "Translational Cancer Research (2023): Exploring prognostic markers for patients with acute myeloid leukemia based on cuproptosis related genes",
+      "doi": "10.21037/tcr-23-85",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC10493802",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10493802/",
+      "year": 2023
+    },
+    {
+      "citation": "Translational Cancer Research (2025): Identification of disulfidptosis-related long non-coding RNA signature to predict the prognosis, immunotherapy, and chemotherapy options in acute myeloid leukemia",
+      "doi": "10.21037/tcr-2025-441",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC12432606",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12432606/",
+      "year": 2025
+    },
+    {
+      "citation": "Discover Oncology (2025): Integrative multi-omic analysis of NLRP3 inflammasome dysregulation and subtyping for personalized treatment in acute myeloid leukemia",
+      "doi": "10.1007/s12672-025-02383-9",
+      "note": "Published study citing the GEPIA/Xena LAML vs GTEx bone marrow comparator group.",
+      "pmcid": "PMC12214187",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12214187/",
+      "year": 2025
+    },
+    {
+      "citation": "Translational Cancer Research (2025): A novel manganese metabolism- and immune-related prognostic risk model for acute myeloid leukemia",
+      "doi": "10.21037/tcr-2025-933",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC12605650",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12605650/",
+      "year": 2025
+    },
+    {
+      "citation": "BMC Cancer (2026): Sesquiterpenoids target IFIT family proteins and LIMK1: potential implications for the tumor microenvironment and macrophage infiltration",
+      "doi": "10.1186/s12885-026-15717-9",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC13011574",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13011574/",
+      "year": 2026
+    },
+    {
+      "citation": "Frontiers in Immunology (2026): Integrative profiling of lactylation reveals prognostic biomarkers and an immunosuppressive niche in acute myeloid leukemia",
+      "doi": "10.3389/fimmu.2026.1765979",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC13050951",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13050951/",
+      "year": 2026
+    },
+    {
+      "citation": "Oncology Letters (2025): Identification of EFNA3 as candidate prognosis marker and potential therapeutic target for adrenocortical carcinoma",
+      "doi": "10.3892/ol.2025.15346",
+      "note": "Published study referencing the 70-sample GTEx normal comparator group for TCGA-LAML.",
+      "pmcid": "PMC12574699",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12574699/",
+      "year": 2025
+    },
+    {
+      "citation": "Frontiers in Oncology (2026): Clinical significance and functional characterization of RRN3 in gastric cancer: insights from pan-cancer analysis and experimental validation",
+      "doi": "10.3389/fonc.2026.1832473",
+      "note": "Published study referencing the 70-sample GTEx normal comparator group for TCGA-LAML.",
+      "pmcid": "PMC13213868",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13213868/",
+      "year": 2026
+    },
+    {
+      "citation": "bioRxiv (2023): Leveraging IFNγ/CD38 regulation to unmask and target leukemia stem cells in acute myelogenous leukemia",
+      "doi": "10.1101/2023.02.27.530273",
+      "note": "Published study citing the GEPIA/Xena LAML vs GTEx bone marrow comparator group.",
+      "pmcid": "PMC10002674",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10002674/",
+      "year": 2023
+    },
+    {
+      "citation": "Current Issues in Molecular Biology (2026): Leveraging Deep Learning to Construct a Programmed Cell Death-Driven Prognostic Signature in Acute Myeloid Leukemia",
+      "doi": "10.3390/cimb48040354",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC13114563",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13114563/",
+      "year": 2026
+    },
+    {
+      "citation": "Biology Direct (2026): BCL6B suppresses acute myeloid leukemia progression by transcriptionally repressing GGT5 and modulating MAPK signaling",
+      "doi": "10.1186/s13062-026-00823-2",
+      "note": "Published study displaying GEPIA/Xena TCGA-LAML vs normal comparison plots (n=70 normal group).",
+      "pmcid": "PMC13312523",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13312523/",
+      "year": 2026
+    },
+    {
+      "citation": "Annals of Hematology (2026): A macrophage-related efferocytosis-based two-gene prognostic model for acute myeloid leukemia identified by multi-omics and machine learning",
+      "doi": "10.1007/s00277-026-07044-7",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC13447400",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13447400/",
+      "year": 2026
+    },
+    {
+      "citation": "Blood Science (2026): LPCAT3 is essential for leukemia progression and represents a therapeutic vulnerability in AML",
+      "doi": "10.1097/BS9.0000000000000296",
+      "note": "Published study citing the GEPIA/Xena LAML vs GTEx bone marrow comparator group.",
+      "pmcid": "PMC13544681",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13544681/",
+      "year": 2026
+    },
+    {
+      "citation": "Science Advances (2026): TET2-driven activation of AGO2 links epigenetic remodeling to myeloid commitment and leukemia",
+      "doi": "10.1126/sciadv.aee5701",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC13693683",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13693683/",
+      "year": 2026
+    },
+    {
+      "citation": "Frontiers in Oncology (2026): Identification of SLC15A3 as a shared prognostic biomarker for AML and COVID-19 via integrative bioinformatics, machine learning and Mendelian randomization",
+      "doi": "10.3389/fonc.2026.1911550",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC13713349",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13713349/",
+      "year": 2026
+    },
+    {
+      "citation": "Frontiers in Oncology (2026): Integrative bioinformatics and drug response profiling identify MEK/ERK inhibition as a strategy to overcome venetoclax resistance in AML",
+      "doi": "10.3389/fonc.2026.1944265",
+      "note": "Published study referencing the GEPIA or UCSC Xena TCGA-LAML vs GTEx bone marrow normal group (n=70).",
+      "pmcid": "PMC13789584",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13789584/",
+      "year": 2026
+    },
+    {
+      "citation": "Frontiers in Immunology (2026): ZC3H15 in human tumors: a pan-cancer exploration of its clinical significance, molecular function, and association with the tumor immune microenvironment",
+      "doi": "10.3389/fimmu.2026.1901516",
+      "note": "Published study referencing the 70-sample GTEx normal comparator group for TCGA-LAML.",
+      "pmcid": "PMC13677929",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13677929/",
+      "year": 2026
+    },
+    {
+      "citation": "Blood Neoplasia (2025): Targeting scavenger receptor class B type 1 with a bioinspired ligand induces apoptosis or ferroptosis in AML",
+      "doi": "10.1016/j.bneo.2025.100122",
+      "note": "Published study referencing the GEPIA/Xena TCGA-LAML vs GTEx normal comparator group (n=70).",
+      "pmcid": "PMC12418828",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12418828/",
+      "year": 2025
+    },
+    {
+      "citation": "Frontiers in Cellular and Infection Microbiology (2026): Longitudinal profiling of putative SCFA-associated gut taxa and sodium butyrate epithelial assays in acute myeloid leukemia.",
+      "doi": "10.3389/fcimb.2026.1930553",
+      "note": "Published study referencing the GEPIA/Xena TCGA-LAML vs GTEx normal comparator group (n=70).",
+      "pmcid": "PMC13789671",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13789671/",
+      "year": 2026
+    }
+  ],
+  "profile": "gepia2-laml-comparator-v2",
+  "recommended_action": "Do not use GEPIA, GEPIA2, GEPIA3 Expression DIY, or UCSCXenaShiny TCGA-LAML versus GTEx Bone Marrow comparisons for AML differential expression or candidate-gene prioritisation.\n\nWhen working directly with UCSC Xena TOIL, inspect sample_type (Cell Line), GTEx SMTSD (Cells - Leukemia cell line (CML)), and sample prefixes (K-562-SM-*), and exclude all 70 combined (102 standalone GTEx) K-562 records before assembling comparator groups.\n\nFor AML-versus-normal analyses, source primary healthy human donor bone marrow from independent multi-donor cohorts (such as BeatAML 2.0 healthy bone marrow MNCs, GSE138702, GSE120444, or GSE9476), while accounting for blast purity and cross-study batch structure.",
+  "references": [
+    {
+      "label": "GEPIA2 Dataset Summary Table",
+      "url": "http://gepia2.cancer-pku.cn/assets/html_tab/dataset.html"
+    },
+    {
+      "label": "UCSC Xena TOIL TCGA-TARGET-GTEx Hub",
+      "url": "https://xenabrowser.net/datapages/?cohort=TCGA%20TARGET%20GTEx"
+    },
+    {
+      "label": "GEPIA3 Expression DIY",
+      "url": "https://gepia3.bioinfoliu.com/express/ediy/"
+    },
+    {
+      "label": "UCSCXenaShiny grouping table",
+      "url": "https://raw.githubusercontent.com/openbiox/UCSCXenaShiny/master/data/tcga_gtex.rda"
+    },
+    {
+      "label": "ErrataDB EDE-2026-0008 (GTEx Bone Marrow in recount2, recount3, Borzoi & NTv3)",
+      "url": "https://erratadb.org/dataset/EDE-2026-0008/"
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "critical",
+  "slice_sha256": "1f01674f1be8614e4b6c8dc24091fac836354a28eb674a8e1b6a49f3c119e760",
+  "sources": [
+    {
+      "name": "GTEX_phenotype.gz",
+      "retrieved_utc": "2026-12-21",
+      "sha256": "dcfa8391588151c2273e36c3fe16e1103120a8d8202df2c147e9c74884dead0d",
+      "size_bytes": 82442,
+      "url": "https://toil.xenahubs.net/download/GTEX_phenotype.gz"
+    },
+    {
+      "name": "HBE1.html",
+      "retrieved_utc": "2026-12-21",
+      "sha256": "c2398569a1e35d262b0de00e388450293f465e672da144a0b2b2f3531e2613ae",
+      "size_bytes": 1670,
+      "url": "http://gepia2.cancer-pku.cn/assets/PHP2/barplot.php?gene=HBE1&type=normal&iflog=no"
+    },
+    {
+      "name": "HBG2.html",
+      "retrieved_utc": "2026-12-21",
+      "sha256": "3f243734644de12f4cd181d4b66f42e53662bc74a342326fbcd35a4988820572",
+      "size_bytes": 1709,
+      "url": "http://gepia2.cancer-pku.cn/assets/PHP2/barplot.php?gene=HBG2&type=normal&iflog=no"
+    },
+    {
+      "name": "RPS4Y1.html",
+      "retrieved_utc": "2026-12-21",
+      "sha256": "afbdeb57e99a81afb0260e88071b08da2de8322a77d1726a39b9fa2983ccd903",
+      "size_bytes": 1758,
+      "url": "http://gepia2.cancer-pku.cn/assets/PHP2/barplot.php?gene=RPS4Y1&type=normal&iflog=no"
+    },
+    {
+      "name": "TcgaTargetGTEX_phenotype.txt.gz",
+      "retrieved_utc": "2026-12-21",
+      "sha256": "ba4d4461cff0fe5e91cc3e58f793aa47ff3c5d6fbf77d65ccff5a07231aaf2db",
+      "size_bytes": 135753,
+      "url": "https://toil.xenahubs.net/download/TcgaTargetGTEX_phenotype.txt.gz"
+    },
+    {
+      "name": "TcgaTargetGtex_rsem_gene_tpm.gz",
+      "retrieved_utc": "2026-12-21",
+      "sha256": "a8c36cb16ef82eccb0b6e1e62a2af3ab9d54c1f56735bc59dfac4cbbe2391d4d",
+      "size_bytes": 1323254426,
+      "url": "https://toil.xenahubs.net/download/TcgaTargetGtex_rsem_gene_tpm.gz"
+    },
+    {
+      "name": "TcgaTargetGtex_rsem_gene_tpm.json",
+      "retrieved_utc": "2026-12-21",
+      "sha256": "8f269199fe29f3b906a4874f87ef0be4256e4aa9a6a4a5cd4f7b9e99d638d41b",
+      "size_bytes": 436,
+      "url": "https://toil.xenahubs.net/download/TcgaTargetGtex_rsem_gene_tpm.json"
+    },
+    {
+      "name": "dataset.html",
+      "retrieved_utc": "2026-12-21",
+      "sha256": "7f42e7c9a750b385ecdb576dd492c1f3738ed40ad524b79cb8dcd31c476d0297",
+      "size_bytes": 46201,
+      "url": "http://gepia2.cancer-pku.cn/assets/html_tab/dataset.html"
+    },
+    {
+      "name": "gencode.v23.annotation.gene.probemap",
+      "retrieved_utc": "2026-12-21",
+      "sha256": "6783ea58791ae876efb697889a042cc7be8e32e40fc01191c622ef25d9416931",
+      "size_bytes": 3244244,
+      "url": "https://toil.xenahubs.net/download/probeMap/gencode.v23.annotation.gene.probemap"
+    },
+    {
+      "name": "tcga_gtex.rda",
+      "retrieved_utc": "2026-12-22",
+      "sha256": "4d337bba65ca1fb342ba9d7137bd499380ef85566036335401138a77915da787",
+      "size_bytes": 112723,
+      "url": "https://raw.githubusercontent.com/openbiox/UCSCXenaShiny/master/data/tcga_gtex.rda"
+    },
+    {
+      "name": "GEPIA3_HBE1.html",
+      "retrieved_utc": "2026-12-21",
+      "sha256": "6e1f7161780c21186822c6705cbb798d4259a2c12f10570bea77fff040f54969",
+      "size_bytes": 52710,
+      "url": "https://gepia3.bioinfoliu.com/express/run_ediy/"
+    },
+    {
+      "name": "GEPIA3_HBG2.html",
+      "retrieved_utc": "2026-12-21",
+      "sha256": "83c475ace1a8f87d79017c70a937c82ee91416efbce3e5100edde063adbd0861",
+      "size_bytes": 53691,
+      "url": "https://gepia3.bioinfoliu.com/express/run_ediy/"
+    },
+    {
+      "name": "GEPIA3_RPS4Y1.html",
+      "retrieved_utc": "2026-12-21",
+      "sha256": "76745926f2e70209db0c872404ba49280bcc423bf781507844cd6eec2e88a4ca",
+      "size_bytes": 52354,
+      "url": "https://gepia3.bioinfoliu.com/express/run_ediy/"
+    }
+  ],
+  "submitted_at": "2026-12-22T04:00:00Z",
+  "submitted_by": {
+    "handle": "@bennybuoy",
+    "name": "Ben Kamholtz"
+  },
+  "summary": "GEPIA2, GEPIA3 Expression DIY, and the UCSCXenaShiny R package pair 173 TCGA acute myeloid leukaemia (TCGA-LAML) patient samples against 70 GTEx Bone Marrow records labelled as normal controls. Direct cross-checking against the UCSC Xena TOIL cohort shows that all 70 of those sample IDs (70/70) belong to a single female chronic myeloid leukaemia cell line, K-562, rather than healthy human bone marrow donors.\n\nDownstream differential expression, biomarker discovery, and pan-cancer screens built on this default LAML-versus-normal comparator are silently distorted: comparing mixed-sex adult AML biopsies against 70 technical replicates of one female erythroleukaemic cell line collapses control variance, inflates embryonic and foetal haemoglobin baselines in the normal arm, reverses or buries true AML-upregulated genes, and creates spurious Y-chromosome elevation in tumours.\n\nWithin-TCGA-LAML analyses that omit the GTEx normal group, such as survival stratification, are unaffected.",
+  "target": {
+    "accession": "TCGA-LAML",
+    "component": "LAML normal group in GEPIA2, GEPIA3 Expression DIY and UCSCXenaShiny",
+    "modality": "portal_aggregate",
+    "portal": "GEPIA2",
+    "related_accessions": [
+      "GTEX",
+      "UCSC-Xena-TOIL",
+      "UCSCXenaShiny",
+      "GEPIA3"
+    ],
+    "species": "Homo sapiens"
+  },
+  "title": "GEPIA2 lists 70 bone marrow controls for acute myeloid leukaemia. All 70 Xena and UCSCXenaShiny records match K-562",
+  "upstream_status": {
+    "last_checked_utc": "2026-12-22",
+    "notes": "GEPIA2 (dataset.html and HBE1/HBG2/RPS4Y1 barplots), GEPIA3 Expression DIY captures, and UCSC Xena TOIL files were verified on 2026-12-21 UTC, and UCSCXenaShiny data/tcga_gtex.rda was verified on 2026-12-22 UTC; all remain active with the 70-sample K-562 group mapped as LAML normal. GEPIA2 and GEPIA3 have no public issue trackers; upstream issue filing to openbiox/UCSCXenaShiny is pending.",
+    "status": "active"
+  }
+}

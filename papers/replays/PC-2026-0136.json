@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0136",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.1186/s40170-024-00358-y",
+  "pmcid": "PMC11515559",
+  "source_repo_url": "https://doi.org/10.5281/zenodo.24976063",
+  "source_data_accession": "Open-data supplement (PMC11515559)",
+  "input_sha256": "fa8e6a3948dd71e30a8db61210616a4712bc432a3d1c64b3b756e427c4bcff13",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Ustjanzew A, Nedwed AS, Sandhoff R, et al. (2024). Unraveling the glycosphingolipid metabolism by leveraging transcriptome-weighted network analysis on neuroblastic tumors. Cancer & Metabolism.",
+    "doi": "10.1186/s40170-024-00358-y",
+    "pmcid": "PMC11515559",
+    "data_accession": "Open-data supplement (PMC11515559)",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC11515559_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "fa8e6a3948dd71e30a8db61210616a4712bc432a3d1c64b3b756e427c4bcff13",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC11515559.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "39449099",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC11515559/replay_PMC11515559.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ cluster (cluster 1 [n=19] vs clusters 0_2_3_4 [n=135]; NB_GNB_pathanalysis.Rmd L1816-1822)",
+    "primary_contrast": "cluster_1_vs_0_2_3_4 (Top19_R06025_n19_vs_135_HGNC27k; n=19 vs 135)",
+    "n_genes_tested": 23387,
+    "n_replaced": 2404,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 154
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 1006,
+    "n_sig_delta_ge_1": 94,
+    "n_sig_same_sign": 92,
+    "n_sig_flips": 13,
+    "n_hidden_degs_gained": 20,
+    "n_overstated_degs_lost": 24,
+    "max_abs_delta_sig": 5.6229,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 2.029,
+      "voom_med_err_fixed": 0.673,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "76/94 (80.9%)",
+          "flip_agree": "9/13 (69.2%)",
+          "spearman_bug_vs_fix": "0.6092 -> 0.6332"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "77/94 (81.9%)",
+          "flip_agree": "9/13 (69.2%)",
+          "spearman_bug_vs_fix": "0.6694 -> 0.6811"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "80/94 (85.1%)",
+          "flip_agree": "9/13 (69.2%)",
+          "spearman_bug_vs_fix": "0.2963 -> 0.4234"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "89/94 (94.7%)",
+          "flip_agree": "9/13 (69.2%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "ZG16",
+        "symbol": "ZG16",
+        "baseMean": 0.7,
+        "padj": 0.0323,
+        "original_lfc": 5.6229,
+        "patched_lfc": 0.0,
+        "delta_lfc": -5.6229,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "NEUROG2",
+        "symbol": "NEUROG2",
+        "baseMean": 20.9,
+        "padj": 0.02003,
+        "original_lfc": -5.4196,
+        "patched_lfc": -0.0,
+        "delta_lfc": 5.4196,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "HP",
+        "symbol": "HP",
+        "baseMean": 98.2,
+        "padj": 0.001063,
+        "original_lfc": 6.7491,
+        "patched_lfc": 2.2289,
+        "delta_lfc": -4.5202,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ORM1",
+        "symbol": "ORM1",
+        "baseMean": 15.1,
+        "padj": 0.01006,
+        "original_lfc": 8.0291,
+        "patched_lfc": 3.6301,
+        "delta_lfc": -4.399,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ORM2",
+        "symbol": "ORM2",
+        "baseMean": 4.9,
+        "padj": 0.004986,
+        "original_lfc": 7.7918,
+        "patched_lfc": 3.4196,
+        "delta_lfc": -4.3722,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "SAA4",
+        "symbol": "SAA4",
+        "baseMean": 1.8,
+        "padj": 0.002329,
+        "original_lfc": 6.6207,
+        "patched_lfc": 2.3117,
+        "delta_lfc": -4.309,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "ANGPTL3",
+        "symbol": "ANGPTL3",
+        "baseMean": 13.3,
+        "padj": 0.01873,
+        "original_lfc": 5.1722,
+        "patched_lfc": 0.9022,
+        "delta_lfc": -4.27,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "C9",
+        "symbol": "C9",
+        "baseMean": 2.0,
+        "padj": 1.569e-06,
+        "original_lfc": 7.7423,
+        "patched_lfc": 3.6701,
+        "delta_lfc": -4.0723,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "MYCNOS",
+        "symbol": "MYCNOS",
+        "baseMean": 700.1,
+        "padj": 7.894e-09,
+        "original_lfc": -0.0,
+        "patched_lfc": -4.0432,
+        "delta_lfc": -4.0432,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "SLC10A1",
+        "symbol": "SLC10A1",
+        "baseMean": 6.1,
+        "padj": 0.01583,
+        "original_lfc": 4.7405,
+        "patched_lfc": 0.853,
+        "delta_lfc": -3.8875,
+        "sign_flip": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "badge": "verified",
+  "container_image": "erratadb-sandbox-py:local",
+  "container_image_digest": "sha256:3bbe1ddbbd8d904b24e766fc2a758556a9d2f06f03b5b5051a258c8e1651e1a3",
+  "copy_lint_passed": true,
+  "entry_id": "EDE-2026-0001",
+  "evidence_table": {
+    "caption": "GEPIA3 differences compare 70 sorted normal values per gene on the log2(TPM + 1) scale.",
+    "headers": [
+      "Group or marker",
+      "Observation",
+      "Comparison"
+    ],
+    "rows": [
+      [
+        "GEPIA2 LAML",
+        "173 tumour, 70 normal",
+        "Counts and medians only"
+      ],
+      [
+        "UCSCXenaShiny LAML",
+        "70 labelled normal",
+        "All match Xena K-562 IDs"
+      ],
+      [
+        "HBE1",
+        "2,689.64 TPM in Xena and GEPIA2",
+        "GEPIA3 vs Xena, max. difference 9.1e-05 on log2(TPM + 1) scale"
+      ],
+      [
+        "HBG2",
+        "16,669.23 TPM in Xena and GEPIA2",
+        "GEPIA3 vs Xena, max. difference 0.0037 on log2(TPM + 1) scale"
+      ],
+      [
+        "RPS4Y1",
+        "0.30 TPM in Xena and GEPIA2",
+        "GEPIA3 vs Xena, max. difference 0.00017 on log2(TPM + 1) scale"
+      ]
+    ]
+  },
+  "executed_at": "2026-12-31T06:38:44Z",
+  "execution_mode": "isolated_docker_no_net",
+  "input_digests": {
+    "entry_json_sha256": "9b438f3b3e8e484d0afd3705540b993dce356fe6782ed206bf065df860889479",
+    "slice_json_sha256": "1f01674f1be8614e4b6c8dc24091fac836354a28eb674a8e1b6a49f3c119e760",
+    "sources_manifest_sha256": "4356c5fcfce08727ed35f682ad50f79d0682a90c898a633b5a6470898afdc33a",
+    "verifier_sha256": "414a03f2bb76e68fe2679bf358678b5cdb38d771a7771bb80a6df2981a945386"
+  },
+  "metrics": {
+    "distinct_cell_lines": 1,
+    "gtex_standalone_bone_marrow_ids": 102,
+    "k562_ids": 70,
+    "markers": {
+      "HBE1": {
+        "gepia2_normal_tpm": 2689.64,
+        "gepia3_displayed_log2fc": -10.88,
+        "gepia3_max_abs_log2_error": 9.122e-05,
+        "gepia3_normal_median_log2": 11.39,
+        "gepia3_normal_points": 70,
+        "gepia3_tumour_points": 173,
+        "xena_k562_median_tpm": 2689.64
+      },
+      "HBG2": {
+        "gepia2_normal_tpm": 16669.23,
+        "gepia3_displayed_log2fc": -8.44,
+        "gepia3_max_abs_log2_error": 0.0037113,
+        "gepia3_normal_median_log2": 14.02,
+        "gepia3_normal_points": 70,
+        "gepia3_tumour_points": 173,
+        "xena_k562_median_tpm": 16669.23
+      },
+      "RPS4Y1": {
+        "gepia2_normal_tpm": 0.3,
+        "gepia3_displayed_log2fc": 3.72,
+        "gepia3_max_abs_log2_error": 0.00017435,
+        "gepia3_normal_median_log2": 0.38,
+        "gepia3_normal_points": 70,
+        "gepia3_tumour_points": 173,
+        "xena_k562_median_tpm": 0.3
+      }
+    },
+    "portal_row": [
+      "LAML",
+      "Acute Myeloid Leukemia",
+      "173",
+      "-",
+      "Bone Marrow",
+      "70"
+    ],
+    "shiny_normal_ids": 70,
+    "xena_combined_bone_marrow_ids": 70
+  },
+  "network_disabled": true,
+  "profile": "gepia2-laml-comparator-v2",
+  "reproduced": true,
+  "runner_identity": "github-actions:52917079816",
+  "schema_version": "1.0",
+  "integrity": {
+    "report_sha256": "93d7942b8037e6e2a63965d01db1c4f65c6dd45105ffa98a6feb4aca54250c11",
+    "signature_status": "signed_ed25519",
+    "signature_b64": "8mMJ/mUjSx/TpYmsJVOUQRV1J4kTlT5AUIxSIBkxNskMmup8raPM7hKrxZprT9L+kYne9tKJPTJxa1/WGbG6AQ==",
+    "public_key_id": "erratadb-ci-ed25519-2026",
+    "signed_payload_sha256": "453f1d9bbc9da0cb043440bdde728225d37d74ebb32372fad7d6a37ad32ae0fd",
+    "runner_identity": "github-actions:52917079816",
+    "git_commit_sha": "fd671b5960ddaf146321a4cf8b3541ad9b8152ba"
+  }
+}

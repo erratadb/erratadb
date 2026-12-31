@@ -1,0 +1,104 @@
+schema_version: '1.0'
+entry_id: EDB-2026-0016
+effective_affected_ranges:
+- '>=0.2.0'
+open_ended_until_fixed: true
+first_affected_version: 0.2.0
+latest_upstream_version: 0.2.4
+last_upstream_check_at: '2026-12-26T12:50:23Z'
+tested_versions:
+- version: 0.1.1
+  ecosystem: cran
+  status: not_reproduced
+  checked_at: '2026-12-26T12:50:23Z'
+  method: backtest_bisect
+  expected_value: 0
+  actual_value: 2
+  metric_name: reproduced_v024_crash_paths
+  max_abs_diff: 2.0
+  workaround_value: 1
+  discrepancy_resolved: false
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 0.1.2
+  ecosystem: cran
+  status: not_reproduced
+  checked_at: '2026-12-26T12:50:23Z'
+  method: backtest_bisect
+  expected_value: 0
+  actual_value: 2
+  metric_name: reproduced_v024_crash_paths
+  max_abs_diff: 2.0
+  workaround_value: 1
+  discrepancy_resolved: false
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 0.2.0
+  ecosystem: cran
+  status: reproduced
+  checked_at: '2026-12-26T12:50:23Z'
+  method: backtest_bisect
+  expected_value: 0
+  actual_value: 3
+  metric_name: reproduced_v024_crash_paths
+  max_abs_diff: 3.0
+  workaround_value: 1
+  discrepancy_resolved: false
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 0.2.1
+  ecosystem: cran
+  status: reproduced
+  checked_at: '2026-12-26T12:50:23Z'
+  method: backtest_bisect
+  expected_value: 0
+  actual_value: 3
+  metric_name: reproduced_v024_crash_paths
+  max_abs_diff: 3.0
+  workaround_value: 1
+  discrepancy_resolved: false
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 0.2.2
+  ecosystem: cran
+  status: not_reproduced
+  checked_at: '2026-12-26T12:50:23Z'
+  method: backtest_bisect
+  expected_value: 0
+  actual_value: 2
+  metric_name: reproduced_v024_crash_paths
+  max_abs_diff: 2.0
+  workaround_value: 1
+  discrepancy_resolved: false
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 0.2.3
+  ecosystem: cran
+  status: not_reproduced
+  checked_at: '2026-12-26T12:50:23Z'
+  method: backtest_bisect
+  expected_value: 0
+  actual_value: 2
+  metric_name: reproduced_v024_crash_paths
+  max_abs_diff: 2.0
+  workaround_value: 1
+  discrepancy_resolved: false
+  container_image: erratadb-sandbox-r:bioc-3.20
+- version: 0.2.4
+  ecosystem: cran
+  status: reproduced
+  checked_at: '2026-12-26T12:47:23Z'
+  method: sandbox_docker
+  expected_value: 0
+  actual_value: 3
+  metric_name: reproduced_v024_crash_paths
+  max_abs_diff: 3.0
+  workaround_value: 0
+  discrepancy_resolved: true
+  container_image: erratadb-sandbox-r:bioc-3.20
+git_origin:
+  repo_url: https://github.com/huangzhii/lmQCM
+  source_locations:
+  - R/lmQCM.R
+  - R/localMaximumQCM.R
+  - R/merging_lmQCM.R
+  earliest_commit_sha: 286db62966d250f291be3d55774e26fdca89130f
+  earliest_commit_date: '2018-03-14T14:55:28-04:00'
+  earliest_commit_subject: update
+  checked_at: '2026-12-26T12:47:28Z'
+  evidence_kind: git_history_hint

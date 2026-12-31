@@ -1,0 +1,302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://erratadb.org/api/v1/schemas/patch.schema.json",
+  "title": "ErrataDBPatch",
+  "description": "Draft 2020-12 JSON Schema validating both repository patch metadata files (entries/YYYY/EDB-YYYY-NNNN/patches/PATCH-*.yaml) and live API patch submission payloads. Enforces status-specific evidence for sandbox_verified and upstream_merged.",
+  "oneOf": [
+    { "$ref": "#/$defs/PatchRecord" },
+    { "$ref": "#/$defs/PatchSubmission" }
+  ],
+  "$defs": {
+    "patch_id": {
+      "type": "string",
+      "pattern": "^PATCH-([0-9]{3}|DRAFT-[0-9A-Za-z]+)$",
+      "description": "Stable ErrataDB patch identifier (PATCH-NNN or PATCH-DRAFT-<id> for draft PRs)."
+    },
+    "entry_id": {
+      "type": "string",
+      "pattern": "^EDB-[0-9]{4}-[0-9]{4}$",
+      "description": "Target ErrataDB advisory identifier."
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["unified_diff", "runtime_hotfix", "fork_branch"],
+      "description": "Patch distribution format: git unified diff, standalone runtime hotfix script, or tracked fork/PR branch."
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": ["pending", "patch_attached", "sandbox_verified", "upstream_merged"],
+      "description": "Honest patch verification provenance: pending review, patch attached for inspection, verified inside an isolated sandbox with receipt, or merged upstream."
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Patch author name or team."
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Optional GitHub, X, or Bluesky handle."
+        },
+        "orcid": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$",
+          "description": "Optional 16-digit hyphenated ORCID identifier."
+        }
+      }
+    },
+    "PatchRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "entry_id",
+        "title",
+        "kind",
+        "target_versions",
+        "patch_file",
+        "apply_command",
+        "author",
+        "submitted_at",
+        "verification_status",
+        "summary"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/patch_id" },
+        "entry_id": { "$ref": "#/$defs/entry_id" },
+        "title": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200,
+          "description": "Concise human-readable patch title."
+        },
+        "kind": { "$ref": "#/$defs/kind" },
+        "target_versions": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Target upstream package versions or layout-compatible release range this patch applies to."
+        },
+        "tested_baseline_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Exact upstream release version or tag against which the patch diff was generated and tested."
+        },
+        "tested_baseline_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,40}$",
+          "description": "Optional exact Git commit SHA of the tested upstream baseline."
+        },
+        "patch_file": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*\\.(patch|diff|R|r|py|txt)$",
+          "description": "Relative single filename inside the advisory's patches/ directory (no slashes or parent traversal)."
+        },
+        "apply_command": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500,
+          "description": "Informational apply command metadata (public UI generates canonical copy commands deterministically from verified metadata)."
+        },
+        "author": { "$ref": "#/$defs/author" },
+        "submitted_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO-8601 UTC timestamp when this patch was attached."
+        },
+        "upstream_pr_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[^\\s]+$",
+          "description": "Link to a true upstream pull request on the canonical package repository (for upstream_merged or fork_branch)."
+        },
+        "upstream_commit_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[^\\s]+$",
+          "description": "Link to an upstream merge commit URL (e.g. git.bioconductor.org commit or GitHub commit URL; satisfies upstream_merged without a GitHub PR)."
+        },
+        "staging_pr_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[^\\s]+$",
+          "description": "Link to an external or personal staging-fork pull request (distinct from true upstream PRs)."
+        },
+        "verified_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Exact SHA-256 hex digest of patch_file attested by sandbox verification (required when verification_status == 'sandbox_verified')."
+        },
+        "verification_receipt_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^\\s]+$",
+          "description": "Public https:// receipt URL backing sandbox_verified status."
+        },
+        "verification_status": { "$ref": "#/$defs/verification_status" },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500,
+          "description": "Factual technical summary of what the patch changes."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional applicability caveats, upstream merge commit hash, or test notes."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "verification_status": { "const": "sandbox_verified" } },
+            "required": ["verification_status"]
+          },
+          "then": {
+            "required": ["verified_digest", "verification_receipt_url"]
+          }
+        },
+        {
+          "if": {
+            "properties": { "verification_status": { "const": "upstream_merged" } },
+            "required": ["verification_status"]
+          },
+          "then": {
+            "required": ["verified_digest"],
+            "anyOf": [
+              {
+                "required": ["upstream_pr_url"],
+                "properties": {
+                  "upstream_pr_url": {
+                    "type": "string",
+                    "format": "uri",
+                    "pattern": "^https://[^\\s]+$"
+                  }
+                }
+              },
+              {
+                "required": ["upstream_commit_url"],
+                "properties": {
+                  "upstream_commit_url": {
+                    "type": "string",
+                    "format": "uri",
+                    "pattern": "^https://[^\\s]+$"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "verified_digest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "kind": { "const": "fork_branch" } },
+            "required": ["kind"]
+          },
+          "then": {
+            "required": ["upstream_pr_url"],
+            "properties": {
+              "upstream_pr_url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://[^\\s]+$"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "PatchSubmission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry_id",
+        "title",
+        "kind",
+        "target_versions",
+        "patch_content",
+        "apply_command",
+        "author",
+        "summary"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/patch_id" },
+        "entry_id": { "$ref": "#/$defs/entry_id" },
+        "title": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "kind": { "$ref": "#/$defs/kind" },
+        "target_versions": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "tested_baseline_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "patch_content": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 56000,
+          "description": "Raw unified diff, runtime hotfix source, or fork-branch application note."
+        },
+        "apply_command": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500
+        },
+        "author": { "$ref": "#/$defs/author" },
+        "submitted_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "upstream_pr_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[^\\s]+$"
+        },
+        "upstream_commit_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[^\\s]+$"
+        },
+        "staging_pr_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[^\\s]+$"
+        },
+        "verification_status": { "$ref": "#/$defs/verification_status" },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "turnstile_token": {
+          "type": "string",
+          "description": "Optional Cloudflare Turnstile response token for live web submissions."
+        }
+      }
+    }
+  }
+}

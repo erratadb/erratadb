@@ -1,0 +1,372 @@
+name: Verify Paper Check PR
+
+on:
+  pull_request:
+    types: [opened, synchronize, labeled, unlabeled, reopened]
+    paths:
+      - "papers/**"
+      - "schema/paper-check.schema.json"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: verify-paper-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify-paper-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout trusted base branch tooling
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.base_ref }}
+          fetch-depth: 0
+      - name: Overlay PR paper-check files only (fail-closed blob materialization)
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REPO_URL: ${{ github.event.pull_request.head.repo.clone_url }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if ! git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags origin "pull/${PR_NUMBER}/head" || git fetch --no-tags "${HEAD_REPO_URL}" "${HEAD_SHA}" || git fetch --no-tags origin "${HEAD_SHA}"
+          fi
+          git merge-base "origin/${BASE_REF}" "${HEAD_SHA}" >/dev/null
+          python3 - <<'PY'
+          import os, pathlib, subprocess
+
+          root = pathlib.Path(".").resolve()
+          base_ref = os.environ["BASE_REF"]
+          head_sha = os.environ["HEAD_SHA"]
+
+          def list_papers(ref: str) -> dict[str, tuple[str, str]]:
+              out = subprocess.check_output(["git", "ls-tree", "-r", "-z", ref, "--", "papers/"])
+              entries: dict[str, tuple[str, str]] = {}
+              for rec in out.split(b"\0"):
+                  if not rec:
+                      continue
+                  meta, rel_b = rec.split(b"\t", 1)
+                  mode, obj_type, _oid = meta.decode("ascii").split(" ", 2)
+                  entries[rel_b.decode("utf-8")] = (mode, obj_type)
+              return entries
+
+          head_entries = list_papers(head_sha)
+          for rel, (mode, obj_type) in sorted(head_entries.items()):
+              if mode == "120000" or obj_type != "blob":
+                  raise SystemExit(f"Disallowed non-blob or symlink entry in papers overlay: {rel} ({mode} {obj_type})")
+
+          diff_out = subprocess.check_output(
+              ["git", "diff", "-z", "--name-status", f"origin/{base_ref}...{head_sha}", "--", "papers/"]
+          )
+          tokens = [t.decode("utf-8", errors="strict") for t in diff_out.split(b"\0") if t]
+          to_delete, to_write = [], []
+          idx = 0
+          while idx < len(tokens):
+              status = tokens[idx]
+              idx += 1
+              if status.startswith(("R", "C")):
+                  if idx + 1 >= len(tokens):
+                      break
+                  old_rel, new_rel = tokens[idx], tokens[idx + 1]
+                  idx += 2
+                  if status.startswith("R"):
+                      to_delete.append(old_rel)
+                  to_write.append(new_rel)
+              else:
+                  if idx >= len(tokens):
+                      break
+                  rel = tokens[idx]
+                  idx += 1
+                  if status == "D":
+                      to_delete.append(rel)
+                  else:
+                      to_write.append(rel)
+
+          for rel in sorted(set(to_delete)):
+              target = (root / rel).resolve()
+              if root not in target.parents:
+                  raise SystemExit(f"Path traversal outside repository root in papers overlay: {rel}")
+              if target.is_symlink() or target.exists():
+                  target.unlink()
+
+          for rel in sorted(set(to_write)):
+              if rel not in head_entries:
+                  raise SystemExit(f"Expected paper-check blob missing from PR head tree: {rel}")
+              dest = (root / rel).resolve()
+              if root not in dest.parents:
+                  raise SystemExit(f"Path traversal outside repository root in papers overlay: {rel}")
+              blob = subprocess.check_output(["git", "cat-file", "blob", f"{head_sha}:{rel}"])
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              dest.write_bytes(blob)
+          print(f"Materialized {len(set(to_write))} changed paper-check blob(s) and pruned {len(set(to_delete))} deletion(s) from {head_sha[:12]}.")
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install validation dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyyaml "jsonschema[format-nongpl]" packaging
+      - name: Validate database schemas, paper-check integrity, and prompt-injection firewall
+        run: |
+          python scripts/validate_db.py
+          python agents/static_scan.py --repo-records
+      - name: Enforce deterministic paper-check governance gates
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          AUTHOR_ASSOC: ${{ github.event.pull_request.author_association }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD_REF: ${{ github.head_ref }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import re
+          import subprocess
+          import sys
+          import jsonschema
+          import yaml
+
+          ROOT = pathlib.Path(".").resolve()
+          sys.path.insert(0, str(ROOT))
+          from agents.path_safety import assert_no_symlinks_between
+          from agents.static_scan import scan_url_for_blocked_host
+
+          base_ref = os.environ.get("BASE_REF", "main")
+          head_sha = os.environ["HEAD_SHA"]
+          head_repo = os.environ.get("HEAD_REPO", "").strip()
+          base_repo = os.environ.get("BASE_REPO", "").strip()
+          assoc = os.environ.get("AUTHOR_ASSOC", "").strip()
+          pr_author = os.environ.get("PR_AUTHOR", "").strip()
+          head_ref = os.environ.get("HEAD_REF", "").strip()
+          pr_labels = json.loads(os.environ.get("PR_LABELS", "[]"))
+
+          is_web_submission = ("web-submission" in pr_labels) or head_ref.startswith("web-submit/")
+          is_bot = pr_author.endswith("[bot]")
+          is_same_repo_writer = bool(
+              head_repo
+              and base_repo
+              and head_repo == base_repo
+              and not is_web_submission
+              and not is_bot
+          )
+          is_external_or_web = (
+              is_web_submission
+              or is_bot
+              or (assoc not in ("OWNER", "MEMBER", "COLLABORATOR") and not is_same_repo_writer)
+          )
+
+          def git_changed_paths(base_spec: str, target_sha: str, *pathspecs: str) -> list[str]:
+              cmd = ["git", "diff", "-z", "--name-status", f"{base_spec}...{target_sha}"]
+              if pathspecs:
+                  cmd.extend(["--", *pathspecs])
+              raw = subprocess.check_output(cmd)
+              tokens = [t.decode("utf-8") for t in raw.split(b"\0") if t]
+              out: set[str] = set()
+              idx = 0
+              while idx < len(tokens):
+                  status = tokens[idx]
+                  idx += 1
+                  if status.startswith(("R", "C")):
+                      if idx + 1 < len(tokens):
+                          out.add(tokens[idx])
+                          out.add(tokens[idx + 1])
+                      idx += 2
+                  else:
+                      if idx < len(tokens):
+                          out.add(tokens[idx])
+                      idx += 1
+              return sorted(out)
+
+          changed = git_changed_paths(f"origin/{base_ref}", head_sha, "papers")
+          schema = json.loads((ROOT / "schema/paper-check.schema.json").read_text(encoding="utf-8"))
+          validator = jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())
+          record_schema = {
+              "$schema": schema.get("$schema", "https://json-schema.org/draft/2020-12/schema"),
+              "$defs": schema.get("$defs", {}),
+              "$ref": "#/$defs/PaperCheckRecord",
+          }
+          record_validator = jsonschema.Draft202012Validator(record_schema, format_checker=jsonschema.FormatChecker())
+
+          errors: list[str] = []
+          for rel in changed:
+              cand = ROOT / rel
+              if cand.exists() or cand.is_symlink():
+                  try:
+                      assert_no_symlinks_between(ROOT / "papers", cand, field_name="paper_check_path")
+                  except ValueError as exc:
+                      errors.append(f"{rel}: {exc}")
+              p_rel = pathlib.PurePosixPath(rel)
+              allowed_paper_path = (
+                  rel in ("papers/checks.yaml", "papers/external_notices.yaml", "papers/README.md", "papers/submissions/.gitkeep", "papers/replays/.gitkeep")
+                  or (len(p_rel.parts) == 3 and p_rel.parts[1] == "replays" and p_rel.suffix == ".json")
+                  or (len(p_rel.parts) == 3 and p_rel.parts[1] == "submissions" and p_rel.suffix == ".yaml")
+              )
+              if not allowed_paper_path:
+                  errors.append(f"{rel}: disallowed path or file extension under papers/.")
+
+          # External/web PRs cannot directly forge immutable study replay artifacts under papers/replays/
+          changed_replays = [rel for rel in changed if rel.startswith("papers/replays/")]
+          if is_external_or_web and changed_replays:
+              errors.append(
+                  "External/web PRs cannot directly add or modify immutable replay artifacts under papers/replays/ "
+                  f"({', '.join(changed_replays)}); submit via maintainer review."
+              )
+
+          if "papers/checks.yaml" in changed and not (ROOT / "papers/checks.yaml").is_file():
+              errors.append("papers/checks.yaml cannot be deleted in a PR.")
+
+          if "papers/external_notices.yaml" in changed and is_external_or_web:
+              errors.append("External/web PRs cannot directly modify papers/external_notices.yaml.")
+
+          records: list[tuple[str, dict]] = []
+          for rel in changed:
+              p = pathlib.Path(rel)
+              if rel.startswith("papers/submissions/") and rel.endswith(".yaml"):
+                  existed_in_base = (
+                      subprocess.run(
+                          ["git", "cat-file", "-e", f"origin/{base_ref}:{rel}"],
+                          capture_output=True,
+                      ).returncode
+                      == 0
+                  )
+                  if is_external_or_web and existed_in_base:
+                      errors.append(
+                          f"{rel}: external/web PRs cannot modify or delete existing files in papers/submissions/ (new submissions only)."
+                      )
+                      continue
+                  if not p.is_file():
+                      if is_external_or_web:
+                          errors.append(f"{rel}: external/web PRs cannot delete files in papers/submissions/.")
+                      continue
+                  doc = yaml.safe_load(p.read_text(encoding="utf-8"))
+                  if not isinstance(doc, dict) or "checks" in doc:
+                      errors.append(f"{rel}: submission file must be a single PaperCheckRecord YAML mapping.")
+                      continue
+                  for err in sorted(record_validator.iter_errors(doc), key=lambda e: list(e.path)):
+                      loc = ".".join(str(x) for x in err.path) or "<root>"
+                      errors.append(f"{rel}:{loc}: {err.message}")
+                  if not doc.get("id") or not doc.get("checked_at"):
+                      errors.append(f"{rel}: submission YAML must include id and checked_at.")
+                  records.append((rel, doc))
+                  continue
+
+              if rel != "papers/checks.yaml":
+                  continue
+              if not p.is_file():
+                  continue
+              doc = yaml.safe_load(p.read_text(encoding="utf-8"))
+              for err in sorted(validator.iter_errors(doc), key=lambda e: list(e.path)):
+                  loc = ".".join(str(x) for x in err.path) or "<root>"
+                  errors.append(f"{rel}:{loc}: {err.message}")
+
+              if isinstance(doc, dict):
+                  head_checks = [item for item in (doc.get("checks") or []) if isinstance(item, dict)]
+                  base_show = subprocess.run(
+                      ["git", "show", f"origin/{base_ref}:papers/checks.yaml"],
+                      capture_output=True,
+                      text=True,
+                  )
+                  base_checks = []
+                  if base_show.returncode == 0 and base_show.stdout.strip():
+                      base_doc = yaml.safe_load(base_show.stdout) or {}
+                      if isinstance(base_doc, dict):
+                          base_checks = [item for item in (base_doc.get("checks") or []) if isinstance(item, dict)]
+
+                  if is_external_or_web:
+                      if len(head_checks) < len(base_checks) or head_checks[: len(base_checks)] != base_checks:
+                          errors.append(
+                              "papers/checks.yaml: external/web PRs must remain strictly append-only "
+                              "(existing ledger rows cannot be modified, reordered, or deleted)."
+                          )
+                          new_checks = [item for item in head_checks if item not in base_checks]
+                      else:
+                          new_checks = head_checks[len(base_checks) :]
+                      for item in new_checks:
+                          records.append((rel, item))
+                  else:
+                      base_by_id = {str(c.get("id")): c for c in base_checks if c.get("id")}
+                      for item in head_checks:
+                          cid_key = str(item.get("id") or "")
+                          if item not in base_checks and item != base_by_id.get(cid_key):
+                              records.append((rel, item))
+
+          VALID_TIERS = {
+              "replay_verified",
+              "code_inspected",
+              "table_audited",
+              "literature_audited",
+              "corrigendum_published",
+              "user_submitted",
+          }
+          VALID_STATES = {
+              "replay_verified",
+              "code_verified",
+              "table_audited",
+              "literature_audited",
+              "user_submitted",
+              "pending_verification",
+              "disputed",
+          }
+          STATE_TO_ALLOWED_TIERS = {
+              "replay_verified": {"replay_verified"},
+              "code_verified": {"code_inspected", "corrigendum_published"},
+              "table_audited": {"table_audited"},
+              "literature_audited": {"literature_audited"},
+              "user_submitted": {"user_submitted"},
+          }
+
+          for rel, item in records:
+              cid = str(item.get("id") or "unnamed")
+              tier = str(item.get("evidence_tier") or "")
+              vstate = str(item.get("verification_state") or "")
+              ev_url = str(item.get("evidence_url") or "").strip()
+              has_https_ev = bool(re.match(r"^https://[^\s]+$", ev_url))
+
+              if tier == "author_attested" or vstate == "author_self_attested":
+                  errors.append(f"{rel} ({cid}): self-attested assertions are disallowed on ErrataDB.")
+                  continue
+
+              if tier not in VALID_TIERS:
+                  errors.append(f"{rel} ({cid}): invalid evidence_tier {tier!r}.")
+              if vstate not in VALID_STATES:
+                  errors.append(f"{rel} ({cid}): invalid verification_state {vstate!r}.")
+              if not has_https_ev:
+                  errors.append(f"{rel} ({cid}): valid https:// evidence_url is required.")
+              else:
+                  url_errs = scan_url_for_blocked_host(ev_url, f"{rel} ({cid}) evidence_url")
+                  if url_errs:
+                      errors.extend(url_errs)
+
+              allowed_tiers = STATE_TO_ALLOWED_TIERS.get(vstate)
+              if allowed_tiers is not None and tier not in allowed_tiers:
+                  errors.append(
+                      f"{rel} ({cid}): verification_state {vstate!r} requires evidence_tier in {sorted(allowed_tiers)} (got {tier!r})."
+                  )
+
+              if is_external_or_web:
+                  if vstate == "user_submitted" and tier == "user_submitted":
+                      pass
+                  elif vstate != "pending_verification":
+                      errors.append(
+                          f"{rel} ({cid}): external/web PRs may only submit verification_state='pending_verification' "
+                          "(or 'user_submitted' with evidence_tier='user_submitted'); elevated verification tiers and "
+                          "'disputed' status require maintainer adjudication."
+                      )
+
+          if errors:
+              print("PAPER CHECK GOVERNANCE FAILED:", file=sys.stderr)
+              for e in errors:
+                  print(f"  - {e}", file=sys.stderr)
+              raise SystemExit(1)
+
+          print(f"Verified {len(records)} changed paper-check record(s) across {len(changed)} path(s) cleanly.")
+          PY

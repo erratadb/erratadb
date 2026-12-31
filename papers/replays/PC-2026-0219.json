@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "paper_check_id": "PC-2026-0219",
+  "entry_id": "EDB-2026-0001",
+  "doi": "10.3389/fimmu.2022.840751",
+  "pmcid": "PMC9289449",
+  "source_repo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE173670",
+  "source_data_accession": "GSE173670",
+  "input_sha256": "b6e96e9b91e5cc1564e690fd0fb0baab3152b0d2e62456b09deeba1d7053a1ba",
+  "input_sha256_scope": "paired_replay_table_tsv_gz",
+  "input_sha256_description": "SHA-256 of the archived paired-replay comparison table (study.replay_artifact_file), not the upstream raw count matrix.",
+  "replay_script_reference": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis",
+  "study": {
+    "citation": "Huijser E, van Helden-Meeuwsen CG, Grashof DGB, et al. (2022). Trained Immunity in Primary Sjögren’s Syndrome: Linking Type I Interferons to a Pro-Atherogenic Phenotype. Frontiers in Immunology.",
+    "doi": "10.3389/fimmu.2022.840751",
+    "pmcid": "PMC9289449",
+    "data_accession": "GSE173670",
+    "zenodo_archive_url": "https://doi.org/10.5281/zenodo.24976063",
+    "replay_artifact_file": "corrected_tables/PMC9289449_deseq2_corrected.tsv.gz",
+    "replay_artifact_sha256": "b6e96e9b91e5cc1564e690fd0fb0baab3152b0d2e62456b09deeba1d7053a1ba",
+    "audit_dossier_url": "https://whetstone.com.au/deseq2/papers/PMC9289449.html",
+    "audit_hub_url": "https://whetstone.com.au/deseq2/compendium.html",
+    "pmid": "35860283",
+    "bundled_replay_script_url": "https://github.com/bennybuoy/deseq2-alltime-meta-analysis/blob/v1.0/replays/PMC9289449/replay_PMC9289449.R"
+  },
+  "design_and_units": {
+    "provenance_tier": "COMPENDIUM_PAIRED_REPLAY",
+    "classification": "AFFECTED_PAIRED_REPLAY",
+    "shrinkage_type": "apeglm",
+    "design_formula": "~ group (protein-coding genes)",
+    "primary_contrast": "group_pSS_vs_HC",
+    "n_genes_tested": 12260,
+    "n_replaced": 61,
+    "feature_type": "RNA-seq (genes)",
+    "n_samples": 23
+  },
+  "replay_finding": {
+    "published_status": "affected",
+    "n_sig_genes": 1513,
+    "n_sig_delta_ge_1": 2,
+    "n_sig_same_sign": 2,
+    "n_sig_flips": 0,
+    "n_hidden_degs_gained": 1,
+    "n_overstated_degs_lost": 0,
+    "max_abs_delta_sig": 2.3169,
+    "claim_audit_tier": "TIER_4_CLAIMS_INTACT_OR_PERIPHERAL",
+    "comparators": {
+      "voom_med_err_buggy": 1.396,
+      "voom_med_err_fixed": 0.758,
+      "methods": [
+        {
+          "method": "limma-voom (quality weights)",
+          "d1_agree": "1/2 (50.0%)",
+          "spearman_bug_vs_fix": "0.6718 -> 0.4448"
+        },
+        {
+          "method": "limma-voom (standard)",
+          "d1_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.7461 -> 0.5934"
+        },
+        {
+          "method": "Group Median Expression",
+          "d1_agree": "2/2 (100.0%)",
+          "spearman_bug_vs_fix": "0.5501 -> 0.6471"
+        },
+        {
+          "method": "Wilcoxon Rank AUC",
+          "d1_agree": "2/2 (100.0%)"
+        }
+      ]
+    },
+    "top_shifted_genes": [
+      {
+        "feature_id": "9509",
+        "symbol": "ADAMTS2",
+        "baseMean": 89.7,
+        "padj": 0.01015,
+        "original_lfc": 4.642,
+        "patched_lfc": 2.3251,
+        "delta_lfc": -2.3169,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "100423062",
+        "symbol": "IGLL5",
+        "baseMean": 20.0,
+        "padj": 0.002461,
+        "original_lfc": 0.0722,
+        "patched_lfc": 2.0628,
+        "delta_lfc": 1.9906,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "6227",
+        "symbol": "RPS21",
+        "baseMean": 5443.9,
+        "padj": 0.0002216,
+        "original_lfc": -0.2507,
+        "patched_lfc": -0.6579,
+        "delta_lfc": -0.4071,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "285704",
+        "symbol": "RGMB",
+        "baseMean": 12.3,
+        "padj": 0.00987,
+        "original_lfc": -0.014,
+        "patched_lfc": -0.1578,
+        "delta_lfc": -0.1437,
+        "sign_flip": false
+      },
+      {
+        "feature_id": "100506658",
+        "symbol": "OCLN",
+        "baseMean": 22.8,
+        "padj": 0.02142,
+        "original_lfc": -0.0194,
+        "patched_lfc": -0.1583,
+        "delta_lfc": -0.139,
+        "sign_flip": false
+      }
+    ]
+  }
+}
